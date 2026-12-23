@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 New Menus And Title (23 Dec 2026, test page)
+- Title made from the game's own concrete and brick: a 3D render with the last letters blown apart.
+- Title screen shows the three streets as pictures with their stars. Shoot one to play it. Start becomes Continue once a street is finished.
+- Play screen: the block drawn to scale at the top left. Each building fills with orange as it gets close to falling, then drops to rubble. Stars and shots used show live at the top.
+- New Settings (sound, music, screen shake, aiming sight) and Credits pages, open from the title. Settings also opens from pause.
+- Results: stars land one by one, and it says how many shots three stars needs.
+- Easy or Normal, settings and stars are remembered.
+- Own lettering: Gasoek One and Asap Condensed (was Hollis Street's).
+- Everything scales with the screen, up to a 4K TV. Arrow keys and Enter work in every menu.
+- A trigger still being pulled when a panel opens no longer presses a button.
+
 ## 0.2.0 Three Blocks A Street (23 Dec 2026, test page)
 - Named Demo Blaster. Model and music credits on the title screen.
 - Every street is now three blocks in a row; the camera drives on through the dust between them.

@@ -12,4 +12,4 @@
 - Music: High Energy Rock Catchy Music by 331music (Pixabay).
 - Poly Haven, CC0: Metal Office Desk, Modern Arm Chair 01, Round Wooden Table 01, Bar Chair Round 01.
 - Fuel drum: "Barrel 01" from Poly Haven, CC0.
-- Fonts: Big Shoulders Stencil and IBM Plex Sans Condensed, SIL Open Font License.
+- Fonts: Gasoek One and Asap Condensed, SIL Open Font License.

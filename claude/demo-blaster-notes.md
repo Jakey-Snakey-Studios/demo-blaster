@@ -1,6 +1,6 @@
 # Demo Blaster: Notes
 
-Stage: 0.2.0, 23 Dec 2026 (Jacob: "Yes, keep building"). Pure demolition for now; he has not ruled on enemies. On the hidden test page `/demo-blaster/next/` (the game is `next/index.html`, sharing `src/` and `assets/`; the root `index.html` is a Coming Soon page). Not in the Showcase.
+Stage: 0.3.0 (menus and HUD), 23 Dec 2026 (Jacob: "Yes, keep building"). Pure demolition for now; he has not ruled on enemies. On the hidden test page `/demo-blaster/next/` (the game is `next/index.html`, sharing `src/` and `assets/`; the root `index.html` is a Coming Soon page). Not in the Showcase.
 
 ## Brief (Jacob, 22 Dec 2026)
 "Another Lightgun game based around building/city demolition. Shots blast holes in buildings and roads, making craters and causing explosions."
@@ -19,7 +19,7 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 |---|---|
 | Debris is red cubes | Each flying piece is the exact chunk that left the wall, with its own paint and brick core |
 | Too many controls | One trigger |
-| Recycled look | Daylight brownstone street. **Fonts are placeholders** (Big Shoulders Stencil and IBM Plex Condensed are used by Hollis Street): replace |
+| Recycled look | Daylight brownstone street. Own lettering (Gasoek One, Asap Condensed) and a broken-concrete title |
 | Synthetic sound | Recorded Sonniss explosions and debris only; no music yet |
 | Stutter | Every chunk type, blast and wreck material is drawn once behind the loading screen |
 
@@ -42,3 +42,8 @@ Three streets of three blocks (`LEVELS` and `LAY` in `src/main.js`; the camera d
 
 ## Tests
 All of them go through `tools/qa/gpu.mjs`: 60 fps cap, shared *-gpu.lock, stop at 85 C. `node tools/qa/run.mjs <street> [easy]` plays a street; `shot.mjs` takes stills; `clip.mjs` records.
+
+## Menus (0.3.0)
+- All screens are in `next/index.html`; the logic is near the end of `src/main.js` (`show`, `streets`, `settings`, `finish`, `back`). 1rem follows the screen size.
+- The title picture is rendered by `tools/blender/title.py` (Blender 5, Cycles). The street pictures in `assets/ui` are photos of the game.
+- `b.near` in `building.js` (0 to 1) is how close a building is to falling; the outline at the top left shows it.

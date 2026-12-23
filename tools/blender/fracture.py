@@ -19,7 +19,8 @@ MODS = {
   'base':   (['base_standard_01'], 4, 1),
 }
 if KIT == 'factory': MODS = {
-  'fwin':    (['wall_window_tall_large_01', 'window_tall_small_01'], 5, 5),
+  # one window size per row, all from matching wall and window pairs, so rows and columns line up
+  'fwin':    (['wall_window_tall_large_01', 'window_tall_large_01'], 5, 5),
   'fdbl':    (['wall_window_centered_large_01', 'window_centered_large_01'], 5, 5),
   'fwall':   (['wall_standard_standard_01'], 5, 5),
   'fdoor':   (['wall_door_centered_large_01', 'door_centered_large_01'], 5, 5),
@@ -35,13 +36,9 @@ def skin(parts):
     cx = (min(p.x for p in xs) + max(p.x for p in xs)) / 2; z0 = min(p.z for p in xs); y0 = max(p.y for p in xs); fit = KIT == 'factory' and len(parts) > 1; HL = None
     if fit: y0 = min(p.y for p in xs); DEEP = max(p.y for p in xs) - y0  # flat front at y=0, window reveals run into the building
     for p in parts:
-        ob = O[p]; me = ob.data.copy(); me.transform(ob.matrix_world)
-        me.transform(__import__('mathutils').Matrix.Translation((-cx, -y0, -z0)))
-        if fit and p != parts[0]:  # this kit stores windows apart from their walls: seat each one in its hole
-            q = bmesh.new(); w = O[parts[0]].data.copy(); w.transform(O[parts[0]].matrix_world); w.transform(__import__('mathutils').Matrix.Translation((-cx, -y0, -z0))); q.from_mesh(w); x0, a0, x1, a1 = hole(q)[0]; q.free()
-            c = [v.co for v in me.vertices]; lo = [min(v[i] for v in c) for i in range(3)]; hi = [max(v[i] for v in c) for i in range(3)]
-            dz = -lo[2] if a0 < .06 else (a1 - hi[2] if a1 > 2.9 else (a0 + a1 - lo[2] - hi[2]) / 2)
-            me.transform(__import__('mathutils').Matrix.Translation(((x0 + x1 - lo[0] - hi[0]) / 2, max(DEEP, .1) - hi[1], dz))); print('FIT', p, [round(hi[i] - lo[i], 2) for i in range(3)], 'hole', (x0, a0, x1, a1), 'deep', round(DEEP, 2))
+        ob = O[p]; me = ob.data.copy()
+        if fit: me.transform(__import__('mathutils').Matrix.Translation((1.5, 0, 0)))
+        else: me.transform(ob.matrix_world); me.transform(__import__('mathutils').Matrix.Translation((-cx, -y0, -z0)))
         remap = []
         for m in me.materials:
             if m not in mats: mats.append(m)
@@ -141,6 +138,15 @@ for mod, (parts, nx, nz) in MODS.items():
                     bmesh.ops.recalc_face_normals(q, faces=q.faces[:]); q.normal_update(); boxuv(q); bms.append((q, [core]))
         tot += emit(f'{mod}_{i}', bms)
     print('MOD', mod, 'hole', H, 'chunks', len(S), 'tris', tot, 'y', round(min(v.co.y for v in bm.verts), 2), round(max(v.co.y for v in bm.verts), 2))
+# structure: the columns that hold each floor up, and the low concrete parapet of a parking deck
+if KIT == 'apartment':
+    for mod, dims, n, h in (('col', (-.27, .27, -.27, .27), 7, 3.0), ('par', (-1.5, 1.5, 0, .2), 7, 1.15)):
+        col = mod == 'col'; S = [Vector((0 if col else -1.5 + 3 * (i + .5 + random.uniform(-.3, .3)) / n, 0, h * (i + .5 + random.uniform(-.3, .3)) / n if col else h * random.uniform(.3, .7))) for i in range(n)]
+        INFO[mod] = {'h': h, 'hole': None, 'seeds': [[round(s.x, 3), round(s.z, 3)] for s in S]}
+        for i, s in enumerate(S):
+            q = block(*dims, 0, h if col else 1.05)
+            clip(q, [((s + t) / 2, (t - s + Vector((random.uniform(-.12, .12), random.uniform(-.12, .12), 0)) * (1 if col else 0)).normalized()) for t in S if t is not s], True)
+            q.normal_update(); bmesh.ops.recalc_face_normals(q, faces=q.faces[:]); q.normal_update(); boxuv(q); emit(f'{mod}_{i}', [(q, [slab])])
 # floor slab 3 x 3 x 0.28, broken in plan (apartment file only; every kit shares it)
 S = [] if KIT != 'apartment' else [Vector((-1.5 + (i + .5 + random.uniform(-.38, .38)), 3 * (j + .5 + random.uniform(-.38, .38)) / 3, 0)) for i in range(3) for j in range(3)]
 if S: INFO['slab'] = {'h': 3, 'hole': None, 'seeds': [[round(s.x, 3), round(s.y, 3)] for s in S]}

@@ -22,20 +22,23 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;background:li
 body:not(.play) .h{opacity:0}
 #l{left:max(3rem,env(safe-area-inset-left))}#r{right:max(3rem,env(safe-area-inset-right));text-align:right}#m{left:0;right:0;text-align:center}
 #where{font-weight:800;font-size:1.5rem;line-height:1.2}#where span{font-weight:600;color:var(--dust);margin-left:.7rem}
-/* the block in outline, to scale: each building fills with orange as it gets close to falling, then drops to rubble */
-#pips{display:flex;align-items:flex-end;gap:.4rem;height:6.2rem;margin-top:.7rem}
-#pips i{position:relative;display:block;width:calc(var(--w)*.72rem);height:calc(var(--f)*.68rem);overflow:hidden;background:#171310b0;box-shadow:inset 0 0 0 .13rem var(--bone);transition:height .5s cubic-bezier(.5,0,.9,.5)}
-#pips i::before{content:'';position:absolute;inset:.13rem;background:var(--fire);transform:scaleY(var(--p,0));transform-origin:50% 100%;transition:transform .12s linear}
-#pips i::after{content:'';position:absolute;inset:.4rem .3rem .3rem;background:repeating-linear-gradient(#f2ece1b0 0 .2rem,#0000 .2rem .5rem);-webkit-mask:repeating-linear-gradient(90deg,#000 0 .26rem,#0000 .26rem .52rem);mask:repeating-linear-gradient(90deg,#000 0 .26rem,#0000 .26rem .52rem)}
-#pips i.x{height:.75rem;box-shadow:none;background:var(--fire);clip-path:polygon(0 100%,5% 45%,16% 60%,26% 10%,40% 50%,55% 0,68% 42%,80% 20%,92% 66%,100% 100%)}#pips i.x::before,#pips i.x::after{display:none}
+/* the block in outline, to scale: every part of a building fills with orange as it gets close to falling, and gets shorter when its top comes off */
+#pips{display:flex;align-items:flex-end;gap:.45rem;height:6.6rem;margin-top:.7rem}#pips[hidden]{display:none}
+#pips i{display:flex;align-items:flex-end;filter:drop-shadow(0 .1rem .4rem #000a)}
+#pips u{position:relative;display:block;text-decoration:none;width:calc(var(--w)*.66rem);height:calc(var(--f)*.5rem);background:#171310c8;box-shadow:inset 0 0 0 .13rem var(--bone);margin-right:-.13rem;transition:height .5s cubic-bezier(.5,0,.9,.5)}
+#pips u::before{content:'';position:absolute;inset:.13rem;background:var(--fire);transform:scaleY(var(--p,0));transform-origin:50% 100%;transition:transform .15s linear}
+#pips i.k u{box-shadow:inset 0 0 0 .2rem #7fe08a}
+#pips i.x u{height:.6rem;box-shadow:none;background:var(--fire);clip-path:polygon(0 100%,5% 45%,16% 60%,26% 10%,40% 50%,55% 0,68% 42%,80% 20%,92% 66%,100% 100%)}#pips i.x u::before{display:none}
 #stars{font-size:2.1rem;line-height:1;letter-spacing:.12em;margin-right:-.12em}#stars b,#rs b{color:#f2ece138}#stars b.on,#rs b.on{color:var(--fire)}
 #shots{font-size:1.3rem;margin-top:.35rem;font-variant-numeric:tabular-nums}
 #score{font-weight:800;font-size:4rem;line-height:.9;font-variant-numeric:tabular-nums}
-#combo{font-weight:800;font-size:1.7rem;color:#ffb37f;height:2.2rem;margin-top:.3rem;font-variant-numeric:tabular-nums}
-/* Big Blasts: how much is left */
-#power{top:auto;left:max(3rem,env(safe-area-inset-left));bottom:max(2.2rem,env(safe-area-inset-bottom));font:400 2.4rem/1.1 Slab;color:#ffb37f;visibility:hidden}#power.on{visibility:visible}#power u{display:block;width:17rem;height:.7rem;margin-top:.5rem;background:#171310b0}#power i{display:block;height:100%;background:var(--fire);transform-origin:0 0}
+#score small{font-size:2.2rem}.k{font-size:1.35rem;color:var(--dust);margin-bottom:.2rem}
+body.sand #m{visibility:hidden}
+/* sandbox buttons: shoot them */
+#tools{position:fixed;left:max(3rem,env(safe-area-inset-left));top:calc(max(2rem,env(safe-area-inset-top)) + 2.7rem);display:none;gap:.6rem}body.play.sand #tools{display:flex}#tools .b{cursor:none;background:#171310c8;font-size:1.4rem;min-height:max(3.2rem,44px);padding:0 1.3rem}#tools .b:hover{background:var(--bone);color:var(--soot)}#tools.hot #rebuild,#tools.hot #another{background:var(--fire);color:var(--soot)}
+.tag{left:0;top:0;font-weight:800;font-size:1.6rem;line-height:1;color:#10240f;background:#7fe08a;padding:.5rem .9rem .55rem;text-shadow:none}.tag.bad{background:#ffb37f}
 #x{position:fixed;left:0;top:0;pointer-events:none;opacity:0}body.play #x{opacity:1}#x svg{width:4rem;height:4rem;margin:-2rem 0 0 -2rem;display:block;filter:drop-shadow(0 0 .15rem #000c)}
-#msg{position:fixed;left:0;right:0;top:21vh;text-align:center;font:400 6.4rem/1 Slab;opacity:0;pointer-events:none;text-shadow:0 .22rem 0 #7a2a0e,0 .5rem 1.6rem #000c}
+#msg{position:fixed;left:0;right:0;top:15vh;text-align:center;font:400 4.6rem/1 Slab;opacity:0;pointer-events:none;text-shadow:0 .22rem 0 #7a2a0e,0 .5rem 1.6rem #000c}
 #msg.on{animation:m 2.2s both}@keyframes m{0%{opacity:0;transform:scale(1.35)}8%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
 #wash{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(90% 80% at 60% 45%,#c2a78c,#9a8069 60%,#75604f)}
 #flash{position:fixed;inset:0;background:#ffb27a;opacity:0;pointer-events:none;mix-blend-mode:screen}
@@ -57,13 +60,16 @@ body:not(.play) .h{opacity:0}
 
 #title{justify-content:flex-end;background:linear-gradient(0deg,#120e0bf5,#120e0bc4 34%,#120e0b30 62%,#120e0b00 74%),linear-gradient(90deg,#120e0bb0,#120e0b00 66%)}
 #logo{display:block;width:44rem;height:auto;margin:auto 0 auto -.4rem;filter:drop-shadow(0 .5rem 1.4rem #000a)}
-#sts{display:flex;gap:1.3rem;margin-top:.2rem}
-.st{position:relative;width:19.4rem;padding:0;border:0;background:#241d18;text-align:left;cursor:pointer;transition:transform .16s ease-out}
-.st img{display:block;width:100%;height:auto;aspect-ratio:16/8.4;object-fit:cover}
-.st div{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.65rem .9rem .75rem;font-weight:800;font-size:1.45rem;line-height:1.2;white-space:nowrap}
+#modes{display:flex;gap:1.3rem;margin-top:.2rem}#modes .st{width:27rem}#modes .st div{font:400 2rem/1.2 Slab;padding:.8rem 1.1rem .9rem}#modes .st img{aspect-ratio:16/7.4}#modes em{font:800 1.35rem/1 Asap,sans-serif;letter-spacing:0;color:var(--dust)}#modes em b{color:var(--fire)!important}#modes .st:hover em,#modes .st:focus-visible em{color:#5d4f43}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;width:100%;max-width:81rem}
+.st{position:relative;padding:0;border:0;background:#241d18;color:var(--bone);text-align:left;cursor:pointer;transition:transform .16s ease-out}
+.st img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover}
+.st div{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.6rem .9rem .7rem;font-weight:800;font-size:1.45rem;line-height:1.2;white-space:nowrap}
 .st em{font-style:normal;font-size:1.35rem;letter-spacing:.06em}.st em b{color:#f2ece138}.st em b.on{color:var(--fire)}
 .st:hover,.st:focus-visible{background:var(--bone);color:var(--soot);outline:.28rem solid var(--bone)}.st:hover em b,.st:focus-visible em b{color:#17131030}.st:hover em b.on,.st:focus-visible em b.on{color:#d63f08}
 .st:active{transform:scale(.98)}
+#sites,#jobs{gap:1.1rem;background:linear-gradient(0deg,#120e0bf5,#120e0bd9 60%,#120e0bb8)}#sites h2,#jobs h2{font-size:4.4rem;margin:0}.opts{display:flex;align-items:center;gap:1.6rem;margin-top:.2rem}
+#bb{font-size:1.9rem;max-width:32rem}#bs{display:grid;grid-template-columns:auto auto;gap:.25rem 1.2rem;font-size:1.5rem;justify-content:start}#bs span{color:var(--fire);letter-spacing:.06em}
 #title .foot{width:100%;justify-content:flex-start}#title .foot .gap{flex:1}
 #ver{white-space:nowrap;font-size:1.2rem;color:var(--dust)}
 
@@ -81,7 +87,7 @@ body:not(.play) .h{opacity:0}
 #turn{display:none}
 @media (max-height:560px) and (orientation:landscape){
 :root{--mx:max(2.4rem,env(safe-area-inset-left));--my:max(1.1rem,env(safe-area-inset-bottom))}
-#logo{width:auto;height:31vh;margin:auto 0}.st{width:14.6rem}.st img{aspect-ratio:16/6}.panel{gap:.7rem}#title .say{display:none}.st div{font-size:1.25rem;padding:.4rem .7rem .5rem}.st em{font-size:1.2rem}
+#logo{width:auto;height:31vh;margin:auto 0}.st img{aspect-ratio:16/5.6}#modes .st{width:21rem}#modes .st div{font-size:1.5rem;padding:.4rem .8rem .5rem}#modes em{font-size:1.2rem}#sites .say{display:none}#sites,#jobs{gap:.6rem}#sites h2,#jobs h2{font-size:2.4rem}.grid{gap:.6rem}.opts{gap:.8rem}.seg .b{min-width:0;padding:0 1.1rem}#bb{font-size:1.5rem}#bs{font-size:1.25rem}#pips{height:5rem}#pips u{width:calc(var(--w)*.5rem);height:calc(var(--f)*.38rem)}.panel{gap:.7rem}#title .say{display:none}.st div{font-size:1.25rem;padding:.4rem .7rem .5rem}.st em{font-size:1.2rem}
 .b,.vol .b{font-size:1.35rem;min-height:44px}.b.go{font-size:1.5rem;min-height:46px}.panel h2{font-size:2.8rem;margin:0}#rs{font-size:3.2rem}#rn div{font-size:2.1rem}.col{display:grid;grid-template-columns:1fr 1fr}#creds .scroll{max-height:52vh}#ver{display:none}
 #score{font-size:2.6rem}#msg{font-size:4rem}.h{top:1rem}
 }
@@ -91,21 +97,27 @@ body:not(.play) .h{opacity:0}
 <canvas id="c"></canvas><div id="wash"></div><div id="flash"></div>
 <div class="h" id="l"><div id="where"></div><div id="pips"></div></div>
 <div class="h" id="m"><div id="stars"><b>★</b><b>★</b><b>★</b></div><div id="shots"></div></div>
-<div class="h" id="r"><div id="score">0</div><div id="combo"></div></div>
-<div class="h" id="power">Big Blasts<u><i></i></u></div>
+<div class="h" id="r"><div class="k">Rubble</div><div id="score">0 t</div></div>
+<div id="tools"><button class="b" id="rebuild">Rebuild</button><button class="b" id="another">Next Site</button><button class="b" id="menu">Menu</button></div>
 <div id="msg"></div>
 <div id="x"><svg viewBox="0 0 74 74" fill="none"><g stroke="#000" stroke-opacity=".55" stroke-width="7"><circle cx="37" cy="37" r="23"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15"/></g><circle cx="37" cy="37" r="23" stroke="#fff" stroke-width="3.4"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15" stroke="#ff5a1f" stroke-width="4.4"/><circle cx="37" cy="37" r="3" fill="#fff" stroke="#000" stroke-opacity=".5"/></svg></div>
 
 <div class="panel" id="title" hidden>
   <img id="logo" src="assets/title.webp" width="1500" height="585" alt="Demo Blaster">
-  <p class="say">You are the giant alien robot. Knock out the ground floors and bring the whole street down. Steaming gas covers and fuel drums do the rest.</p>
-  <div id="sts"></div>
-  <div class="row foot"><button class="b go" id="start" data-first>Start</button><div class="seg"><button class="b" id="easy">Easy</button><button class="b" id="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.4.0, Test Build</span></div>
+  <p class="say">You are the giant alien robot. The city is yours to take apart, one column at a time.</p>
+  <div id="modes"><button class="st" id="gosand" data-first><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox</div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
+  <div class="row foot"><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.5.0, Test Build</span></div>
 </div>
 
-<div class="panel" id="pause" hidden><h2>Paused</h2><div class="col"><button class="b go" id="resume" data-first>Resume</button><button class="b" id="restart">Restart Street</button><button class="b" data-open="set">Settings</button><button class="b quit">Quit To Title</button></div></div>
+<div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a site and break it however you like. No shot limit, no clock.</p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
 
-<div class="panel" id="done" hidden><h2 id="rt"></h2><div id="rs"></div><div id="rn"></div><p id="rb"></p><div class="row"><button class="b go" id="next" data-first>Next Street</button><button class="b" id="again">Play Again</button><button class="b quit">Quit To Title</button></div></div>
+<div class="panel" id="jobs" hidden><h2>Demolition Jobs</h2><div class="grid" id="jlist"></div><div class="opts"><button class="b back">Back</button></div></div>
+
+<div class="panel" id="brief" hidden><h2 id="bt"></h2><p id="bb"></p><div id="bs"></div><div class="row"><button class="b go" id="begin" data-first>Start</button><button class="b back">Back</button></div></div>
+
+<div class="panel" id="pause" hidden><h2>Paused</h2><div class="col"><button class="b go" id="resume" data-first>Resume</button><button class="b" id="restart">Start Over</button><button class="b" data-open="set">Settings</button><button class="b quit">Quit To Title</button></div></div>
+
+<div class="panel" id="done" hidden><h2 id="rt"></h2><div id="rs"></div><div id="rn"></div><p id="rb"></p><div class="row"><button class="b go" id="next" data-first>Next Job</button><button class="b" id="again">Play Again</button><button class="b" id="all">All Jobs</button><button class="b quit">Quit To Title</button></div></div>
 
 <div class="panel" id="set" hidden><h2>Settings</h2><div class="opt">
   <span>Sound</span><div class="vol" data-k="snd"><button class="b" aria-label="Sound Down">−</button><u></u><button class="b" aria-label="Sound Up">+</button></div>
@@ -115,7 +127,7 @@ body:not(.play) .h{opacity:0}
 </div><button class="b go back" data-first>Done</button></div>
 
 <div class="panel" id="creds" hidden><h2>Credits</h2><div class="scroll">
-  <p>Skyline and robot models (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted): <a href="https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8" target="_blank" rel="noopener">Low Poly Night City Building Skyline</a>, <a href="https://sketchfab.com/3d-models/asian-themed-low-poly-night-city-buildings-9f0343aff4814b758dc6e905aba5b5e0" target="_blank" rel="noopener">Asian Themed Low Poly Night City Buildings</a> and <a href="https://sketchfab.com/3d-models/free-atlanta-corperate-office-building-d96380fb001345cca9a9be121f3e43d5" target="_blank" rel="noopener">Atlanta, Corperate Office Building</a> by 99.Miles. <a href="https://sketchfab.com/3d-models/old-apartment-building-a2a27bec2e364496b34ae399ee93cb67" target="_blank" rel="noopener">Old Apartment Building</a> by jimbogies. <a href="https://sketchfab.com/3d-models/8299454098ed416db02db2bbca148da0" target="_blank" rel="noopener">Heavy Evil Mech Concept II</a> by 3DWorkbench.</p>
+  <p>Models (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted): <a href="https://sketchfab.com/3d-models/8299454098ed416db02db2bbca148da0" target="_blank" rel="noopener">Heavy Evil Mech Concept II</a> by 3DWorkbench. <a href="https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd" target="_blank" rel="noopener">Generic Town Bus</a> by own.guest.</p>
   <p>Buildings, street props, furniture and sky from Poly Haven. Surfaces from ambientCG. Particles from Kenney. All CC0.</p>
   <p>Music: High Energy Rock by 331music (Pixabay). Sounds: Sonniss.</p>
   <p>Lettering: Gasoek One and Asap Condensed, SIL Open Font License. Built with three.js.</p>

@@ -1,17 +1,13 @@
 # Credits
 - Poly Haven (polyhaven.com), CC0: Modular Urban Apartments Facade, Modular Factory Facade, Street Lamp 01, Utility Box 01, Trashbag, Concrete Road Barrier, Industrial Sunset (Pure Sky) HDRI.
-- ambientCG (ambientcg.com), CC0: Asphalt031, Bricks105, PavingStones152, Concrete034, Ground031, Facade021B, Facade022B, Facade023A, Bricks113A.
-- Skyline, all CC BY 4.0 via Sketchfab (split into single towers, reduced, recoloured by the game):
-  - "Low Poly Night City Building Skyline" by 99.Miles: https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8
-  - "Asian Themed Low Poly Night City Buildings" by 99.Miles: https://sketchfab.com/3d-models/asian-themed-low-poly-night-city-buildings-9f0343aff4814b758dc6e905aba5b5e0
-  - "[FREE] Atlanta, Corperate Office Building" by 99.Miles: https://sketchfab.com/3d-models/free-atlanta-corperate-office-building-d96380fb001345cca9a9be121f3e43d5
-  - Flats: "Old Apartment Building" by jimbogies: https://sketchfab.com/3d-models/old-apartment-building-a2a27bec2e364496b34ae399ee93cb67
+- ambientCG (ambientcg.com), CC0: Asphalt031, Bricks105, PavingStones152, Concrete034, Ground031, Facade021B, Facade022B, Facade023A, Facade024B, Facade025A.
 - Cars: Jakey Snakey Studios (Meshy). Explosion sheets: studio effects set; particles and scorch: Kenney Particle Pack, CC0.
 - Sounds: Sonniss GDC bundles, royalty free.
 - three.js, MIT.
 - Music: High Energy Rock Catchy Music by 331music (Pixabay).
 - Poly Haven, CC0: Metal Office Desk, Modern Arm Chair 01, Round Wooden Table 01, Bar Chair Round 01.
-- Fuel drum: "Barrel 01" from Poly Haven, CC0.
 - Fonts: Gasoek One and Asap Condensed, SIL Open Font License.
 - Robot arm: from "Heavy Evil Mech Concept II" by 3DWorkbench, CC BY 4.0: https://sketchfab.com/3d-models/8299454098ed416db02db2bbca148da0 (one arm, reduced)
-- Poly Haven, CC0: Ammo Box, Water Manhole Cover.
+- Poly Haven, CC0: Fire Hydrant, Metal Trash Can, Exterior Aircon Unit, Planter Box 01 (reduced).
+- Bus: "Generic Town Bus" by own.guest, CC BY 4.0: https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd (reduced)
+- Rooftop water tank: Jakey Snakey Studios (Meshy).

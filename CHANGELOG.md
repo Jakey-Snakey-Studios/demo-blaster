@@ -1,16 +1,25 @@
 # Changelog
 
-## 0.4.0 New Menus And Title (23 Dec 2026, test page)
+## 0.5.0 New Menus And Title (23 Dec 2026, test page)
 - Title made from the game's own concrete and brick: a 3D render with the last letters blown apart.
-- Title screen shows the three streets as pictures with their stars. Shoot one to play it. Start becomes Continue once a street is finished.
-- Play screen: the block drawn to scale at the top left. Each building fills with orange as it gets close to falling, then drops to rubble. Stars and shots used show live at the top.
-- New Settings (sound, music, screen shake, aiming sight) and Credits pages, open from the title. Settings also opens from pause.
-- Big Blasts shows a meter of the time left.
-- Results: stars land one by one, and it says how many shots three stars needs.
-- Easy or Normal, settings and stars are remembered.
+- Sandbox and Demolition Jobs open from pictures of the game. Every site and every job has its own picture; jobs show their stars.
+- Job briefs list what each star needs. Back goes one step back, not to the title.
+- Jobs show the block drawn to scale at the top left. Each part of a building fills with orange as it gets close to falling, and gets shorter when its top comes off. Green outlines must stay.
+- Stars and shots used show live at the top of a job. Results show your best.
+- New Settings (sound, music, screen shake, aiming sight) and Credits pages. Settings also opens from pause.
+- Easy or Normal, time of day, speed, settings and stars are remembered.
 - Own lettering: Gasoek One and Asap Condensed (was Hollis Street's).
 - Everything scales with the screen, up to a 4K TV. Arrow keys and Enter work in every menu.
 - A trigger still being pulled when a panel opens no longer presses a button.
+
+## 0.4.0 Sandbox (23 Dec 2026, test page)
+- Demo Blaster is now a sandbox. Pick from eight sites (one is new every time), morning, midday or sunset, full speed or slow motion, and rebuild whenever you like.
+- Eight Demolition Jobs with briefs: level the block, leave the green buildings standing, knock six towers over like dominoes.
+- Buildings are held up by columns. Break the wall, then the columns, and only the part above comes down. Cut high and it can crush the floors below.
+- New to knock down: parking garages with cars on the decks, building sites, two more office towers, stepped towers, rooftop water tanks, air conditioners, a town bus, hydrants that spray, bins and planters.
+- Falling buildings flatten parked cars. Topples go right over when nothing is in the way.
+- Factories rebuilt: windows line up and the brick is right. The skyline uses the same walls as the towers in front.
+- Gone: power-ups, fuel drums, gas mains, the score and hit chain, and the red ring after explosions. Dust, gun flash and call-outs toned down.
 
 ## 0.3.0 Giant Alien Robot (23 Dec 2026, test page)
 - You are the giant alien robot: his gun arm follows your aim and kicks when it fires.

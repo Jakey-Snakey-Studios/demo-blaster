@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 The Big Collapse (23 Dec 2026, test page)
+- Buildings no longer fall as one stiff block. Every room moves on its own and is joined to its neighbours: buildings sag, bend, crack and crush floor by floor, starting where you shot them. Towers lean on their far edge, snap on the way down and land across what is next to them.
+- Big pieces can survive the fall. They stay in the heap and can be shot again.
+- Broken walls look broken: torn edges instead of a straight cut, dust and scorching round every hole, a different faded paint in each room, and steel rods inside broken columns.
+- Building sites look like building sites: tower crane, scaffolding with safety nets, cement mixer truck, digger, pipes, cement, planks and cable reels. Scaffolding comes down when hit. Three hits bring down the crane, through the roof of whatever is beside it.
+- New: brick smokestacks that snap and fold over the roofs.
+- Two new sites and two new jobs: Under Construction and Smokestacks. Ten of each.
+- "Brought Down" waits until the building is down.
+
 ## 0.5.0 New Menus And Title (23 Dec 2026, Live)
 - First public build. It has its own copy of the code, so work on the test page never changes it.
 - Title made from the game's own concrete and brick: a 3D render with the last letters blown apart.

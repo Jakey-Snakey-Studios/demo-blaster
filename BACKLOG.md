@@ -4,11 +4,13 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 - [x] Name: Demo Blaster (23 Dec)
 - [x] Repo and Pages (23 Dec); ruling: sandbox, not combat, no enemies, no power-ups (23 Dec)
 - [x] Review 2 of the sandbox: "good stuff. push the update and move to next phase" (23 Dec); 0.5.0 is public
+- [ ] Verdict on 0.6.0: falls, torn walls, building site
 - [ ] Listen: explosions against music
 ## Next
+- [x] Visual Editor Review 2: stiff falls, clean walls, building site (0.6.0)
 - [x] Visual Editor Review 1 fixes (0.4.0)
 - [ ] More play modes and scenarios (Jacob: "we can get more creative as we go")
-- [ ] More building types: church, warehouse with a big door, smokestack, bridge; street trees (the Poly Haven tree is far too heavy, find a lighter one)
+- [ ] More building types: church, warehouse with a big door, bridge (smokestack done in 0.6.0); street trees (the Poly Haven tree is far too heavy, find a lighter one)
 - [x] Streets were short: now three blocks each (0.2.0)
 - [ ] Trace the slow frames (60 to 110 ms; up to 715 ms in one pass on 23 Dec, maybe a busy machine) on an idle laptop
 - [x] More building types: towers and factories (0.3.0)

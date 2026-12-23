@@ -11,3 +11,8 @@
 - Poly Haven, CC0: Fire Hydrant, Metal Trash Can, Exterior Aircon Unit, Planter Box 01 (reduced).
 - Bus: "Generic Town Bus" by own.guest, CC BY 4.0: https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd (reduced)
 - Rooftop water tank: Jakey Snakey Studios (Meshy).
+- "Tower Crane" by Chamodp, CC BY 4.0: https://sketchfab.com/3d-models/49851dc7a51b43bda6aea06856c26a85 (reduced)
+- "Kraz 250 Mixer" by Randonavt, CC BY 4.0: https://sketchfab.com/3d-models/87a687084ec146d682fe8ec6998fe4ff (reduced)
+- "Excavator" by doty_aecom, CC BY 4.0: https://sketchfab.com/3d-models/29664542e384422ebcdb84250476d55f (reduced)
+- "Modular Scaffolding Pack" by fdgasd7, CC BY 4.0: https://sketchfab.com/3d-models/8a072763269f4fdc95eb283a9bc7a88f (reduced)
+- "Construction Site Asset Pack" by vmatthew, CC BY 4.0: https://sketchfab.com/3d-models/a6cccf5af6514f2f9289beeead38fe1b (reduced)

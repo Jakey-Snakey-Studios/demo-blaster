@@ -1,6 +1,6 @@
 # Demo Blaster: Notes
 
-Stage: 0.5.0 is public at `/demo-blaster/` since 23 Dec 2026 (Jacob: "push the update"). The test page is `/demo-blaster/next/`. The public page is `index.html` with its code in `live/`; the test page is `next/index.html` with its code in `src/`. Work only in `src/` and `next/`; after his OK, `node tools/publish.mjs` copies them to the public page. Assets are shared: add new files, never change one that is live. Not in the Showcase.
+Stage: 0.6.0 is on the test page (23 Dec 2026). 0.5.0 is public at `/demo-blaster/` since 23 Dec 2026 (Jacob: "push the update"). The test page is `/demo-blaster/next/`. The public page is `index.html` with its code in `live/`; the test page is `next/index.html` with its code in `src/`. Work only in `src/` and `next/`; after his OK, `node tools/publish.mjs` copies them to the public page. Assets are shared: add new files, never change one that is live. Not in the Showcase.
 
 ## Brief (Jacob, 22 Dec 2026)
 "Another Lightgun game based around building/city demolition. Shots blast holes in buildings and roads, making craters and causing explosions."
@@ -24,6 +24,9 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 ## Past Complaints And The Answer Here
 | Complaint | Here |
 |---|---|
+| Falls are stiff (Review 2) | Every room falls on its own; joints snap (0.6.0) |
+| Missing wall is too clean (Review 2) | Torn edges, grime, painted rooms, steel rods (0.6.0) |
+| "What is it?" (building site, Review 2) | Crane, scaffolding, mixer, digger, materials (0.6.0) |
 | Debris is red cubes | Each flying piece is the exact chunk that left the wall, with its own paint and brick core |
 | Too many controls | One trigger |
 | Recycled look | Daylight brownstone street. Own fonts since 0.5.0: Gasoek One and Asap Condensed |
@@ -36,10 +39,13 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 - `src/debris.js`: flying and settled chunks in BatchedMesh, at most 2,000 pieces. The oldest go first.
 - `src/ground.js`: the street is one deformable sheet with craters, torn asphalt and rubble heaps.
 - **What holds it up** (`building.js`, 0.4.0): each building is split into sections. A section fails at the floor where its front columns are dead (5 of 7 pieces gone, 4 on Easy) and its front wall is mostly open. Everything above falls as one `part`; the floors below stay. A heavy part crushes the stump. The last section standing topples towards the gap, or towards the side that was shot out. Columns behind a closed wall barely take damage, and a live column has a wide invisible target so a light gun can hit it.
+- **How it falls** (`fall.js`, 0.6.0): each room (one bay, one floor) is a stiff box with four corners, joined to its neighbours by joints that snap. The failing floor gives way first where it was shot (`hurt`). A tipping part hangs on at its far edge until it leans about 20 degrees (`held`). Rooms that land hard or carry too much crush; hard ones stay as wreckage (`keepWreck`). `building.js` turns that into pictures (`pose`, `thin`, `tear`). There are no graphics in `fall.js`, so `sim.mjs` tests it.
+- **Careful Now stays fair:** a part with more than 5 m of open ground before a building that must stay comes straight down (`spare`).
+- **Building sites** (`yard.js`): `dress()` adds the scaffolding, machines and materials to every `u` building; a crane stands beside it when the gap before it is 3.5 m or more. The models come from `tools/blender/site.py`, then `tools/fixglb.py` for pictures Blender could not save.
 - Roof tanks, furniture and deck cars ride the falling part (`ride()` in `main.js`), then tumble on their own.
 
 ## Play (0.4.0)
-`src/sites.js` holds everything there is to knock down: `SITES` (sandbox), `JOBS` (goals: level it, `keep`, `limit`), and `surprise()`. Skins: p r t apartments, f factory, a to e towers, k parking garage, u building site. A list of floors such as [6, 12, 6] makes a stepped tower.
+`src/sites.js` holds everything there is to knock down: `SITES` (sandbox), `JOBS` (goals: level it, `keep`, `limit`), and `surprise()`. Skins: p r t apartments, f factory, a to e towers, k parking garage, u building site, h smokestack. A list of floors such as [6, 12, 6] makes a stepped tower.
 
 ## Menus (0.5.0)
 - All screens are in `next/index.html`; the logic is in the menus part of `src/main.js` (`show`, `back`, `brief`, `finish`, `settings`). 1rem follows the screen size.

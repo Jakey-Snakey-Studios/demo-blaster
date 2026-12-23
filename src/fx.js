@@ -213,12 +213,12 @@ export function dust(x, z, s = 1, col = [0.6, 0.57, 0.52]) {
 // the big one: flipbook fireball, flame burst, sparks, lingering smoke column, debris, scorch, light, shake
 export function explosion(x, y, z, size = 1, { loud = true, debris = true, quiet = false } = {}) {
   const s = size * 2.6;
-  FX.boom.add({ x, y: y + 1.6 * s, z, life: 0.95 + size * 0.15, s0: 5.5 * s, s1: 7 * s, r: rnd(-0.3, 0.3), f0: 0, f1: 18, c: [1, 0.95, 0.9], a0: 1, a1: 0, fade: 0.03 });
+  FX.boom.add({ x, y: y + 1.6 * s, z, life: 0.95 + size * 0.15, s0: 5.5 * s, s1: 7 * s, r: rnd(-0.3, 0.3), f0: 0, f1: 13, c: [1, 0.95, 0.9], a0: 1, a1: 0, fade: 0.03 });
   for (let i = 0; i < (LITE ? 10 : 18) * Math.min(2, size); i++) { const a = rnd(0, 6.28), u = rnd(0.3, 1);
     FX.fire.add({ x: x + Math.cos(a) * 0.6, y: y + 0.8, z: z + Math.sin(a) * 0.6, vx: Math.cos(a) * 7 * u * s, vy: rnd(2, 8) * s * 0.6, vz: Math.sin(a) * 7 * u * s, life: rnd(0.35, 0.75), s0: rnd(1, 1.8) * s, s1: rnd(2, 3) * s, c: [1, rnd(0.6, 0.9), 0.5], a0: 1, a1: 0, drag: 4, vr: rnd(-2, 2) }) }
   /* close blasts get less smoke so they never curtain the screen */ const close = Math.hypot(x, y - 15, z) < 48, sc = NIGHT ? [1.7, 1.15, 1.1] : [1.5, 1.32, 1.2];
   for (let i = 0; i < (LITE ? 4 : close ? 3 : 7); i++) FX.smoke.add({ x: x + rnd(-1, 1) * s, y: y + rnd(0.8, 2) * s, z: z + rnd(-1, 1) * s, vx: rnd(-1, 1), vy: rnd(1, 2.6), vz: rnd(-1, 1), life: close ? rnd(1.6, 2.6) : rnd(3, 5), s0: 2 * s, s1: (close ? 3.4 : 6) * s, c: sc, a0: close ? 0.22 : 0.32, a1: 0, drag: 0.7, vr: rnd(-.25, .25), fade: 0.2 });
-  FX.glow.add({ x, y: y + 1.2 * s, z, life: 0.45, s0: 8 * s, s1: 5 * s, c: [1, 0.5, 0.18], a0: 0.65, a1: 0 });
+  FX.glow.add({ x, y: y + 1.2 * s, z, life: 0.2, s0: 6 * s, s1: 4 * s, c: [1, 0.6, 0.28], a0: 0.5, a1: 0 });
   sparks(x, y + 1, z, LITE ? 10 : 20, [1, 0.7, 0.3], 16 * Math.sqrt(size), 1.1);
   if (debris) for (let i = 0; i < (LITE ? 3 : 6); i++) { const a = rnd(0, 6.28), sp = rnd(5, 14) * Math.sqrt(size);
     FX.chunks.add({ x, y: y + 1, z, vx: Math.cos(a) * sp, vy: rnd(6, 16), vz: Math.sin(a) * sp, s: [rnd(0.3, 0.8), rnd(0.25, 0.6), rnd(0.3, 0.7)].map(v => v * Math.sqrt(size)), col: i & 1 ? STEEL : CONC, life: rnd(3, 5) }) }
@@ -227,14 +227,14 @@ export function explosion(x, y, z, size = 1, { loud = true, debris = true, quiet
   shake(Math.min(1, 0.4 * size));
   if (loud && !quiet) blastSound(x, z, Math.min(1.3, 0.6 + size * 0.35));
 }
-// a building coming down: rolling dust wall, debris from the top, sparks and fire bursts up the face
-export function collapseFX(b, k) {
-  const { cx, cz, w, d, h } = b, r = Math.max(w, d) * 0.5;
-  for (let i = 0; i < (TOUCH ? 3 : 6); i++) { const a = rnd(0, 6.28), e = r * rnd(0.6, 1.1);
-    FX.puff.add({ x: cx + Math.cos(a) * e, y: rnd(1, 4), z: cz + Math.sin(a) * e, vx: Math.cos(a) * rnd(6, 14), vy: rnd(0.5, 3), vz: Math.sin(a) * rnd(6, 14), life: rnd(2, 3.5), s0: 5, s1: 14, c: STAGE.dust || [0.62, 0.59, 0.54], a0: 0.46, a1: 0, drag: 1.4, vr: rnd(-.3, .3), fade: 0.06 }) }
-  if (Math.random() < 0.5) FX.chunks.add({ x: cx + rnd(-w, w) * 0.5, y: h * (1 - k) + rnd(0, 4), z: cz + rnd(-d, d) * 0.5, vx: rnd(-6, 6), vy: rnd(2, 8), vz: rnd(-6, 6), s: [rnd(0.8, 2), rnd(0.6, 1.5), rnd(0.8, 2)], col: Math.random() < 0.6 ? CONC : DARK, life: rnd(4, 6) });
-  if (Math.random() < 0.12) explosion(cx + rnd(-w, w) * 0.4, rnd(2, h * (1 - k) + 2), cz + rnd(-d, d) * 0.4, rnd(0.6, 1.1), { debris: false, loud: false });
+/* a building coming down: dust boils out along its foot in many thin layers, dark at the core and lighter at the edge */
+export function rollDust(x0, x1, y, z, k, w = 1) {
+  for (let i = 0; i < 3; i++) { const x = rnd(x0, x1), t = rnd(0.36, 0.56), side = (x - (x0 + x1) / 2) / Math.max(1, x1 - x0);
+    FX.smoke.add({ x, y: y + rnd(0.2, 2.4), z: z + rnd(-1.5, 1.2), vx: side * rnd(6, 13) * w, vy: rnd(0.4, 2.6), vz: rnd(2, 7.5) * w, life: rnd(2, 3.6), s0: rnd(2, 3.5), s1: rnd(7, 12), c: [t * 5.6, t * 4.9, t * 4.2], a0: rnd(0.2, 0.34), a1: 0, drag: 1.5, r: rnd(0, 6.28), vr: rnd(-.35, .35), fade: 0.14 }) }
+  if (Math.random() < 0.6) { const t = rnd(0.3, 0.46); FX.puff.add({ x: rnd(x0, x1), y: y + rnd(0, 1.4), z: z + rnd(0, 1), vx: rnd(-5, 5), vy: rnd(0.3, 1.6), vz: rnd(3, 8), life: rnd(1.2, 2.2), s0: rnd(1.2, 2.4), s1: rnd(4, 7), c: [t, t * 0.9, t * 0.8], a0: 0.26, a1: 0, drag: 2, r: rnd(0, 6.28), vr: rnd(-.4, .4), fade: 0.1 }) }
 }
+/* burst hydrant */
+export function spray(x, y, z, k = 1) { for (let i = 0; i < 2; i++) FX.lines.add({ p: [x + rnd(-.1, .1), y, z + rnd(-.1, .1)], v: [rnd(-1.6, 1.6), rnd(9, 13) * k, rnd(-1.2, 1.8)], len: 0.5, grav: 13, life: rnd(1, 1.5), w: 0.09, c: [0.62, 0.74, 0.82] }); if (Math.random() < 0.6) FX.puff.add({ x: x + rnd(-.3, .3), y: y + rnd(1, 5) * k, z, vx: rnd(-.8, .8), vy: rnd(1, 3), vz: rnd(-.3, .8), life: rnd(0.7, 1.2), s0: 0.5, s1: 2.2, c: [0.86, 0.92, 0.96], a0: 0.2, a1: 0, drag: 1 }) }
 // a burning building: flames and a smoke column from a point on its face
 export function burn(x, y, z, s = 1) {
   FX.fire.add({ x: x + rnd(-1, 1), y, z: z + rnd(-1, 1), vx: rnd(-.5, .5), vy: rnd(2, 4), vz: rnd(-.5, .5), life: rnd(0.5, 0.9), s0: 2 * s, s1: 3.5 * s, c: [1, rnd(0.5, 0.8), 0.35], a0: 0.9, a1: 0, drag: 1, vr: rnd(-1, 1) });
@@ -249,7 +249,7 @@ export function bolt(ax, ay, az, bx, by, bz, col, w = 1, speed = 1300) {
   const dx = bx - ax, dy = by - ay, dz = bz - az, d = Math.hypot(dx, dy, dz) + 1e-4, life = Math.max(0.035, d / speed), k = speed / d;
   FX.lines.add({ p: [ax, ay, az], v: [dx * k, dy * k, dz * k], len: Math.min(d, 7 * w), life, w: 0.5 * w, c: col, a: 1 });
   FX.lines.add({ p: [ax, ay, az], v: [dx * k, dy * k, dz * k], len: Math.min(d, 4 * w), life, w: 0.16 * w, c: [1, 1, 1], a: 1 });
-  FX.glow.add({ x: ax, y: ay, z: az, vx: dx * k, vy: dy * k, vz: dz * k, life, s0: 1.6 * w, s1: 1.6 * w, c: col, a0: 1, a1: 1 });
+  FX.glow.add({ x: ax, y: ay, z: az, vx: dx * k, vy: dy * k, vz: dz * k, life, s0: 0.2 * w, s1: 1.2 * w, c: col, a0: 0.4, a1: 0.9 });
   return life;
 }
 /* flak: a hot flash, a dark burst cloud and a few short splinters, all centred on the point (nothing flies off like a ricochet) */
@@ -291,11 +291,10 @@ export const SCREEN = { flash: () => { } };
 export function bigBlast(x, y, z, size = 1.6) {
   explosion(x, y, z, size);
   FX.flashS.add({ x, y: y + 1, z, life: 0.16, s0: 6 * size, s1: 9 * size, c: [1, 0.95, 0.85], a0: 1, a1: 0 });
-  FX.glow.add({ x, y: y + 1, z, life: 0.7, s0: 11 * size, s1: 7 * size, c: [1, 0.42, 0.12], a0: 0.55, a1: 0 });
-  airRing(x, y + 1, z, 2.2 * size);
+  FX.glow.add({ x, y: y + 1, z, life: 0.22, s0: 9 * size, s1: 6 * size, c: [1, 0.55, 0.2], a0: 0.5, a1: 0 });
   for (let i = 0; i < (LITE ? 10 : 18); i++) { const a = rnd(0, 6.28), u = rnd(2, 9) * size;
     FX.lines.add({ p: [x + rnd(-1, 1), y + rnd(1, 2.5), z + rnd(-1, 1)], v: [Math.cos(a) * u, rnd(4, 12), Math.sin(a) * u], len: 0.25, grav: 7, life: rnd(1, 2.1), w: 0.09, c: [1, 0.55, 0.18] }) }
-  const gy = GY(x, z); if (y - gy < 4 && gy > -0.5) { shockwave(x, z, 6 * size);
+  const gy = GY(x, z); if (y - gy < 4 && gy > -0.5) { 
     for (let i = 0; i < (LITE ? 10 : 16); i++) { const a = i / 16 * 6.28 + rnd(-0.15, 0.15), sp = rnd(7, 12) * size * 0.7;
       FX.puff.add({ x: x + Math.cos(a) * 1.2, y: gy + 0.4, z: z + Math.sin(a) * 1.2, vx: Math.cos(a) * sp, vy: rnd(0.2, 0.8), vz: Math.sin(a) * sp, life: rnd(0.8, 1.3), s0: 1.4 * size, s1: 4 * size, c: STAGE.dust || [0.62, 0.55, 0.48], a0: 0.65, a1: 0, drag: 2.6 }) } }
   later(0.42, () => { explosion(x + rnd(-2, 2), y + rnd(0, 2), z + rnd(-2, 2), size * 0.55, { debris: false, loud: false }); snd3('boomclose' + (1 + (Math.random() * 3 | 0)), x, y, z, { vol: 0.5, rate: 1.15, ref: 80 }) });

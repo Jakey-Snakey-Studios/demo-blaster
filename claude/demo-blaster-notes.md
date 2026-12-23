@@ -1,6 +1,6 @@
 # Demo Blaster: Notes
 
-Stage: 0.3.0, 23 Dec 2026 (Jacob: "Yes, keep building"). Pure demolition for now; he has not ruled on enemies. On the hidden test page `/demo-blaster/next/` (the game is `next/index.html`, sharing `src/` and `assets/`; the root `index.html` is a Coming Soon page). Not in the Showcase.
+Stage: 0.4.0, 23 Dec 2026, on the hidden test page `/demo-blaster/next/` (the game is `next/index.html`, sharing `src/` and `assets/`; the root `index.html` is a Coming Soon page). Not in the Showcase.
 
 ## Brief (Jacob, 22 Dec 2026)
 "Another Lightgun game based around building/city demolition. Shots blast holes in buildings and roads, making craters and causing explosions."
@@ -9,6 +9,8 @@ Stage: 0.3.0, 23 Dec 2026 (Jacob: "Yes, keep building"). Pure demolition for now
 "WOw i love this. it's reminding me of the rampage arcade games." He wants more destruction and more arcade shooter mechanics. Theme, his idea: **"Giant alien robot?"** The player is the robot, seen from inside its head with an arm cannon in view. One trigger, no clock.
 
 **No enemies.** An army (tanks, gunships, rockets, armour) was built and removed the same day: "No no we are turning this into the defense game, back off the enemies" (Jacob, 23 Dec 2026). Bunker Zero is the defense game. Get the arcade feel from destruction.
+
+**A sandbox, not combat (Jacob, 23 Dec 2026, Review 1):** "This feels more like a sandbox game not a combat game, lets go with that." No power-ups, no explosives on the road ("just cars and other city objects that can be destroyed"), "multi-level demolition scenarios across various building types and other play modes", "some time spent on each level". He loved the topple into the neighbour. All background buildings must share one quality.
 
 ## Pillars
 1. Everything you hit breaks where you hit it.
@@ -33,10 +35,11 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 - `src/building.js`: bays are instanced; each carries a 32-bit mask of missing chunks that the vertex shader reads (colour and shadow pass), so damage adds no draw calls. Shots are tested against the break points, not the mesh.
 - `src/debris.js`: flying and settled chunks in BatchedMesh, at most 2,000 pieces. The oldest go first.
 - `src/ground.js`: the street is one deformable sheet with craters, torn asphalt and rubble heaps.
-- Bays that lose 60% crumble, and unsupported bays above can follow. A building falls when 85% (Normal) or 60% (Easy) of its on-screen front bays on the lowest two floors are broken (11 of 25 chunks gone), or 42% / 30% of all its chunks are gone.
+- **What holds it up** (`building.js`, 0.4.0): each building is split into sections. A section fails at the floor where its front columns are dead (5 of 7 pieces gone, 4 on Easy) and its front wall is mostly open. Everything above falls as one `part`; the floors below stay. A heavy part crushes the stump. The last section standing topples towards the gap, or towards the side that was shot out. Columns behind a closed wall barely take damage, and a live column has a wide invisible target so a light gun can hit it.
+- Roof tanks, furniture and deck cars ride the falling part (`ride()` in `main.js`), then tumble on their own.
 
-## Playable (0.1.0)
-Three streets of three blocks (`LEVELS` and `LAY` in `src/main.js`; the camera drives on through the dust between blocks, `travel()`), no clock and no way to lose. Stars by shots used. Easy and Normal, pause (Esc, P or losing focus), results, best score saved. Fuel drums and cars chain. Rooms get furniture when a wall opens. Music: 331music, High Energy Rock (Pixabay).
+## Play (0.4.0)
+`src/sites.js` holds everything there is to knock down: `SITES` (sandbox), `JOBS` (goals: level it, `keep`, `limit`), and `surprise()`. Skins: p r t apartments, f factory, a to e towers, k parking garage, u building site. A list of floors such as [6, 12, 6] makes a stepped tower.
 
 ## Measured (22 Dec, headless Edge, RTX 4060, 1920x1080, full bot playthroughs)
 - About 6 ms median, 12 ms at the 95th percentile, 12 to 19 ms at the 99th; single worst frames 60 to 82 ms, not yet traced.
@@ -46,4 +49,5 @@ Three streets of three blocks (`LEVELS` and `LAY` in `src/main.js`; the camera d
 - "Target crashed" in test output means the script's time limit killed the browser, not a game crash.
 
 ## Tests
+`node tools/qa/sim.mjs [easy] [job numbers]` plays every job with no graphics card in seconds: use it to tune pace and to check every job can be won. `film.mjs` makes filmstrips.
 All of them go through `tools/qa/gpu.mjs`: 60 fps cap, shared *-gpu.lock, stop at 85 C. `node tools/qa/run.mjs <street> [easy]` plays a street; `shot.mjs` takes stills; `clip.mjs` records.

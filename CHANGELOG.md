@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 Sandbox (23 Dec 2026, test page)
+- Demo Blaster is now a sandbox. Pick from eight sites (one is new every time), morning, midday or sunset, full speed or slow motion, and rebuild whenever you like.
+- Eight Demolition Jobs with briefs: level the block, leave the green buildings standing, knock six towers over like dominoes.
+- Buildings are held up by columns. Break the wall, then the columns, and only the part above comes down. Cut high and it can crush the floors below.
+- New to knock down: parking garages with cars on the decks, building sites, two more office towers, stepped towers, rooftop water tanks, air conditioners, a town bus, hydrants that spray, bins and planters.
+- Falling buildings flatten parked cars. Topples go right over when nothing is in the way.
+- Factories rebuilt: windows line up and the brick is right. The skyline uses the same walls as the towers in front.
+- Gone: power-ups, fuel drums, gas mains, the score and hit chain, and the red ring after explosions. Dust, gun flash and call-outs toned down.
+
 ## 0.3.0 Giant Alien Robot (23 Dec 2026, test page)
 - You are the giant alien robot: his gun arm follows your aim and kicks when it fires.
 - Wrecked cars tumble, land and stay put (they used to jump about for ever when they landed upside down).

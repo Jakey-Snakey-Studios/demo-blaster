@@ -1,6 +1,6 @@
 /* recorded sounds only (Sonniss GDC bundles, via Bunker Zero's mastered set) */
 import { cam } from './core.js';
-const NAMES = ['blast1', 'blast2', 'blast3', 'blast4', 'bigboom', 'boomclose1', 'boomclose2', 'boomclose3', 'carboom', 'collapse', 'debris', 'debris2', 'subdrop', 'ambwind', 'ambfire', 'shieldup', 'walkerstep'];
+const NAMES = ['blast1', 'blast2', 'blast3', 'blast4', 'bigboom', 'boomclose1', 'boomclose2', 'boomclose3', 'carboom', 'collapse', 'debris', 'debris2', 'subdrop', 'ambwind', 'ambfire', 'walkerstep', 'creak', 'glass', 'spray', 'rumble', 'scrap'];
 let ctx = null, out; const BUF = {}, LAST = {};
 let MUS = null, begun = false;
 /* everything is fetched and decoded behind the loading screen; sound only starts on the player's click */

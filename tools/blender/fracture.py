@@ -2,7 +2,7 @@
 blender -b --factory-startup --python fracture.py -- <facade.gltf> <out.glb>"""
 import bpy, bmesh, sys, random, math
 from mathutils import Vector
-SRC, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
+ARGS = sys.argv[sys.argv.index('--') + 1:]; SRC, OUT = ARGS[:2]; KIT = ARGS[2] if len(ARGS) > 2 else 'apartment'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
 O = {o.name: o for o in bpy.data.objects if o.type == 'MESH'}
@@ -18,20 +18,45 @@ MODS = {
   'cornice':(['cornice_standard_standard_01'], 3, 1),
   'base':   (['base_standard_01'], 4, 1),
 }
+if KIT == 'factory': MODS = {
+  'fwin':    (['wall_window_tall_large_01', 'window_tall_small_01'], 5, 5),
+  'fdbl':    (['wall_window_centered_large_01', 'window_centered_large_01'], 5, 5),
+  'fwall':   (['wall_standard_standard_01'], 5, 5),
+  'fdoor':   (['wall_door_centered_large_01', 'door_centered_large_01'], 5, 5),
+  'fcrown':  (['crown_standard_standard_01'], 4, 1),
+  'fcornice':(['cornice02_standard_standard_01'], 3, 1),
+}
+for k, (ps, a, b) in list(MODS.items()): MODS[k] = ([next(n for n in O if n == q or n.endswith('facade_' + q)) for q in ps], a, b)
 def skin(parts):
     """one bmesh, local space: x -1.5..1.5, z up from 0, facade facing -Y, wall plane at y=0"""
     bm = bmesh.new(); mats = []
     ref = O[parts[0]]; mw = ref.matrix_world
     xs = [(mw @ v.co) for v in ref.data.vertices]
-    cx = (min(p.x for p in xs) + max(p.x for p in xs)) / 2; z0 = min(p.z for p in xs); y0 = max(p.y for p in xs)
+    cx = (min(p.x for p in xs) + max(p.x for p in xs)) / 2; z0 = min(p.z for p in xs); y0 = max(p.y for p in xs); fit = KIT == 'factory' and len(parts) > 1; HL = None
+    if fit: y0 = min(p.y for p in xs); DEEP = max(p.y for p in xs) - y0  # flat front at y=0, window reveals run into the building
     for p in parts:
         ob = O[p]; me = ob.data.copy(); me.transform(ob.matrix_world)
         me.transform(__import__('mathutils').Matrix.Translation((-cx, -y0, -z0)))
+        if fit and p != parts[0]:  # this kit stores windows apart from their walls: seat each one in its hole
+            q = bmesh.new(); w = O[parts[0]].data.copy(); w.transform(O[parts[0]].matrix_world); w.transform(__import__('mathutils').Matrix.Translation((-cx, -y0, -z0))); q.from_mesh(w); x0, a0, x1, a1 = hole(q)[0]; q.free()
+            c = [v.co for v in me.vertices]; lo = [min(v[i] for v in c) for i in range(3)]; hi = [max(v[i] for v in c) for i in range(3)]
+            dz = -lo[2] if a0 < .06 else (a1 - hi[2] if a1 > 2.9 else (a0 + a1 - lo[2] - hi[2]) / 2)
+            me.transform(__import__('mathutils').Matrix.Translation(((x0 + x1 - lo[0] - hi[0]) / 2, max(DEEP, .1) - hi[1], dz))); print('FIT', p, [round(hi[i] - lo[i], 2) for i in range(3)], 'hole', (x0, a0, x1, a1), 'deep', round(DEEP, 2))
         remap = []
         for m in me.materials:
             if m not in mats: mats.append(m)
             remap.append(mats.index(m))
         for poly in me.polygons: poly.material_index = remap[poly.material_index]
+        if KIT == 'factory' and p == parts[0] and p.split('facade_')[-1].startswith('wall_'):
+            # the kit's dense brick sheet does not survive clipping: lay clean flat panels round the same opening
+            q = bmesh.new(); q.from_mesh(me); hs = hole(q); q.free(); uv = bm.loops.layers.uv.verify(); xs = sorted({-1.5, 1.5, *[h[0] for h in hs], *[h[2] for h in hs]})
+            for a, b in zip(xs, xs[1:]):
+                g = [h for h in hs if h[0] < (a + b) / 2 < h[2]]
+                for z0_, z1_ in ([(0, g[0][1]), (g[0][3], 3)] if g else [(0, 3)]):
+                    if z1_ - z0_ < .02: continue
+                    f = bm.faces.new([bm.verts.new((x, 0, z)) for x, z in ((a, z0_), (b, z0_), (b, z1_), (a, z1_))]); f.material_index = 0
+                    for l in f.loops: l[uv].uv = (l.vert.co.x / 3, l.vert.co.z / 3)
+            bm.normal_update(); continue
         bm.from_mesh(me)
     return bm, mats
 def hole(bm_wall):
@@ -92,7 +117,7 @@ NEW = []; random.seed(7); INFO = {}
 for mod, (parts, nx, nz) in MODS.items():
     bm, mats = skin(parts); w, _ = skin(parts[:1]); H = hole(w) if nz > 1 else None
     zs = [v.co.z for v in bm.verts]; h = max(zs) if nz == 1 else 3.0
-    if nz > 1: bmesh.ops.dissolve_limit(bm, angle_limit=0.02, verts=bm.verts[:], edges=bm.edges[:], delimit={'UV', 'MATERIAL', 'NORMAL'})
+    if nz > 1 and KIT != 'factory': bmesh.ops.dissolve_limit(bm, angle_limit=0.02, verts=bm.verts[:], edges=bm.edges[:], delimit={'UV', 'MATERIAL', 'NORMAL'})
     S = [Vector((-1.5 + 3 * (i + .5 + random.uniform(-.38, .38)) / nx, 0, h * (j + .5 + random.uniform(-.38, .38) * (nz > 1)) / nz)) for i in range(nx) for j in range(nz)]
     INFO[mod] = {'h': h, 'hole': H, 'seeds': [[round(s.x, 3), round(s.z, 3)] for s in S]}
     tot = 0
@@ -116,9 +141,9 @@ for mod, (parts, nx, nz) in MODS.items():
                     bmesh.ops.recalc_face_normals(q, faces=q.faces[:]); q.normal_update(); boxuv(q); bms.append((q, [core]))
         tot += emit(f'{mod}_{i}', bms)
     print('MOD', mod, 'hole', H, 'chunks', len(S), 'tris', tot, 'y', round(min(v.co.y for v in bm.verts), 2), round(max(v.co.y for v in bm.verts), 2))
-# floor slab 3 x 3 x 0.28, broken in plan
-S = [Vector((-1.5 + (i + .5 + random.uniform(-.38, .38)), 3 * (j + .5 + random.uniform(-.38, .38)) / 3, 0)) for i in range(3) for j in range(3)]
-INFO['slab'] = {'h': 3, 'hole': None, 'seeds': [[round(s.x, 3), round(s.y, 3)] for s in S]}
+# floor slab 3 x 3 x 0.28, broken in plan (apartment file only; every kit shares it)
+S = [] if KIT != 'apartment' else [Vector((-1.5 + (i + .5 + random.uniform(-.38, .38)), 3 * (j + .5 + random.uniform(-.38, .38)) / 3, 0)) for i in range(3) for j in range(3)]
+if S: INFO['slab'] = {'h': 3, 'hole': None, 'seeds': [[round(s.x, 3), round(s.y, 3)] for s in S]}
 for i, s in enumerate(S):
     q = block(-1.5, 1.5, 0, 3, -.28, 0)
     clip(q, [((s + t) / 2, (t - s).normalized()) for t in S if t is not s], True); q.normal_update()

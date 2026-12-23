@@ -32,6 +32,8 @@ body:not(.play) .h{opacity:0}
 #shots{font-size:1.3rem;margin-top:.35rem;font-variant-numeric:tabular-nums}
 #score{font-weight:800;font-size:4rem;line-height:.9;font-variant-numeric:tabular-nums}
 #combo{font-weight:800;font-size:1.7rem;color:#ffb37f;height:2.2rem;margin-top:.3rem;font-variant-numeric:tabular-nums}
+/* Big Blasts: how much is left */
+#power{top:auto;left:max(3rem,env(safe-area-inset-left));bottom:max(2.2rem,env(safe-area-inset-bottom));font:400 2.4rem/1.1 Slab;color:#ffb37f;visibility:hidden}#power.on{visibility:visible}#power u{display:block;width:17rem;height:.7rem;margin-top:.5rem;background:#171310b0}#power i{display:block;height:100%;background:var(--fire);transform-origin:0 0}
 #x{position:fixed;left:0;top:0;pointer-events:none;opacity:0}body.play #x{opacity:1}#x svg{width:4rem;height:4rem;margin:-2rem 0 0 -2rem;display:block;filter:drop-shadow(0 0 .15rem #000c)}
 #msg{position:fixed;left:0;right:0;top:21vh;text-align:center;font:400 6.4rem/1 Slab;opacity:0;pointer-events:none;text-shadow:0 .22rem 0 #7a2a0e,0 .5rem 1.6rem #000c}
 #msg.on{animation:m 2.2s both}@keyframes m{0%{opacity:0;transform:scale(1.35)}8%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
@@ -51,7 +53,7 @@ body:not(.play) .h{opacity:0}
 .col{display:flex;flex-direction:column;align-items:stretch;gap:.8rem;min-width:19rem}.col .b{justify-content:flex-start}
 .row{display:flex;align-items:center;gap:.8rem}
 .seg{display:flex}.seg .b{min-width:8rem}
-.say{max-width:33rem;font-size:1.5rem;color:var(--bone)}
+.say{max-width:38rem;text-wrap:balance;font-size:1.5rem;color:var(--bone)}
 
 #title{justify-content:flex-end;background:linear-gradient(0deg,#120e0bf5,#120e0bc4 34%,#120e0b30 62%,#120e0b00 74%),linear-gradient(90deg,#120e0bb0,#120e0b00 66%)}
 #logo{display:block;width:44rem;height:auto;margin:auto 0 auto -.4rem;filter:drop-shadow(0 .5rem 1.4rem #000a)}
@@ -90,14 +92,15 @@ body:not(.play) .h{opacity:0}
 <div class="h" id="l"><div id="where"></div><div id="pips"></div></div>
 <div class="h" id="m"><div id="stars"><b>★</b><b>★</b><b>★</b></div><div id="shots"></div></div>
 <div class="h" id="r"><div id="score">0</div><div id="combo"></div></div>
+<div class="h" id="power">Big Blasts<u><i></i></u></div>
 <div id="msg"></div>
 <div id="x"><svg viewBox="0 0 74 74" fill="none"><g stroke="#000" stroke-opacity=".55" stroke-width="7"><circle cx="37" cy="37" r="23"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15"/></g><circle cx="37" cy="37" r="23" stroke="#fff" stroke-width="3.4"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15" stroke="#ff5a1f" stroke-width="4.4"/><circle cx="37" cy="37" r="3" fill="#fff" stroke="#000" stroke-opacity=".5"/></svg></div>
 
 <div class="panel" id="title" hidden>
   <img id="logo" src="assets/title.webp" width="1500" height="585" alt="Demo Blaster">
-  <p class="say">Shoot out the ground floors and the buildings come down. Fuel drums and cars do the rest.</p>
+  <p class="say">You are the giant alien robot. Knock out the ground floors and bring the whole street down. Steaming gas covers and fuel drums do the rest.</p>
   <div id="sts"></div>
-  <div class="row foot"><button class="b go" id="start" data-first>Start</button><div class="seg"><button class="b" id="easy">Easy</button><button class="b" id="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.3.0, Test Build</span></div>
+  <div class="row foot"><button class="b go" id="start" data-first>Start</button><div class="seg"><button class="b" id="easy">Easy</button><button class="b" id="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.4.0, Test Build</span></div>
 </div>
 
 <div class="panel" id="pause" hidden><h2>Paused</h2><div class="col"><button class="b go" id="resume" data-first>Resume</button><button class="b" id="restart">Restart Street</button><button class="b" data-open="set">Settings</button><button class="b quit">Quit To Title</button></div></div>
@@ -112,7 +115,7 @@ body:not(.play) .h{opacity:0}
 </div><button class="b go back" data-first>Done</button></div>
 
 <div class="panel" id="creds" hidden><h2>Credits</h2><div class="scroll">
-  <p>Skyline models (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted): <a href="https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8" target="_blank" rel="noopener">Low Poly Night City Building Skyline</a>, <a href="https://sketchfab.com/3d-models/asian-themed-low-poly-night-city-buildings-9f0343aff4814b758dc6e905aba5b5e0" target="_blank" rel="noopener">Asian Themed Low Poly Night City Buildings</a> and <a href="https://sketchfab.com/3d-models/free-atlanta-corperate-office-building-d96380fb001345cca9a9be121f3e43d5" target="_blank" rel="noopener">Atlanta, Corperate Office Building</a> by 99.Miles. <a href="https://sketchfab.com/3d-models/old-apartment-building-a2a27bec2e364496b34ae399ee93cb67" target="_blank" rel="noopener">Old Apartment Building</a> by jimbogies.</p>
+  <p>Skyline and robot models (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted): <a href="https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8" target="_blank" rel="noopener">Low Poly Night City Building Skyline</a>, <a href="https://sketchfab.com/3d-models/asian-themed-low-poly-night-city-buildings-9f0343aff4814b758dc6e905aba5b5e0" target="_blank" rel="noopener">Asian Themed Low Poly Night City Buildings</a> and <a href="https://sketchfab.com/3d-models/free-atlanta-corperate-office-building-d96380fb001345cca9a9be121f3e43d5" target="_blank" rel="noopener">Atlanta, Corperate Office Building</a> by 99.Miles. <a href="https://sketchfab.com/3d-models/old-apartment-building-a2a27bec2e364496b34ae399ee93cb67" target="_blank" rel="noopener">Old Apartment Building</a> by jimbogies. <a href="https://sketchfab.com/3d-models/8299454098ed416db02db2bbca148da0" target="_blank" rel="noopener">Heavy Evil Mech Concept II</a> by 3DWorkbench.</p>
   <p>Buildings, street props, furniture and sky from Poly Haven. Surfaces from ambientCG. Particles from Kenney. All CC0.</p>
   <p>Music: High Energy Rock by 331music (Pixabay). Sounds: Sonniss.</p>
   <p>Lettering: Gasoek One and Asap Condensed, SIL Open Font License. Built with three.js.</p>

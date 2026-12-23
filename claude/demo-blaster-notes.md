@@ -1,9 +1,14 @@
 # Demo Blaster: Notes
 
-Stage: 0.3.0 (menus and HUD), 23 Dec 2026 (Jacob: "Yes, keep building"). Pure demolition for now; he has not ruled on enemies. On the hidden test page `/demo-blaster/next/` (the game is `next/index.html`, sharing `src/` and `assets/`; the root `index.html` is a Coming Soon page). Not in the Showcase.
+Stage: 0.4.0 (menus and HUD), 23 Dec 2026 (Jacob: "Yes, keep building"). Pure demolition for now; he has not ruled on enemies. On the hidden test page `/demo-blaster/next/` (the game is `next/index.html`, sharing `src/` and `assets/`; the root `index.html` is a Coming Soon page). Not in the Showcase.
 
 ## Brief (Jacob, 22 Dec 2026)
 "Another Lightgun game based around building/city demolition. Shots blast holes in buildings and roads, making craters and causing explosions."
+
+## Theme (Jacob, 23 Dec 2026)
+"WOw i love this. it's reminding me of the rampage arcade games." He wants more destruction and more arcade shooter mechanics. Theme, his idea: **"Giant alien robot?"** The player is the robot, seen from inside its head with an arm cannon in view. One trigger, no clock.
+
+**No enemies.** An army (tanks, gunships, rockets, armour) was built and removed the same day: "No no we are turning this into the defense game, back off the enemies" (Jacob, 23 Dec 2026). Bunker Zero is the defense game. Get the arcade feel from destruction.
 
 ## Pillars
 1. Everything you hit breaks where you hit it.
@@ -43,7 +48,7 @@ Three streets of three blocks (`LEVELS` and `LAY` in `src/main.js`; the camera d
 ## Tests
 All of them go through `tools/qa/gpu.mjs`: 60 fps cap, shared *-gpu.lock, stop at 85 C. `node tools/qa/run.mjs <street> [easy]` plays a street; `shot.mjs` takes stills; `clip.mjs` records.
 
-## Menus (0.3.0)
+## Menus (0.4.0)
 - All screens are in `next/index.html`; the logic is near the end of `src/main.js` (`show`, `streets`, `settings`, `finish`, `back`). 1rem follows the screen size.
 - The title picture is rendered by `tools/blender/title.py` (Blender 5, Cycles). The street pictures in `assets/ui` are photos of the game.
 - `b.near` in `building.js` (0 to 1) is how close a building is to falling; the outline at the top left shows it.

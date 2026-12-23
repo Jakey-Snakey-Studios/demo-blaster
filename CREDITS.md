@@ -1,6 +1,6 @@
 # Credits
-- Poly Haven (polyhaven.com), CC0: Modular Urban Apartments Facade, Street Lamp 01, Utility Box 01, Trashbag, Concrete Road Barrier, Industrial Sunset (Pure Sky) HDRI.
-- ambientCG (ambientcg.com), CC0: Asphalt031, Bricks105, PavingStones152, Concrete034, Ground031.
+- Poly Haven (polyhaven.com), CC0: Modular Urban Apartments Facade, Modular Factory Facade, Street Lamp 01, Utility Box 01, Trashbag, Concrete Road Barrier, Industrial Sunset (Pure Sky) HDRI.
+- ambientCG (ambientcg.com), CC0: Asphalt031, Bricks105, PavingStones152, Concrete034, Ground031, Facade021B, Facade022B, Facade023A, Bricks113A.
 - Skyline, all CC BY 4.0 via Sketchfab (split into single towers, reduced, recoloured by the game):
   - "Low Poly Night City Building Skyline" by 99.Miles: https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8
   - "Asian Themed Low Poly Night City Buildings" by 99.Miles: https://sketchfab.com/3d-models/asian-themed-low-poly-night-city-buildings-9f0343aff4814b758dc6e905aba5b5e0
@@ -13,3 +13,5 @@
 - Poly Haven, CC0: Metal Office Desk, Modern Arm Chair 01, Round Wooden Table 01, Bar Chair Round 01.
 - Fuel drum: "Barrel 01" from Poly Haven, CC0.
 - Fonts: Gasoek One and Asap Condensed, SIL Open Font License.
+- Robot arm: from "Heavy Evil Mech Concept II" by 3DWorkbench, CC BY 4.0: https://sketchfab.com/3d-models/8299454098ed416db02db2bbca148da0 (one arm, reduced)
+- Poly Haven, CC0: Ammo Box, Water Manhole Cover.

@@ -1,0 +1,8 @@
+// Makes the test build public: copies src/ to live/ and next/index.html to index.html. node tools/publish.mjs
+// The public page has its own code, so work in src/ and next/ never changes it. Assets are shared: add new files, never change one that is live.
+import fs from 'node:fs'; import path from 'node:path';
+const ROOT = path.resolve(import.meta.dirname, '..'); process.chdir(ROOT);
+fs.rmSync('live', { recursive: true, force: true }); fs.cpSync('src', 'live', { recursive: true });
+let h = fs.readFileSync('next/index.html', 'utf8'); const swap = (a, b) => { if (!h.includes(a)) throw new Error('not found: ' + a); h = h.replace(a, b) };
+swap('<base href="../">', ''); swap('<meta name="robots" content="noindex">', ''); swap('src="src/main.js"', 'src="live/main.js"'); h = h.replace(/, test build/i, '');
+fs.writeFileSync('index.html', h); console.log('live:', h.match(/Version [\d.]+[^<]*/)[0]);

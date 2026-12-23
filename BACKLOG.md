@@ -3,8 +3,7 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 ## Needs Jacob
 - [x] Name: Demo Blaster (23 Dec)
 - [x] Repo and Pages (23 Dec); ruling: sandbox, not combat, no enemies, no power-ups (23 Dec)
-- [ ] Verdict on 0.4.0: pace, jobs, sites
-- [ ] Verdict on 0.5.0: menus and title
+- [x] Review 2 of the sandbox: "good stuff. push the update and move to next phase" (23 Dec); 0.5.0 is public
 - [ ] Listen: explosions against music
 ## Next
 - [x] Visual Editor Review 1 fixes (0.4.0)

@@ -1,0 +1,40 @@
+/* Street as one deformable sheet: craters push it down, raise a rim and tear the asphalt through to rubble and soil. */
+import { THREE, S, tex, rnd } from './core.js';
+const X0 = -62, X1 = 62, Z0 = -26, Z1 = 34, ST = 0.4, NX = Math.round((X1 - X0) / ST), NZ = Math.round((Z1 - Z0) / ST), W = NX + 1;
+export const KERB = -1.2; /* pavement edge nearest the buildings; the road is z > KERB */
+const base = z => z < KERB ? 0.16 : z > 19 ? 0.16 : 0, H = new Float32Array(W * (NZ + 1)), D = new Float32Array(W * (NZ + 1)); let geo;
+export function groundY(x, z) { const fx = (x - X0) / ST, fz = (z - Z0) / ST; if (fx < 0 || fz < 0 || fx >= NX || fz >= NZ) return 0; const i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, k = j * W + i;
+  return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + W] * (1 - a) + H[k + W + 1] * a) * b }
+export function buildGround() {
+  geo = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, NX, NZ).rotateX(-Math.PI / 2).translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
+  const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { H[i] = base(p.getZ(i)); p.setY(i, H[i]) } geo.setAttribute('dmg', new THREE.BufferAttribute(D, 1)); geo.computeVertexNormals();
+  const T = n => ({ c: tex(`assets/tex/${n}_Color.jpg`, true), n: tex(`assets/tex/${n}_NormalGL.jpg`), r: n === 'Asphalt031' && tex(`assets/tex/${n}_Roughness.jpg`) }), a = T('Asphalt031'), b = T('Concrete034'), g = T('Ground031');
+  const m = new THREE.MeshStandardMaterial({ map: a.c, normalMap: a.n, roughnessMap: a.r, roughness: 1 });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { pC: { value: b.c }, pN: { value: b.n }, dC: { value: g.c }, dN: { value: g.n } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float dmg; varying float vD; varying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=dmg; vW=position.xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+uniform sampler2D pC,pN,dC,dN; varying float vD; varying vec2 vW; float gK,gP;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`)
+      .replace('#include <map_fragment>', `gP=step(vW.y,${KERB.toFixed(2)})+step(19.0,vW.y); float nn=vn(vW*2.3)*.6+vn(vW*7.)*.4; gK=smoothstep(.30,.42,vD+(nn-.5)*.35);
+vec3 A=texture2D(map,vW*.22).rgb*.85*(.8+.35*vn(vW*.35)); float worn=smoothstep(.25,.6,vn(vW*3.1)*.6+vn(vW*11.)*.5);
+float dash=step(abs(vW.y-8.9),.07)*step(fract(vW.x/6.),.5), edge=step(abs(vW.y-.1),.06)+step(abs(vW.y-17.7),.06); A=mix(A,vec3(.72,.7,.62),clamp(dash+edge,0.,1.)*worn*.8);
+A*=1.-.25*smoothstep(.45,.8,vn(vW*vec2(.18,.9)));
+vec3 P=texture2D(pC,vW*.21).rgb; P=vec3(dot(P,vec3(.33)))*vec3(1.02,.97,.9)*.78; vec2 sl=abs(fract(vW/vec2(1.5,1.27))-.5); P*=1.-.5*smoothstep(.485,.496,max(sl.x,sl.y)); P*=.86+.28*h2(floor(vW/vec2(1.5,1.27))); float kb=step(abs(vW.y-(${KERB.toFixed(2)}-.17)),.17); P=mix(P,vec3(.5,.48,.45),kb);
+vec3 G=texture2D(dC,vW*.33).rgb*mix(vec3(.6,.52,.46),vec3(.26,.225,.2),smoothstep(.55,1.,vD)); vec3 col=mix(A,P,gP); float lip=smoothstep(.12,.36,vD+(nn-.5)*.35)*(1.-gK); col*=1.-.55*lip; diffuseColor.rgb*=mix(col,G,gK);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(texture2D(roughnessMap,vW*.22).g*.9,.92,gP),1.,gK);')
+      .replace('#include <normal_fragment_maps>', `{ vec3 t=mix(mix(texture2D(normalMap,vW*.22).xyz,texture2D(pN,vW*.3).xyz,gP),texture2D(dN,vW*.33).xyz,gK)*2.-1.; t.xy*=mix(.8,1.6,gK); vec3 X=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),Zz=normalize((viewMatrix*vec4(0.,0.,-1.,0.)).xyz); normal=normalize(normal*t.z+X*t.x+Zz*t.y); }`) };
+  const me = new THREE.Mesh(geo, m); me.receiveShadow = true; me.castShadow = false; S.add(me); return me }
+export function crater(x, z, r, depth) {
+  const p = geo.attributes.position, R = r * 1.75, i0 = Math.max(0, ((x - R - X0) / ST) | 0), i1 = Math.min(NX, Math.ceil((x + R - X0) / ST)), j0 = Math.max(0, ((z - R - Z0) / ST) | 0), j1 = Math.min(NZ, Math.ceil((z + R - Z0) / ST)), ph = rnd(0, 6.28);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * W + i, dx = X0 + i * ST - x, dz = Z0 + j * ST - z, a = Math.atan2(dz, dx), rr = r * (1 + 0.13 * Math.sin(a * 3 + ph) + 0.09 * Math.sin(a * 7 + ph * 2)), d = Math.hypot(dx, dz) / rr; if (d > 1.75) continue;
+    const bowl = d < 1 ? -depth * (1 - d * d) ** 0.8 : 0, rim = depth * 0.3 * Math.exp(-((d - 1.08) ** 2) / 0.03); H[k] = Math.max(-3.2, H[k] + bowl + rim * (1 - Math.min(1, D[k])) + (d < 1.2 ? rnd(-0.07, 0.07) * depth : 0));
+    D[k] = Math.min(1.1, Math.max(D[k], d < 1 ? 1.05 - d * 0.6 : Math.max(0, 0.45 * (1.5 - d) / 0.5))); p.setY(k, H[k]) }
+  p.needsUpdate = true; geo.attributes.dmg.needsUpdate = true;
+  const n = geo.attributes.normal; for (let j = Math.max(1, j0 - 1); j <= Math.min(NZ - 1, j1 + 1); j++) for (let i = Math.max(1, i0 - 1); i <= Math.min(NX - 1, i1 + 1); i++) { const k = j * W + i, nx = H[k - 1] - H[k + 1], nz = H[k - W] - H[k + W], l = Math.hypot(nx, 2 * ST, nz); n.setXYZ(k, nx / l, 2 * ST / l, nz / l) } n.needsUpdate = true }
+/* rubble heap under a falling building: grows to height h over the footprint */
+const NZE = new Float32Array(W * (NZ + 1)).map(() => Math.random());
+export function mound(x0, x1, z0, z1, h) { const p = geo.attributes.position, i0 = Math.max(1, ((x0 - 3 - X0) / ST) | 0), i1 = Math.min(NX - 1, ((x1 + 3 - X0) / ST) | 0), j0 = Math.max(1, ((z0 - Z0) / ST) | 0), j1 = Math.min(NZ - 1, ((z1 + 3 - Z0) / ST) | 0), n = geo.attributes.normal;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * W + i, x = X0 + i * ST, z = Z0 + j * ST, e = Math.min(x - x0 + 3, x1 + 3 - x, z1 + 3 - z) / 5; if (e <= 0) continue; const y = h * Math.min(1, e) ** 1.3 * (0.75 + 0.3 * Math.sin(x * 0.9 + 1) * Math.cos(z * 0.7) + 0.32 * NZE[k]); if (y > H[k]) { H[k] = y; D[k] = Math.max(D[k], Math.min(0.75, y)); p.setY(k, y) } }
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * W + i, nx = H[k - 1] - H[k + 1], nz = H[k - W] - H[k + W], l = Math.hypot(nx, 2 * ST, nz); n.setXYZ(k, nx / l, 2 * ST / l, nz / l) } p.needsUpdate = n.needsUpdate = geo.attributes.dmg.needsUpdate = true }
+
+export function resetGround() { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { H[i] = base(p.getZ(i)); p.setY(i, H[i]); D[i] = 0 } geo.computeVertexNormals(); p.needsUpdate = geo.attributes.dmg.needsUpdate = geo.attributes.normal.needsUpdate = true }

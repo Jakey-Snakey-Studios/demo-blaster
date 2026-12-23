@@ -1,6 +1,7 @@
 # Changelog
 
-## 0.5.0 New Menus And Title (23 Dec 2026, test page)
+## 0.5.0 New Menus And Title (23 Dec 2026, Live)
+- First public build. It has its own copy of the code, so work on the test page never changes it.
 - Title made from the game's own concrete and brick: a 3D render with the last letters blown apart.
 - Sandbox and Demolition Jobs open from pictures of the game. Every site and every job has its own picture; jobs show their stars.
 - Job briefs list what each star needs. Back goes one step back, not to the title.

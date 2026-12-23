@@ -1,6 +1,6 @@
 # Demo Blaster: Notes
 
-Stage: 0.5.0 (menus and HUD on top of the 0.4.0 sandbox), 23 Dec 2026, on the hidden test page `/demo-blaster/next/` (the game is `next/index.html`, sharing `src/` and `assets/`; the root `index.html` is a Coming Soon page). Not in the Showcase.
+Stage: 0.5.0 is public at `/demo-blaster/` since 23 Dec 2026 (Jacob: "push the update"). The test page is `/demo-blaster/next/`. The public page is `index.html` with its code in `live/`; the test page is `next/index.html` with its code in `src/`. Work only in `src/` and `next/`; after his OK, `node tools/publish.mjs` copies them to the public page. Assets are shared: add new files, never change one that is live. Not in the Showcase.
 
 ## Brief (Jacob, 22 Dec 2026)
 "Another Lightgun game based around building/city demolition. Shots blast holes in buildings and roads, making craters and causing explosions."

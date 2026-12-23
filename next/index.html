@@ -33,6 +33,9 @@ body:not(.play) .h{opacity:0}
 #shots{font-size:1.3rem;margin-top:.35rem;font-variant-numeric:tabular-nums}
 #score{font-weight:800;font-size:4rem;line-height:.9;font-variant-numeric:tabular-nums}
 #score small{font-size:2.2rem}.k{font-size:1.35rem;color:var(--dust);margin-bottom:.2rem}
+.how{display:none;font-size:1.5rem;color:var(--dust)}body.grav .how.beam,body:not(.grav) .how.laser{display:block}.say .how{font-size:inherit}
+/* the sight: violet with the Gravity Beam, closed up while it holds something */
+body.grav #x path[stroke="#ff5a1f"]{stroke:#b39bff}#x circle{transform-origin:37px 37px;transition:transform .16s ease-out}body.hold #x circle{transform:scale(.62)}body.hold #x circle[stroke="#fff"]{stroke:#b39bff}
 body.sand #m{visibility:hidden}
 /* sandbox buttons: shoot them */
 #tools{position:fixed;left:max(3rem,env(safe-area-inset-left));top:calc(max(2rem,env(safe-area-inset-top)) + 2.7rem);display:none;gap:.6rem}body.play.sand #tools{display:flex}#tools .b{cursor:none;background:#171310c8;font-size:1.4rem;min-height:max(3.2rem,44px);padding:0 1.3rem}#tools .b:hover{background:var(--bone);color:var(--soot)}#tools.hot #rebuild,#tools.hot #another{background:var(--fire);color:var(--soot)}
@@ -107,14 +110,14 @@ body.sand #m{visibility:hidden}
   <img id="logo" src="assets/title.webp" width="1500" height="585" alt="Demo Blaster">
   <p class="say">You are the giant alien robot. The city is yours to take apart, one column at a time.</p>
   <div id="modes"><button class="st" id="gosand" data-first><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox</div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
-  <div class="row foot"><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.6.0, Test Build</span></div>
+  <div class="row foot"><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.7.0, Test Build</span></div>
 </div>
 
-<div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a site and break it however you like. No shot limit, no clock.</p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
+<div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a tool and a site, then break it however you like. <span class="how beam">Gravity Beam: shoot to grab, shoot again to throw.</span></p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg tool"><button class="b" data-g="tool" data-v="laser">Laser</button><button class="b" data-g="tool" data-v="beam">Gravity Beam</button></div><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
 
 <div class="panel" id="jobs" hidden><h2>Demolition Jobs</h2><div class="grid" id="jlist"></div><div class="opts"><button class="b back">Back</button></div></div>
 
-<div class="panel" id="brief" hidden><h2 id="bt"></h2><p id="bb"></p><div id="bs"></div><div class="row"><button class="b go" id="begin" data-first>Start</button><button class="b back">Back</button></div></div>
+<div class="panel" id="brief" hidden><h2 id="bt"></h2><p id="bb"></p><div class="seg tool"><button class="b" data-g="tool" data-v="laser">Laser</button><button class="b" data-g="tool" data-v="beam">Gravity Beam</button></div><p class="how laser">Shoot the walls and columns. The laser blows them out.</p><p class="how beam">Shoot to grab a room, a car or rubble. Shoot again to throw it.</p><div id="bs"></div><div class="row"><button class="b go" id="begin" data-first>Start</button><button class="b back">Back</button></div></div>
 
 <div class="panel" id="pause" hidden><h2>Paused</h2><div class="col"><button class="b go" id="resume" data-first>Resume</button><button class="b" id="restart">Start Over</button><button class="b" data-open="set">Settings</button><button class="b quit">Quit To Title</button></div></div>
 

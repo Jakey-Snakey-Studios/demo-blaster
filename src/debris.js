@@ -18,7 +18,7 @@ export function launch(key, matrix, v, spin = 6, tint = null) {
 function place(p) { _m.compose(p.x, p.q, p.s); _e.copy(p.g.c).negate(); _m.multiply(new THREE.Matrix4().makeTranslation(_e)); for (const q of p.inst) q.B.b.setMatrixAt(q.i, _m) }
 export let onLand = () => { }; export const setOnLand = f => { onLand = f };
 export function stepDebris(dt) {
-  for (const p of P) { if (p.rest > 0.35) { const g = GY(p.x.x, p.x.z) + p.g.r * 0.3; if (p.x.y > g + 0.4) { p.rest = 0 } else continue }
+  for (const p of P) { if (p.held) continue; if (p.rest > 0.35) { const g = GY(p.x.x, p.x.z) + p.g.r * 0.3; if (p.x.y > g + 0.4) { p.rest = 0 } else continue }
     p.t += dt; p.v.y -= 19 * dt; p.x.addScaledVector(p.v, dt);
     const w = p.w.length(); if (w > 0.01) { _q.setFromAxisAngle(_e.copy(p.w).divideScalar(w), w * dt); p.q.premultiply(_q) }
     const gy = GY(p.x.x, p.x.z) + p.g.r * 0.3;
@@ -26,5 +26,11 @@ export function stepDebris(dt) {
     place(p) }
 }
 export function clearDebris() { for (const p of P) kill(p); P.length = 0 }
+/* the Gravity Beam: pick up loose pieces near a point, hold them, let them go */
+export function scoop(at, r, max) { const L = P.filter(p => !p.held && p.x.distanceToSquared(at) < r * r).sort((a, b) => b.g.r - a.g.r).slice(0, max); for (const p of L) p.held = true; return L }
+export function plate(at) { const s = rnd(0.5, 0.85), p = launch('slab|p' + (Math.random() * 9 | 0), new THREE.Matrix4().makeScale(s, s, s).setPosition(at.x + rnd(-1, 1), at.y + 0.3, at.z + rnd(-1, 1)), new THREE.Vector3(), 0, ROAD); if (p) p.held = true; return p }
+const ROAD = new THREE.Color(0x4a4744);
+export const put = p => { if (!p.dead) place(p) };
+export function letGo(p, v, spin) { if (p.dead) return; p.held = false; p.rest = 0; p.t = 0; p.v.copy(v); p.w.set(rnd(-spin, spin), rnd(-spin, spin), rnd(-spin, spin)) }
 export const debrisCount = () => P.length;
 export const scraps = { add() { }, step() { }, clear() { } }; /* no generic scrap: only real chunks */

@@ -125,6 +125,8 @@ export function flash(x, y, z, i, d, color = 0xffb070, range = 14) {
 }
 const MZ = new THREE.PointLight(0xffb070, 0, 6, 2); MZ.userData = { lvl: 0, hot: 0 }; S.add(MZ);
 const MZ_CAP = 1.3;
+/* the light of the Gravity Beam on what it holds */
+export function glowAt(x, y, z, hex) { MZ.color.set(hex); MZ.position.set(x, y, z); MZ.userData.hot = 0.05 }
 export function muzzleLight(x, y, z) { MZ.position.set(x, y + 1.6, z); MZ.userData.hot = 0.09 }
 
 /* ---------- 0.5.0 heavy beam: one ribbon with a white-hot core, a coloured sheath that also darkens what is behind it (so it holds

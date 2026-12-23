@@ -47,6 +47,12 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 ## Play (0.4.0)
 `src/sites.js` holds everything there is to knock down: `SITES` (sandbox), `JOBS` (goals: level it, `keep`, `limit`), and `surprise()`. Skins: p r t apartments, f factory, a to e towers, k parking garage, u building site, h smokestack. A list of floors such as [6, 12, 6] makes a stepped tower.
 
+## Gravity Beam (0.7.0)
+- `src/grav.js`: `trigger()` grabs, or throws if something is held; `stepGrav()` moves what is held or in flight; `land()` is the hit; `berth()` picks where it floats so it never covers the aim. `initGrav()` gets what it needs from `main.js`.
+- `pull()` in `building.js` takes a room (front, trim, floor, ceiling, nearest column) as one `cell`. Pulled pieces have `part` set, so `load()` counts them as gone and the building fails by its normal rules. Furniture and cars on it ride along through `ride()`.
+- Throws are counted, grabs are not. `throws` and `most` in `sites.js` are the beam's star and shot limits; `par` and `limit` are the laser's. Bests are saved apart (`b` and `bg`), stars are shared.
+- **Star limits come from `tools/qa/sim_casual.mjs`** (ERR=1 WILD=.5, eight runs a job), about 0.85 of the middle result, never from the perfect-aim bot. The live game needs more throws than the simulation (bot, live against simulated: First Swing 7/6, Domino Run 9/2, Under Construction 33/19), so the beam limits sit about a quarter higher or more.
+
 ## Menus (0.5.0)
 - All screens are in `next/index.html`; the logic is in the menus part of `src/main.js` (`show`, `back`, `brief`, `finish`, `settings`). 1rem follows the screen size.
 - The title picture is rendered by `tools/blender/title.py` (Blender 5, Cycles). The pictures in `assets/ui` are photos of the game: `site0-7` and `job0-7`, in the order of `sites.js`. Retake them when a site changes.
@@ -62,4 +68,5 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 
 ## Tests
 `node tools/qa/sim.mjs [easy] [job numbers]` plays every job with no graphics card in seconds: use it to tune pace and to check every job can be won. `film.mjs` makes filmstrips.
+`grav.mjs <site>` grabs and throws one of each thing and takes pictures; `TOOL=beam node tools/qa/run.mjs <job>` plays a job with the beam. COOL=1 runs either at 1280x720 and 30 fps, for a hot card (60 fps at full size reached 85 to 89 C on 23 Dec).
 All of them go through `tools/qa/gpu.mjs`: 60 fps cap, shared *-gpu.lock, stop at 85 C. `node tools/qa/run.mjs <street> [easy]` plays a street; `shot.mjs` takes stills; `clip.mjs` records.

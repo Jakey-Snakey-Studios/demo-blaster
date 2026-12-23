@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 Gravity Beam (23 Dec 2026, test page)
+- A second tool, picked before a site or job starts: the Gravity Beam. Shoot to grab, shoot again to throw. Still one trigger.
+- It pulls whole rooms out of a building, with their floor, ceiling, window wall, a column and the furniture. Take enough and the building comes down.
+- It also grabs cars, buses, wrecks, water tanks, street lamps, big pieces from the heap, and balls of rubble off the ground. Three pulls bring down the crane.
+- Each job has its own star limits and its own best for each tool.
+- Star limits were set from a perfect-aim test player and were far too tight on Normal. They are now set from a loose-aiming one: ordinary play earns two stars, careful play three. Domino Run allows 40 shots (was 16).
+
 ## 0.6.0 The Big Collapse (23 Dec 2026, test page)
 - Buildings no longer fall as one stiff block. Every room moves on its own and is joined to its neighbours: buildings sag, bend, crack and crush floor by floor, starting where you shot them. Towers lean on their far edge, snap on the way down and land across what is next to them.
 - Big pieces can survive the fall. They stay in the heap and can be shot again.

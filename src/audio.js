@@ -1,6 +1,6 @@
 /* recorded sounds only (Sonniss GDC bundles, via Bunker Zero's mastered set) */
 import { cam } from './core.js';
-const NAMES = ['blast1', 'blast2', 'blast3', 'blast4', 'bigboom', 'boomclose1', 'boomclose2', 'boomclose3', 'carboom', 'collapse', 'debris', 'debris2', 'subdrop', 'ambwind', 'ambfire', 'walkerstep', 'creak', 'glass', 'spray', 'rumble', 'scrap'];
+const NAMES = ['blast1', 'blast2', 'blast3', 'blast4', 'bigboom', 'boomclose1', 'boomclose2', 'boomclose3', 'carboom', 'collapse', 'debris', 'debris2', 'subdrop', 'ambwind', 'ambfire', 'walkerstep', 'creak', 'glass', 'spray', 'rumble', 'scrap', 'beamfire', 'beamloop', 'whoosh', 'strikeslam'];
 let ctx = null, out; const BUF = {}, LAST = {};
 let MUS = null, begun = false; const VOL = { snd: 1, mus: 1 };
 /* everything is fetched and decoded behind the loading screen; sound only starts on the player's click */
@@ -18,4 +18,7 @@ export function snd3(n, x, y, z, { vol = 1, rate = 1, ref = 60 } = {}) {
   if (!begun || !BUF[n] || ctx.currentTime - (LAST[n] || -1) < 0.05) return; LAST[n] = ctx.currentTime;
   const d = Math.hypot(x - cam.position.x, y - cam.position.y, z - cam.position.z), s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
   s.buffer = BUF[n]; s.playbackRate.value = rate * (0.93 + Math.random() * 0.14); g.gain.value = vol * ref / (ref + d); p.pan.value = Math.max(-0.8, Math.min(0.8, (x - cam.position.x) / 45)); s.connect(g).connect(p).connect(out); s.start() }
+/* a sound that runs on until it is set to 0 */
+const LOOPS = {};
+export function loop(n, vol) { if (!begun || !BUF[n]) return; let l = LOOPS[n]; if (!l) { if (!vol) return; l = LOOPS[n] = { g: ctx.createGain() }; l.g.gain.value = 0; l.g.connect(out); const s = ctx.createBufferSource(); s.buffer = BUF[n]; s.loop = true; s.connect(l.g); s.start() } l.g.gain.setTargetAtTime(vol, ctx.currentTime, vol ? 0.09 : 0.05) }
 export const blastSound = (x, z, v) => snd3('blast' + (1 + (Math.random() * 4 | 0)), x, 5, z, { vol: v });

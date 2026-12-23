@@ -5,8 +5,10 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 - [x] Repo and Pages (23 Dec); ruling: sandbox, not combat, no enemies, no power-ups (23 Dec)
 - [x] Review 2 of the sandbox: "good stuff. push the update and move to next phase" (23 Dec); 0.5.0 is public
 - [ ] Verdict on 0.6.0: falls, torn walls, building site
-- [ ] Listen: explosions against music
+- [ ] Verdict on 0.7.0: Gravity Beam, new star limits
+- [ ] Listen: explosions against music, Gravity Beam hum
 ## Next
+- [ ] More tools (offered 23 Dec): Charges, Wrecking Ball, Freeze Ray, Quake Stomp, Black Hole
 - [x] Visual Editor Review 2: stiff falls, clean walls, building site (0.6.0)
 - [x] Visual Editor Review 1 fixes (0.4.0)
 - [ ] More play modes and scenarios (Jacob: "we can get more creative as we go")

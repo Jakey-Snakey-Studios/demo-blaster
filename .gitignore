@@ -1,0 +1,5 @@
+tools/shots/
+node_modules/
+*.log
+__pycache__/
+tools/qa/*.txt

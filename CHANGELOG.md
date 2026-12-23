@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 Giant Alien Robot (23 Dec 2026, test page)
+- You are the giant alien robot: his gun arm follows your aim and kicks when it fires.
+- Wrecked cars tumble, land and stay put (they used to jump about for ever when they landed upside down).
+- New buildings: three office towers, a brick factory and a stone factory.
+- Buildings topple into their neighbours, gas mains rip up the street, and a crate gives nine seconds of Big Blasts.
+- Three stars: 36 shots or fewer per street.
+
 ## 0.2.0 Three Blocks A Street (23 Dec 2026, test page)
 - Named Demo Blaster. Model and music credits on the title screen.
 - Every street is now three blocks in a row; the camera drives on through the dust between them.

@@ -1,9 +1,14 @@
 # Demo Blaster: Notes
 
-Stage: 0.2.0, 23 Dec 2026 (Jacob: "Yes, keep building"). Pure demolition for now; he has not ruled on enemies. On the hidden test page `/demo-blaster/next/` (the game is `next/index.html`, sharing `src/` and `assets/`; the root `index.html` is a Coming Soon page). Not in the Showcase.
+Stage: 0.3.0, 23 Dec 2026 (Jacob: "Yes, keep building"). Pure demolition for now; he has not ruled on enemies. On the hidden test page `/demo-blaster/next/` (the game is `next/index.html`, sharing `src/` and `assets/`; the root `index.html` is a Coming Soon page). Not in the Showcase.
 
 ## Brief (Jacob, 22 Dec 2026)
 "Another Lightgun game based around building/city demolition. Shots blast holes in buildings and roads, making craters and causing explosions."
+
+## Theme (Jacob, 23 Dec 2026)
+"WOw i love this. it's reminding me of the rampage arcade games." He wants more destruction and more arcade shooter mechanics. Theme, his idea: **"Giant alien robot?"** The player is the robot, seen from inside its head with an arm cannon in view. One trigger, no clock.
+
+**No enemies.** An army (tanks, gunships, rockets, armour) was built and removed the same day: "No no we are turning this into the defense game, back off the enemies" (Jacob, 23 Dec 2026). Bunker Zero is the defense game. Get the arcade feel from destruction.
 
 ## Pillars
 1. Everything you hit breaks where you hit it.

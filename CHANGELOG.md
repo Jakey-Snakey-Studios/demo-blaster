@@ -5,6 +5,9 @@
 - Things inside go up over time: a flare-up, then a blast that blows out more of the wall. Up to five a building, the last one bigger.
 - Fires follow a building down and burn on in the heap.
 - Fair: in jobs and Chain Reaction a fire never brings a building down and never touches one that must stay. In the free sandbox the blasts also weaken it.
+- Falling buildings are solid to each other and to the heap: they lean, shove and crush instead of passing through.
+- Smokestacks topple whole, land across the roofs, knock every building they reach and snap where they hang.
+- A stage ends about a second after the last big piece is down.
 
 ## 0.10.2 New Look, New Dust (in the works, not on the test page)
 - The studio's shared look: contact shadows where things meet, light wear on walls and metal, clean window glass.

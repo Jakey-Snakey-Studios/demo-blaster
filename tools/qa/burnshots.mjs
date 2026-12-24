@@ -5,7 +5,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
 const SOFT = !!process.env.SOFT; if (!SOFT) await takeGpu(); const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', ...(SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'])] }); setTimeout(() => { console.log('TIME LIMIT'); process.exit(5) }, SOFT ? 1500000 : 260000).unref();
 let top = 0, now = 0; setInterval(() => exec('nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader', (e, o) => { if (!o) return; now = +o; top = Math.max(top, now); if (+o >= 82) { console.log('STOPPED: over 82 C'); process.exit(4) } }), 250).unref();
 try {
-  const pg = await br.newPage({ viewport: { width: W, height: H } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await cap60(pg); pg.setDefaultTimeout(180000);
+  const pg = await br.newPage({ viewport: { width: W, height: H } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await cap60(pg); await pg.addInitScript(() => { window.__still = true }); /* simulate without drawing; only the saved moments are drawn, so the card stays cool */ pg.setDefaultTimeout(180000);
   await pg.goto(`http://localhost:${srv.address().port}/next/index.html${process.env.Q || ''}`); await pg.waitForFunction(() => window.__ready, null, { timeout: SOFT ? 600000 : 45000 });
   await pg.click('#gochain'); await pg.waitForTimeout(650); await pg.click(`#clist button:nth-child(${ST + 1})`); await pg.waitForTimeout(700); await pg.click('#begin'); await pg.waitForTimeout(900);
   const OUT = process.env.OUT; fs.mkdirSync(OUT, { recursive: true }); let shot = 0;
@@ -13,7 +13,7 @@ try {
   const OUT2 = process.env.OUT; await pg.evaluate(() => { window.__slow = [] });
   for (const f of [3, 2]) { const p = await pg.evaluate(([i, f]) => { const b = __cd.BLD[i], o = b.bays.filter(o => o.role === 'front' && o.f === f)[f === 3 ? 1 : 0] || b.bays.find(o => o.role === 'front' && o.f === f), q = __cd.V(o.c.x, o.c.y, o.c.z).project(__cd.cam); return [(q.x * .5 + .5) * innerWidth, (.5 - q.y * .5) * innerHeight] }, [N, f]); await pg.mouse.move(p[0], p[1]); await pg.waitForTimeout(150); await pg.mouse.down(); await pg.mouse.up(); await pg.waitForTimeout(1100) }
   const log = []; await pg.evaluate(() => { window.__bang = []; const on = __cd.BLAZE.onBlast; __cd.BLAZE.onBlast = f => { __bang.push(performance.now()); on(f) } });
-  for (let i = 0; i < 22; i++) { await pg.screenshot({ path: path.join(OUT2, String(i).padStart(2, '0') + '.jpg'), type: 'jpeg', quality: 88 }); log.push(await pg.evaluate(() => __cd.FIRESET.length + '/' + __bang.length)); const n = +log.at(-1).split('/')[1]; if (n > (globalThis.seen || 0)) { globalThis.seen = n } await pg.waitForTimeout(1300) }
+  for (let i = 0; i < 22; i++) { await row(); log.push(await pg.evaluate(() => __cd.FIRESET.length + '/' + __bang.length)); const n = +log.at(-1).split('/')[1]; if (n > (globalThis.seen || 0)) { globalThis.seen = n } await pg.waitForTimeout(1300) }
   console.log('fires/blasts so far', log.join(' '), 'slow frames', JSON.stringify(await pg.evaluate(() => __slow.slice(0, 5))));
   console.log('hottest', top, 'errors', JSON.stringify(errs.slice(0, 3)), await pg.evaluate(() => __cd.BLD.filter(b => b.down).length + ' of ' + __cd.BLD.length + ' down'))
 } finally { await br.close(); srv.close() } process.exit(0);

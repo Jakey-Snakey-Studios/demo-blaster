@@ -5,7 +5,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
 await takeGpu(); const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] }); setTimeout(() => { console.log('TIME LIMIT'); process.exit(5) }, 260000).unref();
 let top = 0, now = 0; setInterval(() => exec('nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader', (e, o) => { if (!o) return; now = +o; top = Math.max(top, now); if (+o >= 82) { console.log('STOPPED: over 82 C'); process.exit(4) } }), 250).unref();
 try {
-  const pg = await br.newPage({ viewport: { width: W, height: H } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await cap60(pg);
+  const pg = await br.newPage({ viewport: { width: W, height: H } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await cap60(pg); await pg.addInitScript(() => { window.__still = true }); /* simulate without drawing; only the saved moments are drawn, so the card stays cool */
   await pg.goto(`http://localhost:${srv.address().port}/next/index.html${process.env.Q || ''}`); await pg.waitForFunction(() => window.__ready, null, { timeout: 45000 });
   await pg.click('#gochain'); await pg.waitForTimeout(650); await pg.click(`#clist button:nth-child(${ST + 1})`); await pg.waitForTimeout(700); await pg.click('#begin'); await pg.waitForTimeout(900);
   const OUT = process.env.OUT; fs.mkdirSync(OUT, { recursive: true }); let shot = 0;

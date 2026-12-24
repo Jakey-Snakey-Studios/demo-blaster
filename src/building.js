@@ -79,7 +79,7 @@ const secOf = o => o.b.secs[o.s];
 /* a column stands between two parts of a building, so hurting it hurts both */
 const touch = o => { secOf(o).dirty = true; if (o.role === 'col') for (const c of o.b.secs) if (o.i >= c.a && o.i <= c.a + c.n) c.dirty = true };
 /* blow a ragged hole of radius r at p; to = where the pieces are thrown (back out of the hole). Columns are tougher than walls. */
-export function blastBays(p, r, to, power = 1, heavy = 1) { let n = 0; const hit = []; for (const o of BAYS) { if (o.part || o.gone >= o.M.n || o.c.distanceToSquared(p) > (r + 2.4) ** 2) continue; const N = o.M.n; let k = 0; if (o.M.col) { if (chip(o, p, r, to, power, heavy)) hit.push(o), touch(o), n++; continue }
+export function blastBays(p, r, to, power = 1, heavy = 1, only = null) { let n = 0; const hit = []; for (const o of BAYS) { if (o.part || only && o.b !== only || o.gone >= o.M.n || o.c.distanceToSquared(p) > (r + 2.4) ** 2) continue; const N = o.M.n; let k = 0; if (o.M.col) { if (chip(o, p, r, to, power, heavy)) hit.push(o), touch(o), n++; continue }
     for (let i = 0; i < N; i++) { if (o.mask >>> i & 1) continue; seed(o, i, _c).applyMatrix4(o.m); const d = _c.distanceTo(p); if (d > r * rnd(0.82, 1.12)) continue; _p.copy(_c).sub(p).normalize().multiplyScalar(rnd(3, 9) * power).addScaledVector(to, rnd(4, 13) * power); _p.y += rnd(1, 6) * power; if (drop(o, i, _p, n < 90 || Math.random() < 0.3, 9)) n++, k++ } if (k) hit.push(o), touch(o) }
   for (const o of hit) if (o.role === 'front' && !o.open && o.gone > 7) { o.open = true; onOpen(o) }
   if (hit.length) later(0.28, () => settle(hit, 0)); return n }

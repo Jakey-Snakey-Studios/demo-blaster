@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 Burning Buildings (24 Dec 2026)
+- A shell sets the room it opens on fire. The fire grows, climbs and spreads to the rooms beside it, windows burst, and smoke rises from the building.
+- Things inside go up over time: a flare-up, then a blast that blows out more of the wall. Up to five a building, the last one bigger.
+- Fires follow a building down and burn on in the heap.
+- Fair: in jobs and Chain Reaction a fire never brings a building down and never touches one that must stay. In the free sandbox the blasts also weaken it.
+
 ## 0.10.2 New Look, New Dust (in the works, not on the test page)
 - The studio's shared look: contact shadows where things meet, light wear on walls and metal, clean window glass.
 - New fire, smoke and dust pictures. Blasts are as big as before; dust boils up in uneven heaps.

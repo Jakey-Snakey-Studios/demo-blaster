@@ -160,7 +160,7 @@ export let FXS = null; const NEWFX = (new URLSearchParams(location.search).get('
 /* the game's own recipes, drawn with the new pictures. pick chooses the sheet; k keeps the old brightness (measured from both sets of pictures) */
 const via = f => ({ add: o => { if (o.life <= 0.06) o.life *= FR.k; delete o.f0; delete o.f1; return FXS.sheets[f(o)].add(o) }, step() { }, clear() { } }), dye = (o, k) => { if (o.c) o.c = o.c.map(v => v * k) };
 function newSheets(R) {
-  FXS = createFx({ S, lite: LITE, ground: (x, z) => GY(x, z), renderer: R, use: LITE ? ['boom_a', 'burst', 'smoke', 'fire'] : ['boom_hd', 'boom_a', 'boom_b', 'burst', 'smoke', 'cloud', 'fire'], caps: { boom_hd: 8, boom_a: 16, boom_b: 16, burst: 260, smoke: 140, cloud: 200, fire: 160 } });
+  FXS = createFx({ S, lite: LITE, ground: (x, z) => GY(x, z), renderer: R, use: LITE ? ['boom_a', 'burst', 'smoke', 'fire', 'flame'] : ['boom_hd', 'boom_a', 'boom_b', 'burst', 'smoke', 'cloud', 'fire', 'flame'], caps: { boom_hd: 8, boom_a: 16, boom_b: 16, burst: 260, smoke: 140, cloud: 200, fire: 160 } });
   FX.boom = { step() { }, clear() { } }; FX.fire = via(o => { o.c = [1, 0.88, 0.7]; return 'fire' });
   FX.smoke = via(o => { dye(o, 0.38); if (o.s1 > 5) o.a0 *= 1.5; if (o.s1 < 2.6) { o.near = 0; o.gy = -1e6 } /* at the barrel, right by the eye */ return o.s1 > 5 && !LITE ? 'cloud' : 'smoke' });
   const dust = via(o => { const wet = o.c && o.c[2] > o.c[0]; dye(o, 3.2); if (wet) return LITE ? 'smoke' : 'cloud'; o.f0 = 9; return 'burst' });

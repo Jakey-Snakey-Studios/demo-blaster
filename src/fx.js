@@ -163,7 +163,9 @@ function newSheets(R) {
   FXS = createFx({ S, lite: LITE, ground: (x, z) => GY(x, z), renderer: R, use: LITE ? ['boom_a', 'burst', 'smoke', 'fire'] : ['boom_hd', 'boom_a', 'boom_b', 'burst', 'smoke', 'cloud', 'fire'], caps: { boom_hd: 8, boom_a: 16, boom_b: 16, burst: 260, smoke: 140, cloud: 200, fire: 160 } });
   FX.boom = { step() { }, clear() { } }; FX.fire = via(o => { o.c = [1, 0.88, 0.7]; return 'fire' });
   FX.smoke = via(o => { dye(o, 0.38); if (o.s1 > 5) o.a0 *= 1.5; if (o.s1 < 2.6) { o.near = 0; o.gy = -1e6 } /* at the barrel, right by the eye */ return o.s1 > 5 && !LITE ? 'cloud' : 'smoke' });
-  FX.puff = via(o => { const wet = o.c && o.c[2] > o.c[0]; dye(o, 3.2); if (wet) return LITE ? 'smoke' : 'cloud'; o.f0 = 9; return 'burst' }); return FXS.ready }
+  const dust = via(o => { const wet = o.c && o.c[2] > o.c[0]; dye(o, 3.2); if (wet) return LITE ? 'smoke' : 'cloud'; o.f0 = 9; return 'burst' });
+  /* the fuller the air, the fewer and larger the new puffs: every puff gets to fade out, none is thrown out while it still shows */
+  const CAPB = LITE ? 130 : 260; FX.puff = { add: o => { if (!(o.c && o.c[2] > o.c[0])) { const k = FXS.sheets.burst.P.length / CAPB; if (Math.random() < (k - 0.35) / 0.5) return o; const g = 1 + Math.max(0, k - 0.35) * 0.7; o.s0 *= g; if (o.s1) o.s1 *= g } return dust.add(o) }, step() { }, clear() { } }; return FXS.ready }
 export function initFX(R) { let ready;
   const sheet = (p, c, r, add, cap) => new Sheet(fxTex(p), c, r, add, cap);
   if (NEWFX) ready = newSheets(R); else {

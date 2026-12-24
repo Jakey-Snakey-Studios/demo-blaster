@@ -3,6 +3,7 @@
 ## 0.11.1 Menus And Messages (in the works)
 - Warnings look and sound like warnings: hazard tape, a blink and an alert. New ones for the last shell and for a building that has to stay.
 - The loading bar follows the files that have really arrived and the setup after them, says what it is doing, and offers Try Again if a file never comes.
+- Titles and messages are set in Bungee.
 - Menus slide in, buttons tick and click, Escape works on the results screen, and jobs and streets have a Menu button a light gun can shoot.
 - Fires burn orange instead of white, stand taller and reach out of the windows.
 - Fixed: the shell counter could show the last street's shells, jobs with a building to keep mixed up two labels, and no damage at all still earned a star.

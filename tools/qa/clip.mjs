@@ -1,5 +1,5 @@
 // Records a short muted clip of the real page (picture only, no HUD). node tools/qa/clip.mjs
-import { chromium } from '../../../bunker-zero/tools/node_modules/playwright-core/index.mjs'; import { takeGpu, cap60 } from './gpu.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+import { chromium } from './card.mjs'; import { takeGpu, cap60 } from './gpu.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '../..'), M = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary' };
 const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, q.url === '/' ? 'index.html' : decodeURIComponent(q.url.split('?')[0])), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': M[path.extname(q.url)] || (q.url === '/' ? 'text/html' : 'application/octet-stream') }); r.end(d) })).listen(0);
 let br; try { br = await (await takeGpu(), chromium).launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] }); const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }); pg.on('pageerror', e => console.log('ERR', e.message)); pg.on('crash', () => console.log('CRASH'));

@@ -1,5 +1,5 @@
 /* Opens the live test page in hidden Edge, starts one job and reports errors. node tools/qa/live.mjs */
-import { chromium } from '../../../bunker-zero/tools/node_modules/playwright-core/index.mjs';
+import { chromium } from './card.mjs';
 import { takeGpu, cap60 } from './gpu.mjs';
 await takeGpu(); const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
 try { const pg = await br.newPage({ viewport: { width: 1280, height: 720 } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()) }); await cap60(pg); await pg.goto('https://jakey-snakey-studios.github.io/demo-blaster/next/'); await pg.waitForFunction(() => window.__ready, null, { timeout: 40000 }); for (const q of ['#gojobs', '#jlist button:nth-child(9)', '#begin']) { await pg.waitForTimeout(700); await pg.click(q, { timeout: 5000 }) } await pg.waitForTimeout(2000); for (let i = 0; i < 6; i++) { await pg.mouse.click(560 + i * 30, 430); await pg.waitForTimeout(450) } await pg.screenshot({ path: 'tools/shots/live.png' }); console.log(await pg.evaluate(() => document.querySelector('#ver').textContent + ' shots ' + __cd.G.shots), 'errors', JSON.stringify(errs)) } finally { await br.close() } process.exit(0);

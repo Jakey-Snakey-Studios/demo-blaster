@@ -1,6 +1,6 @@
 // Old look against new: calm streets, then a Chain Reaction street mid-collapse, with whole-frame cost (card finished each frame). 720p at 30 fps by default: at 1080p and 60 this game took the card past 85 C in seconds. W, H and CAP change it.
 // Run through a gate that takes the shared lock:  look.mjs <0|1|ao> <sites 0,3,5> [chain street from 0 : shells, e.g. 5:1R,4R]
-import { chromium } from '../../../bunker-zero/tools/node_modules/playwright-core/index.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+import { chromium } from './card.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '../..'), OUT = path.join(ROOT, 'tools/shots/look'), M = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary' }, [lk = '1', sites = '0', chain] = process.argv.slice(2); fs.mkdirSync(OUT, { recursive: true });
 const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURIComponent(q.url.split('?')[0])), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': M[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(d) })).listen(0);
 const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] }), errs = new Set(); let over = 0; br.on('disconnected', () => { if (!over) console.log('BROWSER GONE') });

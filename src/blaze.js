@@ -10,6 +10,8 @@ export const BLAZE = { max: 10, each: 4, blasts: 5, rough: () => false, onBlast(
 let quiet = 0, roar = 0; const _v = new THREE.Vector3(), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const burns = b => !b.keep && !b.out && !BARE.has(b.kind);
 const alight = o => F.some(f => f.o === o);
+/* added over each other the flames would burn out to white, so they are drawn well below full strength */
+const ORANGE = [0.62, 0.36, 0.17], LICK = [0.5, 0.24, 0.08], lick = o => FXS?.sheets.fire.add ? FXS.sheets.fire.add({ ...o, c: LICK }) : FX.fire.add(o);
 /* where the fire sits: just inside the front of its room, wherever that room is now */
 function spot(f) { let o = f.o; if ((o.part || o.wreck) && o.gone >= o.M.n) { const c = o.cell || o.wreck, q = c?.bays?.find(q => q.role !== 'col' && q.gone < q.M.n); if (!q) return false; f.o = o = q } _v.set(f.dx, 0.35, -0.35).applyMatrix4(o.m); f.x = _v.x; f.y = Math.max(0.2, _v.y); f.z = _v.z; return true }
 export function ignite(o, wait = 0) {
@@ -17,7 +19,7 @@ export function ignite(o, wait = 0) {
   H.n++; const f = { o, b, t: -wait, heat: 0, flare: 0, life: rnd(32, 46), spread: rnd(4, 7), dx: rnd(-0.6, 0.6), lick: 0, smoke: 0, glow: 0, x: 0, y: 0, z: 0, L: [] }; F.push(f); return f }
 /* the room nearest a hit catches */
 export function catchFire(p, r = 3.4, wait = 0.5) { let best = null, d = r * r; for (const o of BAYS) { if (o.role !== 'front' || o.part || !burns(o.b)) continue; const q = o.c.distanceToSquared(p); if (q < d) d = q, best = o } return best && ignite(best, wait) }
-function flames(f) { if (!FXS?.sheets.flame.add || f.L.length) return; for (let i = 0; i < 2; i++) f.L.push({ s: FXS.flame(f.x, f.y, f.z, 0.1), dx: i ? rnd(0.6, 1) : rnd(-0.8, -0.3), dz: i ? 0.35 : 0, k: i ? 0.72 : 1 }) }
+function flames(f) { if (!FXS?.sheets.flame.add || f.L.length) return; for (let i = 0; i < 3; i++) { const s = FXS.flame(f.x, f.y, f.z, 0.1); s.p.c = ORANGE; f.L.push({ s, dx: [rnd(-0.3, 0.2), rnd(-1.1, -0.8), rnd(0.8, 1.1)][i], dz: [0.2, 0, 0.1][i], k: [1, rnd(0.55, 0.75), rnd(0.6, 0.8)][i] }) } }
 function out(f) { for (const l of f.L) l.s.stop(); f.L.length = 0; const H = HOT.get(f.b); if (H) H.n-- }
 function spread(f) { const o = f.o; if (o.part || o.wreck || f.b.going) return; const go = Math.random() < 0.55 ? [[1, 0], [0, 1], [0, -1]] : Math.random() < 0.5 ? [[0, 1], [0, -1], [1, 0]] : [[0, -1], [0, 1], [1, 0]];
   for (const [u, s] of go) { const q = f.b.bays.find(q => q.role === 'front' && !q.part && q.f === o.f + u && q.i === o.i + s); if (!q || alight(q)) continue; if (!ignite(q, 0.3)) return; /* the window bursts */ blastBays(q.c, 0.9, V(0, 0.1, 1), 0.5, 0, q.b); snd3('glass', q.c.x, q.c.y, q.c.z, { vol: 0.45 }); return } }
@@ -30,10 +32,10 @@ function cook(f) { f.flare = 1.6; quiet = 2.4; snd3('whoosh', f.x, f.y, f.z, { v
 export function stepBlaze(dt) { quiet -= dt; let sum = 0;
   for (let i = F.length - 1; i >= 0; i--) { const f = F[i]; f.t += dt; if (f.t < 0) continue; if (f.t > f.life || !spot(f)) { out(f); F.splice(i, 1); continue }
     f.heat = Math.min(1, f.t / 3.2) * Math.min(1, (f.life - f.t) / 7); f.flare = Math.max(0, f.flare - dt * 0.9); const h = f.heat * (1 + f.flare * 0.6), low = f.o.part || f.o.wreck ? 0.75 : 1; sum += f.heat; flames(f);
-    for (const l of f.L) { const p = l.s.p, k = h * low * l.k; p.s0 = p.s1 = 0.5 + 3.3 * k; p.a0 = Math.min(1, 0.3 + k); l.s.move(f.x + l.dx, f.y, f.z + l.dz) }
-    if ((f.lick -= dt) <= 0) { f.lick = rnd(0.12, 0.24) / Math.max(0.35, h); FX.fire.add({ x: f.x + rnd(-1, 1), y: f.y + rnd(0.4, 1.2), z: f.z + rnd(0.2, 0.9), vx: rnd(-0.4, 0.4), vy: rnd(1.4, 3.2), vz: rnd(0, 0.7), life: rnd(0.35, 0.65), s0: 0.9 * h + 0.3, s1: 2.1 * h + 0.3, c: [1, 0.72, 0.35], a0: 0.75, a1: 0, drag: 1, vr: rnd(-1, 1) }); if (Math.random() < 0.25 * h) sparks(f.x, f.y + 1.5, f.z + 0.8, 2, [1, 0.6, 0.25], 4, 0.8) }
+    for (const l of f.L) { const p = l.s.p, k = h * low * l.k; p.s0 = p.s1 = 0.6 + 4.4 * k; p.a0 = Math.min(1, 0.3 + k); /* just outside the wall, so the storey above does not cut them off */ l.s.move(f.x + l.dx, f.y - 0.25, f.z + 0.75 + l.dz) }
+    if ((f.lick -= dt) <= 0) { f.lick = rnd(0.12, 0.24) / Math.max(0.35, h); lick({ x: f.x + rnd(-1, 1), y: f.y + rnd(0.8, 2), z: f.z + rnd(0.8, 1.2), vx: rnd(-0.4, 0.4), vy: rnd(1.4, 3.2), vz: rnd(0, 0.7), life: rnd(0.35, 0.65), s0: 0.6 * h + 0.3, s1: 1.4 * h + 0.3, c: [1, 0.72, 0.35], a0: 0.6, a1: 0, drag: 1, vr: rnd(-1, 1) }); if (Math.random() < 0.25 * h) sparks(f.x, f.y + 1.5, f.z + 0.8, 2, [1, 0.6, 0.25], 4, 0.8) }
     if ((f.glow -= dt) <= 0) { f.glow = rnd(0.07, 0.13); FX.glow.add({ x: f.x, y: f.y + 1.2, z: f.z + 0.7, life: 0.2, s0: 6 * h, s1: 6.5 * h, c: [1, 0.45, 0.14], a0: 0.2 * h * rnd(0.7, 1.1), a1: 0 }) }
-    if ((f.smoke -= dt) <= 0) { f.smoke = rnd(0.7, 1.2) / Math.max(0.4, h); const g = rnd(0.35, 0.6); FX.smoke.add({ x: f.x + rnd(-0.6, 0.6), y: f.y + 2.4, z: f.z + 0.8, vx: rnd(0.5, 1.3), vy: rnd(2.4, 3.8), vz: rnd(-0.2, 0.4), life: rnd(3, 4.6), s0: 1.6 + h, s1: 5.2 + 3 * h, c: [g, g * 0.93, g * 0.88], a0: 0.3 * f.heat, a1: 0, drag: 0.35, vr: rnd(-0.2, 0.2), fade: 0.18 }) }
+    if ((f.smoke -= dt) <= 0) { f.smoke = rnd(0.7, 1.2) / Math.max(0.4, h); const g = rnd(0.35, 0.6); FX.smoke.add({ x: f.x + rnd(-0.6, 0.6), y: f.y + 2.4, z: f.z + 0.8, vx: rnd(0.5, 1.3), vy: rnd(2.4, 3.8), vz: rnd(-0.2, 0.4), life: rnd(3, 4.6), s0: 1.6 + h, s1: 5.2 + 3 * h, c: [g, g * 0.93, g * 0.88], a0: 0.42 * f.heat, a1: 0, drag: 0.35, vr: rnd(-0.2, 0.2), fade: 0.18 }) }
     if ((f.spread -= dt) <= 0 && f.heat > 0.6) { f.spread = rnd(6, 10); spread(f) } }
   if (quiet <= 0) for (const [b, H] of HOT) { if (H.n <= 0 || H.left <= 0) continue; const L = F.filter(f => f.b === b && f.heat > 0.55); if (!L.length) continue; if ((H.cook -= dt) > 0) continue; H.cook = rnd(4, 9); cook(L[Math.random() * L.length | 0]); break }
   if (Math.abs(sum - roar) > 0.05 || (!sum && roar)) { roar = sum < 0.05 ? 0 : sum; loop('ambfire', Math.min(0.55, roar * 0.16)) } }

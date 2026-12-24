@@ -14,10 +14,10 @@ export function volume(snd, m) { VOL.snd = snd; VOL.mus = m; if (out) out.gain.v
 export function music(on) { musOn = on; if (!begun) return; if (!mus) { mus = { g: ctx.createGain() }; mus.g.gain.value = 0; mus.g.connect(ctx.destination); const s = ctx.createBufferSource(); s.buffer = MUS; s.loop = true; s.connect(mus.g); s.start() } mus.g.gain.setTargetAtTime((on ? 0.34 : 0.1) * VOL.mus, ctx.currentTime, 0.4) }
 export const hush = on => { if (begun) on ? ctx.suspend() : ctx.resume() };
 document.addEventListener('visibilitychange', () => { if (begun) document.hidden ? ctx.suspend() : (window.__paused || ctx.resume()) });
-export function snd3(n, x, y, z, { vol = 1, rate = 1, ref = 60 } = {}) {
+export function snd3(n, x, y, z, { vol = 1, rate = 1, ref = 60, drift = 0.14 } = {}) {
   if (!begun || !BUF[n] || ctx.currentTime - (LAST[n] || -1) < 0.05) return; LAST[n] = ctx.currentTime;
   const d = Math.hypot(x - cam.position.x, y - cam.position.y, z - cam.position.z), s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
-  s.buffer = BUF[n]; s.playbackRate.value = rate * (0.93 + Math.random() * 0.14); g.gain.value = vol * ref / (ref + d); p.pan.value = Math.max(-0.8, Math.min(0.8, (x - cam.position.x) / 45)); s.connect(g).connect(p).connect(out); s.start() }
+  s.buffer = BUF[n]; s.playbackRate.value = rate * (1 + (Math.random() - 0.5) * drift); g.gain.value = vol * ref / (ref + d); p.pan.value = Math.max(-0.8, Math.min(0.8, (x - cam.position.x) / 45)); s.connect(g).connect(p).connect(out); s.start() }
 /* menu clicks and warnings: flat, not placed in the street */
 export function ui(n, vol = 1) { if (!begun || !BUF[n] || ctx.state !== 'running') return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF[n]; g.gain.value = vol; s.connect(g).connect(out); s.start() }
 export const started = () => begun;

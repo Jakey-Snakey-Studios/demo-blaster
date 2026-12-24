@@ -53,6 +53,7 @@ body.sand #m{visibility:hidden}
 #wash{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(90% 80% at 60% 45%,#c2a78c,#9a8069 60%,#75604f)}
 #flash{position:fixed;inset:0;background:#ffb27a;opacity:0;pointer-events:none;mix-blend-mode:screen}
 
+body.run #stars{display:none}
 /* ---- menus ---- */
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.5rem;padding:var(--my) var(--mx);background:linear-gradient(90deg,#120e0bf2,#120e0bd0 34%,#120e0b40 68%,#120e0b00 88%)}
 .panel{animation:pin .18s ease-out}.panel>*{animation:slide .24s cubic-bezier(.2,.8,.3,1)}@keyframes pin{from{opacity:0}}@keyframes slide{from{transform:translateX(-1.6rem)}}
@@ -71,7 +72,7 @@ body.sand #m{visibility:hidden}
 
 #title{justify-content:flex-end;background:linear-gradient(0deg,#120e0bf5,#120e0bc4 34%,#120e0b30 62%,#120e0b00 74%),linear-gradient(90deg,#120e0bb0,#120e0b00 66%)}
 #logo{display:block;width:44rem;height:auto;margin:auto 0 auto -.4rem;filter:drop-shadow(0 .5rem 1.4rem #000a)}
-#modes{display:flex;gap:1.3rem;margin-top:.2rem}#modes .st{width:25rem}#modes .st div{font:400 1.62rem/1.2 Slab;padding:.8rem 1.1rem .9rem}#modes .st img{aspect-ratio:16/7.4}#modes em{font:800 1.35rem/1 Asap,sans-serif;letter-spacing:0;color:var(--dust)}#modes em b{color:var(--fire)!important}#modes .st:hover em,#modes .st:focus-visible em{color:#5d4f43}
+#modes{display:flex;gap:1.1rem;margin-top:.2rem}#modes .st{width:19.4rem}#modes em{flex:1 0 100%;margin-top:.35rem}#modes .st div{font:400 1.5rem/1.2 Slab;padding:.8rem 1.1rem .9rem}#modes .st img{aspect-ratio:16/7.4}#modes em{font:800 1.35rem/1 Asap,sans-serif;letter-spacing:0;color:var(--dust)}#modes em b{color:var(--fire)!important}#modes .st:hover em,#modes .st:focus-visible em{color:#5d4f43}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;width:100%;max-width:81rem}
 .st{position:relative;padding:0;border:0;background:#241d18;color:var(--bone);text-align:left;cursor:pointer;transition:transform .16s ease-out}
 .st img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover}
@@ -89,7 +90,8 @@ body.sand #m{visibility:hidden}
 #rs{font-size:5.6rem;line-height:.95;letter-spacing:.05em}
 #rs b{display:inline-block}#rs b.on{animation:slam .34s cubic-bezier(.3,1.5,.5,1) backwards}#rs b.on:nth-child(2){animation-delay:.22s}#rs b.on:nth-child(3){animation-delay:.44s}
 @keyframes slam{from{opacity:0;transform:scale(2.4) rotate(-14deg)}}
-#rn{display:flex;gap:3.4rem}#rn div{font-weight:800;font-size:3.1rem;line-height:1.1;font-variant-numeric:tabular-nums}#rn span{display:block;font-weight:600;font-size:1.35rem;color:var(--dust)}
+#rg{font-size:1.9rem;max-width:36rem}#runbest b{color:var(--fire)}#pick{gap:1.2rem;background:linear-gradient(0deg,#120e0bf5,#120e0bd9 60%,#120e0b90)}#pick h2{margin:0}#pick .lab{font-size:1.6rem;color:var(--bone)}#plist{grid-template-columns:repeat(3,1fr);max-width:78rem}#plist .st{display:flex;flex-direction:column}#plist .st div{display:block;white-space:normal;padding:.9rem 1.1rem 1.1rem;min-height:7.4rem}#plist .un{display:block;font:400 1.75rem/1.15 Slab;margin-bottom:.45rem}#plist small{font-weight:600;font-size:1.45rem;line-height:1.25;color:var(--dust)}#plist .st:hover small,#plist .st:focus-visible small{color:#4a3d33}#pw{font:400 1.6rem/1 Slab;color:#ffc21a;background:repeating-linear-gradient(-45deg,#ffc21a 0 .8rem,#171310 .8rem 1.6rem) 0 0/100% .4rem no-repeat,repeating-linear-gradient(-45deg,#ffc21a 0 .8rem,#171310 .8rem 1.6rem) 0 100%/100% .4rem no-repeat,#171310f0;padding:1rem 1.3rem 1.05rem}
+#rn,.stats{display:flex;gap:3.4rem}#rn div,.stats div{font-weight:800;font-size:3.1rem;line-height:1.1;font-variant-numeric:tabular-nums}#rn span,.stats span{display:block;font-weight:600;font-size:1.35rem;color:var(--dust)}
 #rb{font-size:1.5rem}#rb.new{color:#ffb37f;font-weight:800}
 
 .opt{display:grid;grid-template-columns:13rem auto;align-items:center;gap:1rem 1.6rem}.opt>span{font-weight:800;font-size:1.6rem}
@@ -119,13 +121,15 @@ body.sand #m{visibility:hidden}
 <div class="panel" id="title" hidden>
   <img id="logo" src="assets/title.webp" width="1500" height="585" alt="Demo Blaster">
   <p class="say">You are the giant alien robot. The city is yours to take apart, one column at a time.</p>
-  <div id="modes"><button class="st" id="gochain" data-first><img src="assets/ui/chain0.webp" alt="" width="640" height="360"><div>Chain Reaction<em id="ct"></em></div></button><button class="st" id="gosand"><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox</div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
-  <div class="row foot"><span class="lab">Difficulty</span><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.11.1, New Look Test</span></div>
+  <div id="modes"><button class="st" id="gorun" data-first><img src="assets/ui/run.webp" alt="" width="640" height="360"><div>Rampage Run<em id="rnt"></em></div></button><button class="st" id="gochain"><img src="assets/ui/chain0.webp" alt="" width="640" height="360"><div>Chain Reaction<em id="ct"></em></div></button><button class="st" id="gosand"><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox<em>No Limits</em></div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
+  <div class="row foot"><span class="lab">Difficulty</span><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.12.0, New Look Test</span></div>
 </div>
 
 <div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a tool and a site, then break it however you like. <span class="how beam">Gravity Beam: shoot to grab, shoot again to throw.</span></p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
 
 <div class="panel" id="streets" hidden><h2>Chain Reaction</h2><p class="say" id="ctot"></p><div class="grid" id="clist"></div><div class="opts"><button class="b back">Back</button></div></div>
+<div class="panel" id="rungo" hidden><h2>Rampage Run</h2><p id="rg">Six streets, back to back. Shells you save come with you. Flatten a street to pick an upgrade. Run out with anything still standing and the run is over.</p><p class="say" id="runbest"></p><div class="row"><button class="b go" id="runbegin" data-first>Start</button><button class="b back">Back</button></div></div>
+<div class="panel" id="pick" hidden><h2>Street Flattened</h2><div class="stats" id="pn"></div><p id="pw" hidden></p><p class="lab">Shoot One Upgrade</p><div class="grid" id="plist"></div><div class="opts"><button class="b quit">Quit To Title</button></div></div>
 <div class="panel" id="jobs" hidden><h2>Demolition Jobs</h2><div class="grid" id="jlist"></div><div class="opts"><button class="b back">Back</button></div></div>
 
 <div class="panel" id="brief" hidden><h2 id="bt"></h2><p id="bb"></p><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><p class="how laser">One heavy shell a shot. Aim for the columns.</p><p class="how beam">Shoot to grab a room, a car or rubble. Shoot again to throw it.</p><div id="bs"></div><p id="ff">Shells are free while anything is falling, so keep it going.</p><div class="row"><button class="b go" id="begin" data-first>Start</button><button class="b back">Back</button></div></div>

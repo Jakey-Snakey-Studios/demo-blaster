@@ -226,7 +226,7 @@ export function dust(x, z, s = 1, col = [0.6, 0.57, 0.52]) {
 // the big one: flipbook fireball, flame burst, sparks, lingering smoke column, debris, scorch, light, shake
 export function explosion(x, y, z, size = 1, { loud = true, debris = true, quiet = false, wall = false } = {}) {
   const s = size * 2.6;
-  if (FXS) FXS.explosion(x, y + 0.4 * s, z, size * 1.6, { smoke: 0.6, skirt: !wall }); else {
+  if (FXS) FXS.explosion(x, y + 0.4 * s, z, size * 2.7, { smoke: 0.4, skirt: !wall }); else {
   FX.boom.add({ x, y: y + 1.6 * s, z, life: 0.95 + size * 0.15, s0: 5.5 * s, s1: 7 * s, r: rnd(-0.3, 0.3), f0: 0, f1: 13, c: [1, 0.95, 0.9], a0: 1, a1: 0, fade: 0.03 });
   for (let i = 0; i < (LITE ? 10 : 18) * Math.min(2, size); i++) { const a = rnd(0, 6.28), u = rnd(0.3, 1);
     FX.fire.add({ x: x + Math.cos(a) * 0.6, y: y + 0.8, z: z + Math.sin(a) * 0.6, vx: Math.cos(a) * 7 * u * s, vy: rnd(2, 8) * s * 0.6, vz: Math.sin(a) * 7 * u * s, life: rnd(0.35, 0.75), s0: rnd(1, 1.8) * s, s1: rnd(2, 3) * s, c: [1, rnd(0.6, 0.9), 0.5], a0: 1, a1: 0, drag: 4, vr: rnd(-2, 2) }) }
@@ -242,7 +242,13 @@ export function explosion(x, y, z, size = 1, { loud = true, debris = true, quiet
   if (loud && !quiet) blastSound(x, z, Math.min(1.3, 0.6 + size * 0.35));
 }
 /* a building coming down: dust boils out along its foot in many thin layers, dark at the core and lighter at the edge */
+/* the dust bank rises in heaps that wander along the street; clouds all of one size and height would pile up into a flat-topped wall */
+const heap = x => { const t = CLOCK.real * 0.35; return 0.5 + 0.5 * Math.sin(x * 0.42 + t) * Math.sin(x * 0.17 - t * 0.6 + 1.3) };
 export function rollDust(x0, x1, y, z, k, w = 1) {
+  if (FXS) {
+    for (let i = 0; i < 2; i++) { const x = rnd(x0, x1), h = Math.min(1, heap(x) * rnd(0.6, 1.4)), t = rnd(0.32, 0.6), side = (x - (x0 + x1) / 2) / Math.max(1, x1 - x0);
+      FX.smoke.add({ x, y: y + rnd(0, 0.8) + h * rnd(0.2, 3), z: z + rnd(-1.5, 1.2), vx: side * rnd(3, 13) * w, vy: 0.3 + h * h * rnd(1, 4.5), vz: rnd(1, 7) * w, life: rnd(1.6, 3.8), s0: rnd(1.6, 3.4), s1: 5.1 + h * rnd(3, 9), c: [t * 5.6, t * 4.9, t * 4.2], a0: rnd(0.13, 0.27), a1: 0, drag: 1.5, r: rnd(0, 6.28), vr: rnd(-.35, .35), fade: 0.14 }) }
+  } else
   for (let i = 0; i < 3; i++) { const x = rnd(x0, x1), t = rnd(0.36, 0.56), side = (x - (x0 + x1) / 2) / Math.max(1, x1 - x0);
     FX.smoke.add({ x, y: y + rnd(0.2, 2.4), z: z + rnd(-1.5, 1.2), vx: side * rnd(6, 13) * w, vy: rnd(0.4, 2.6), vz: rnd(2, 7.5) * w, life: rnd(2, 3.6), s0: rnd(2, 3.5), s1: rnd(7, 12), c: [t * 5.6, t * 4.9, t * 4.2], a0: rnd(0.2, 0.34), a1: 0, drag: 1.5, r: rnd(0, 6.28), vr: rnd(-.35, .35), fade: 0.14 }) }
   if (Math.random() < 0.6) { const t = rnd(0.3, 0.46); FX.puff.add({ x: rnd(x0, x1), y: y + rnd(0, 1.4), z: z + rnd(0, 1), vx: rnd(-5, 5), vy: rnd(0.3, 1.6), vz: rnd(3, 8), life: rnd(1.2, 2.2), s0: rnd(1.2, 2.4), s1: rnd(4, 7), c: [t, t * 0.9, t * 0.8], a0: 0.26, a1: 0, drag: 2, r: rnd(0, 6.28), vr: rnd(-.4, .4), fade: 0.1 }) }

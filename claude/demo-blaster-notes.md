@@ -51,7 +51,11 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 - `CHAINS` in `sites.js` holds the streets; they sit after `JOBS` in `ALL` (main.js), so street 1 is job index 10. `chained()` is true while one is on, and `RULE.chain` switches the rules in `building.js`: `crack()`, `need()`, `loose()`, `sideOut()`, `meet()`.
 - Round: `judgeChain`, `finishChain`, `bill()`, `mark`/`stepMarks` (labels) in `main.js`. Free fire while `moving()`.
 - Test without a graphics card: `node tools/qa/chain.mjs 14 random`, or `node tools/qa/chain.mjs 3 plan 2R,3R,5R,0R` (building index and side). Every street must be clearable in one chain from a plan, and random play should end with chains of 2 or 3. `chainplay.mjs` plays it for real.
-- The bet: if Jacob does not replay it at least five times to beat his own bill, drop the idea.
+- He said yes to more streets (23 Dec 2026). Area one is six streets (0.10.0). The plan: about 30 in six areas, each area adding one new thing to knock over and ending in a landmark.
+- `street(id, name, light, shells, [three stars, two stars], brief, row)` in `sites.js`. The id is the save key, so streets can move; The Long Street keeps id 10 from 0.9.0. Set the star limits from `node tools/qa/solve.mjs`: three stars should need the whole street in one chain, two stars about half.
+- "Crack every big one, then push the end" solves most rows, so each street needs its own twist (gaps, too few shells, a landmark). Check that with solve.mjs.
+- `tools/qa/streets.mjs 0:0R 3:0R:1,2` plays streets for real, and PICS=1 takes the card pictures (`assets/ui/street<n>.webp`). Two streets a run at most, or the card reaches 85 C.
+- `src/tower.js` is the water tower (skin w): a one-piece landmark in `BLD` with no rooms. `fail()` hands it to `ON.tip`, and `knock()` is how it pushes what it lands on.
 
 ## Cannon (0.8.0)
 - `shoot()` in `main.js` is the main weapon (tool `cannon`, saved under `gun`). Two blasts per hit: r 2, then r 3.1 with heavy 1.5 after 0.07 s. RATE 0.62 s. Recoil is `REC` in `frame()`; Screen Shake Off cuts it to a third. Looks: `cannonMuzzle`, `shell`, `cannonHit` in `fx.js`. No rings, and the barrel flash stays small so the hit is the brightest thing.

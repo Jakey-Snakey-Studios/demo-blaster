@@ -53,5 +53,13 @@ def scaffold():
 def pack():
     for name, pat, tris in (('pipes', 'pipe_stack', 7000), ('cement', r'Pallet1\.002|Cement\.012', 5000), ('planks', '^Planks', 3000), ('reel', r'Cylinder\.001', 3000), ('pipe', 'Concrete_Pipe1', 3000)):
         M = [o for o in load('site_pack') if re.search(pat, o.name)]; save([join(M, name)], name, tris, 512)
-for f in (crane, digger, mixer, scaffold, pack): run(f)
+def tower():
+    # four paint schemes in one file, by x: pick the one asked for; legs and tank stay apart so the tank can break off
+    for k, x in enumerate((-25.3, -8.5, 8.4, 25.3)):
+        M = [o for o in load('water_towers') if abs(sum(box([o])[j][0] for j in (0, 1)) / 2 - x) < 6]
+        hi = [o for o in M if re.match('Tank|Floor|GuardRail', o.parent.name)]; lo = [o for o in M if o not in hi]
+        save([join(lo, 'legs'), join(hi, 'tank')], 'tower%d' % k, 13000, 1024)
+ONLY = os.environ.get('ONLY')
+for f in (crane, digger, mixer, scaffold, pack, tower):
+    if not ONLY or f.__name__ == ONLY: run(f)
 print('DONE', flush=True)

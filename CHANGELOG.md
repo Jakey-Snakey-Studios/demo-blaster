@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 Six Streets (23 Dec 2026, test page)
+- Chain Reaction has its first area: First Push, The Big One, Mind The Gap, Crane Day, The Long Street and Water Tower. Each one adds something.
+- New: a steel water tower. One shell at its legs tips it, it reaches across an empty lot, and the tank bursts where it lands.
+- Mind The Gap: open ground stops a building, but a smokestack reaches over it.
+- Crane Day: two shells for two big buildings, so the second one has to be cracked while things are falling.
+- A street picker with stars, your best bill for each street and your total damage. Next Street after two stars or more.
+- Short streets are seen from closer.
+
 ## 0.9.0 Chain Reaction (23 Dec 2026, test page)
 - New way to play, first on the title screen: five shells for a whole street. One finished street to test the idea.
 - No luck in it. One shell low down fells a slim tower or cracks a big building; two fell a big one. A falling building fells whatever is slim or cracked, and is stopped by a solid big one (which it cracks).

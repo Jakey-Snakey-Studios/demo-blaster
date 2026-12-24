@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><base href="../"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Demo Blaster</title>
+<link rel="preload" as="image" href="assets/title.webp">
+<style>
+@font-face{font-family:Slab;src:url(assets/fonts/gasoek-one-latin-400-normal.woff2)}
+@font-face{font-family:Asap;font-weight:600;src:url(assets/fonts/asap-condensed-latin-600-normal.woff2)}
+@font-face{font-family:Asap;font-weight:800;src:url(assets/fonts/asap-condensed-latin-800-normal.woff2)}
+/* 1rem follows the screen: 21 px at 1080p, 43 px at 4K */
+html{font-size:clamp(11px,min(1.1111vw,1.9753vh),64px)}
+:root{--soot:#171310;--bone:#f2ece1;--dust:#c9beb0;--fire:#ff5a1f;--mx:max(4.5rem,env(safe-area-inset-left));--my:max(2.6rem,env(safe-area-inset-bottom))}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--soot)}
+body{color:var(--bone);font:600 1.4rem/1.35 Asap,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-font-smoothing:antialiased}
+canvas{width:100vw;height:100vh;display:block}
+body.play{cursor:none}
+button,a{font:inherit;color:inherit}
+[hidden]{display:none!important}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(#120d0ab8,#120d0a00 24%),radial-gradient(120% 105% at 50% 50%,#0000 66%,#0d090766)}
+
+/* ---- during play ---- */
+.h{position:fixed;pointer-events:none;top:max(2rem,env(safe-area-inset-top));text-shadow:0 .1rem .5rem #000b}
+body:not(.play) .h{opacity:0}
+#l{left:max(3rem,env(safe-area-inset-left))}#r{right:max(3rem,env(safe-area-inset-right));text-align:right}#m{left:0;right:0;text-align:center}
+#where{font-weight:800;font-size:1.5rem;line-height:1.2}#where span{font-weight:600;color:var(--dust);margin-left:.7rem}
+/* the block in outline, to scale: every part of a building fills with orange as it gets close to falling, and gets shorter when its top comes off */
+#pips{display:flex;align-items:flex-end;gap:.45rem;height:6.6rem;margin-top:.7rem}#pips[hidden]{display:none}
+#pips i{display:flex;align-items:flex-end;filter:drop-shadow(0 .1rem .4rem #000a)}
+#pips u{position:relative;display:block;text-decoration:none;width:calc(var(--w)*.66rem);height:calc(var(--f)*.5rem);background:#171310c8;box-shadow:inset 0 0 0 .13rem var(--bone);margin-right:-.13rem;transition:height .5s cubic-bezier(.5,0,.9,.5)}
+#pips u::before{content:'';position:absolute;inset:.13rem;background:var(--fire);transform:scaleY(var(--p,0));transform-origin:50% 100%;transition:transform .15s linear}
+#pips i.k u{box-shadow:inset 0 0 0 .2rem #7fe08a}
+#pips i.x u{height:.6rem;box-shadow:none;background:var(--fire);clip-path:polygon(0 100%,5% 45%,16% 60%,26% 10%,40% 50%,55% 0,68% 42%,80% 20%,92% 66%,100% 100%)}#pips i.x u::before{display:none}
+#stars{font-size:2.1rem;line-height:1;letter-spacing:.12em;margin-right:-.12em}#stars b,#rs b{color:#f2ece138}#stars b.on,#rs b.on{color:var(--fire)}
+#shots{font-size:1.3rem;margin-top:.35rem;font-variant-numeric:tabular-nums}
+#score{font-weight:800;font-size:4rem;line-height:.9;font-variant-numeric:tabular-nums}
+#score small{font-size:2.2rem}.k{font-size:1.35rem;color:var(--dust);margin-bottom:.2rem}
+#ff{display:none;font-size:1.5rem}#brief.chain #ff{display:block}.how{display:none;font-size:1.5rem;color:var(--dust)}body.grav .how.beam,body:not(.grav) .how.laser{display:block}.say .how{font-size:inherit}
+/* the sight: violet with the Gravity Beam, closed up while it holds something */
+body.grav #x path[stroke="#ff5a1f"]{stroke:#b39bff}#x circle{transform-origin:37px 37px;transition:transform .16s ease-out}body.hold #x circle{transform:scale(.62)}body.hold #x circle[stroke="#fff"]{stroke:#b39bff}
+/* Chain Reaction */
+.tag.fallmark{opacity:0!important;background:var(--bone);color:var(--soot);font-size:1.45rem}body.play .tag.fallmark.on{opacity:1!important}.tag.fallmark.go{background:var(--fire)}
+#shots .sh{display:inline-flex;gap:.35rem;margin-left:.5rem;vertical-align:-.15em}#shots .sh u{width:.7rem;height:1.5rem;border-radius:.35rem .35rem 0 0;background:#f2ece138}#shots .sh u.on{background:var(--fire)}#shots b{color:var(--fire);font-size:1.6rem}
+#gain{position:fixed;right:max(3rem,env(safe-area-inset-right));top:calc(max(2rem,env(safe-area-inset-top)) + 6.4rem);font-weight:800;font-size:2.4rem;line-height:1;color:var(--fire);opacity:0;pointer-events:none;text-shadow:0 .1rem .4rem #000c}#gain.on{animation:m 1.6s both}body:not(.play) #gain{display:none}
+#brief.chain .tool,#brief.chain .how{display:none}
+body.sand #m{visibility:hidden}
+/* sandbox buttons: shoot them */
+#tools{position:fixed;left:max(3rem,env(safe-area-inset-left));top:calc(max(2rem,env(safe-area-inset-top)) + 2.7rem);display:none;gap:.6rem}body.play.sand #tools{display:flex}#tools .b{cursor:none;background:#171310c8;font-size:1.4rem;min-height:max(3.2rem,44px);padding:0 1.3rem}#tools .b:hover{background:var(--bone);color:var(--soot)}#tools.hot #rebuild,#tools.hot #another{background:var(--fire);color:var(--soot)}
+.tag{left:0;top:0;font-weight:800;font-size:1.6rem;line-height:1;color:#10240f;background:#7fe08a;padding:.5rem .9rem .55rem;text-shadow:none}.tag.bad{background:#ffb37f}
+#x{position:fixed;left:0;top:0;pointer-events:none;opacity:0}body.play #x{opacity:1}#x svg{width:4rem;height:4rem;margin:-2rem 0 0 -2rem;display:block;filter:drop-shadow(0 0 .15rem #000c)}
+#msg{position:fixed;left:0;right:0;top:15vh;text-align:center;font:400 4.6rem/1 Slab;opacity:0;pointer-events:none;text-shadow:0 .22rem 0 #7a2a0e,0 .5rem 1.6rem #000c}
+#msg.on{animation:m 2.2s both}@keyframes m{0%{opacity:0;transform:scale(1.35)}8%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+#wash{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(90% 80% at 60% 45%,#c2a78c,#9a8069 60%,#75604f)}
+#flash{position:fixed;inset:0;background:#ffb27a;opacity:0;pointer-events:none;mix-blend-mode:screen}
+
+/* ---- menus ---- */
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.5rem;padding:var(--my) var(--mx);background:linear-gradient(90deg,#120e0bf2,#120e0bd0 34%,#120e0b40 68%,#120e0b00 88%)}
+.panel h2{font:400 5.4rem/1 Slab;margin-bottom:.6rem;text-shadow:0 .2rem 0 #0008}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:max(3.6rem,46px);padding:0 1.7rem;border:0;background:#3a322bf0;color:var(--bone);font-weight:800;font-size:1.6rem;white-space:nowrap;cursor:pointer;transition:background-color .1s linear,color .1s linear,transform .12s ease-out}
+.b:hover,.b:focus-visible{background:var(--bone);color:var(--soot);outline:0}
+.b:active{transform:scale(.97)}
+/* the main button is a slab with a corner blown off */
+.b.go{background:var(--fire);color:var(--soot);font-size:2.2rem;min-height:max(4.8rem,56px);padding:0 3.4rem 0 2.2rem;clip-path:polygon(0 0,100% 0,100% 44%,97.4% 53%,98.3% 63%,94.6% 70%,95.6% 82%,91.4% 88%,91.8% 100%,0 100%)}
+.b.go:hover,.b.go:focus-visible{background:#ffd9b8}
+.b.on{background:var(--bone);color:var(--soot)}
+.col{display:flex;flex-direction:column;align-items:stretch;gap:.8rem;min-width:19rem}.col .b{justify-content:flex-start}
+.row{display:flex;align-items:center;gap:.8rem}
+.seg{display:flex}.seg .b{min-width:8rem}
+.say{max-width:38rem;text-wrap:balance;font-size:1.5rem;color:var(--bone)}
+
+#title{justify-content:flex-end;background:linear-gradient(0deg,#120e0bf5,#120e0bc4 34%,#120e0b30 62%,#120e0b00 74%),linear-gradient(90deg,#120e0bb0,#120e0b00 66%)}
+#logo{display:block;width:44rem;height:auto;margin:auto 0 auto -.4rem;filter:drop-shadow(0 .5rem 1.4rem #000a)}
+#modes{display:flex;gap:1.3rem;margin-top:.2rem}#modes .st{width:25rem}#modes .st div{font:400 2rem/1.2 Slab;padding:.8rem 1.1rem .9rem}#modes .st img{aspect-ratio:16/7.4}#modes em{font:800 1.35rem/1 Asap,sans-serif;letter-spacing:0;color:var(--dust)}#modes em b{color:var(--fire)!important}#modes .st:hover em,#modes .st:focus-visible em{color:#5d4f43}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;width:100%;max-width:81rem}
+.st{position:relative;padding:0;border:0;background:#241d18;color:var(--bone);text-align:left;cursor:pointer;transition:transform .16s ease-out}
+.st img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover}
+.st div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 .6rem;padding:.6rem .8rem .7rem;font-weight:800;font-size:1.35rem;line-height:1.2;white-space:nowrap}
+#jobs .st div{gap:0 .3rem;padding-left:.65rem;padding-right:.65rem}#jobs .st span{letter-spacing:0}#jobs .st em{letter-spacing:0;font-size:1.15rem}
+.st em{font-style:normal;font-size:1.35rem;letter-spacing:.06em}.st em b{color:#f2ece138}.st em b.on{color:var(--fire)}
+.st:hover,.st:focus-visible{background:var(--bone);color:var(--soot);outline:.28rem solid var(--bone)}.st:hover em b,.st:focus-visible em b{color:#17131030}.st:hover em b.on,.st:focus-visible em b.on{color:#d63f08}
+.st:active{transform:scale(.98)}
+#clist{grid-template-columns:repeat(3,1fr);max-width:66rem}#clist .nm{flex:1 0 100%}#clist small{font-weight:800;font-size:1.25rem;color:var(--fire)}#clist .st:hover small,#clist .st:focus-visible small{color:#b33305}#ctot b{color:var(--fire)}
+#sites,#jobs,#streets{gap:1.1rem;background:linear-gradient(0deg,#120e0bf5,#120e0bd9 60%,#120e0bb8)}#sites h2,#jobs h2,#streets h2{font-size:4.4rem;margin:0}.opts{display:flex;align-items:center;gap:1.6rem;margin-top:.2rem}
+#bb{font-size:1.9rem;max-width:32rem}#bs{display:grid;grid-template-columns:auto auto;gap:.25rem 1.2rem;font-size:1.5rem;justify-content:start}#bs span{color:var(--fire);letter-spacing:.06em}
+#title .foot{width:100%;justify-content:flex-start}#title .foot .gap{flex:1}
+#ver{white-space:nowrap;font-size:1.2rem;color:var(--dust)}
+
+#rs{font-size:5.6rem;line-height:.95;letter-spacing:.05em}
+#rs b{display:inline-block}#rs b.on{animation:slam .34s cubic-bezier(.3,1.5,.5,1) backwards}#rs b.on:nth-child(2){animation-delay:.22s}#rs b.on:nth-child(3){animation-delay:.44s}
+@keyframes slam{from{opacity:0;transform:scale(2.4) rotate(-14deg)}}
+#rn{display:flex;gap:3.4rem}#rn div{font-weight:800;font-size:3.1rem;line-height:1.1;font-variant-numeric:tabular-nums}#rn span{display:block;font-weight:600;font-size:1.35rem;color:var(--dust)}
+#rb{font-size:1.5rem}#rb.new{color:#ffb37f;font-weight:800}
+
+.opt{display:grid;grid-template-columns:13rem auto;align-items:center;gap:1rem 1.6rem}.opt>span{font-weight:800;font-size:1.6rem}
+.vol{display:flex;align-items:center;gap:.7rem}.vol .b{width:max(3.6rem,46px);padding:0;font-size:2.2rem}.vol u{display:flex;gap:.3rem;text-decoration:none}.vol u i{width:1.15rem;height:2rem;background:#f2ece12e}.vol u i.on{background:var(--fire)}
+#creds .scroll{max-width:52rem;max-height:30rem;overflow:auto;font-size:1.3rem;line-height:1.5;color:var(--bone);touch-action:pan-y;padding-right:1rem}#creds .scroll p{margin-bottom:.9rem}#creds a{color:#ffb37f}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3rem;background:var(--soot)}#load img{width:44rem;max-width:80vw;height:auto}
+#lb{width:26rem;height:.7rem;background:#f2ece124}#lb i{display:block;height:100%;background:var(--fire);transform:scaleX(.04);transform-origin:0 0;transition:transform .4s ease-out}
+#turn{display:none}
+@media (max-height:560px) and (orientation:landscape){
+:root{--mx:max(2.4rem,env(safe-area-inset-left));--my:max(1.1rem,env(safe-area-inset-bottom))}
+#logo{width:auto;height:31vh;margin:auto 0}.st img{aspect-ratio:16/5.6}#modes .st{width:21rem}#modes .st div{font-size:1.5rem;padding:.4rem .8rem .5rem}#modes em{font-size:1.2rem}#sites .say{display:none}#sites,#jobs,#streets{gap:.6rem}#sites h2,#jobs h2,#streets h2{font-size:2.4rem}.grid{gap:.6rem}.opts{gap:.8rem}.seg .b{min-width:0;padding:0 1.1rem}#bb{font-size:1.5rem}#bs{font-size:1.25rem}#pips{height:5rem}#pips u{width:calc(var(--w)*.5rem);height:calc(var(--f)*.38rem)}.panel{gap:.7rem}#title .say{display:none}.st div{font-size:1.25rem;padding:.4rem .7rem .5rem}.st em{font-size:1.2rem}
+.b,.vol .b{font-size:1.35rem;min-height:44px}.b.go{font-size:1.5rem;min-height:46px}.panel h2{font-size:2.8rem;margin:0}#rs{font-size:3.2rem}#rn div{font-size:2.1rem}.col{display:grid;grid-template-columns:1fr 1fr}#creds .scroll{max-height:52vh}#ver{display:none}
+#score{font-size:2.6rem}#msg{font-size:4rem}.h{top:1rem}
+}
+@media (orientation:portrait) and (max-width:900px){#turn{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:var(--soot);font-size:1.7rem;padding:2rem}}
+@media (prefers-reduced-motion:reduce){#rs b.on,#msg.on{animation-duration:.01s}#msg.on{animation:mm 2.2s both}@keyframes mm{0%,80%{opacity:1}100%{opacity:0}}}
+</style></head><body>
+<canvas id="c"></canvas><div id="wash"></div><div id="flash"></div>
+<div class="h" id="l"><div id="where"></div><div id="pips"></div></div>
+<div class="h" id="m"><div id="stars"><b>★</b><b>★</b><b>★</b></div><div id="shots"></div></div>
+<div class="h" id="r"><div class="k">Rubble</div><div id="score">0 t</div></div>
+<div id="tools"><button class="b" id="rebuild">Rebuild</button><button class="b" id="another">Next Site</button><button class="b" id="menu">Menu</button></div>
+<div id="msg"></div><div id="gain"></div>
+<div id="x"><svg viewBox="0 0 74 74" fill="none"><g stroke="#000" stroke-opacity=".55" stroke-width="7"><circle cx="37" cy="37" r="23"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15"/></g><circle cx="37" cy="37" r="23" stroke="#fff" stroke-width="3.4"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15" stroke="#ff5a1f" stroke-width="4.4"/><circle cx="37" cy="37" r="3" fill="#fff" stroke="#000" stroke-opacity=".5"/></svg></div>
+
+<div class="panel" id="title" hidden>
+  <img id="logo" src="assets/title.webp" width="1500" height="585" alt="Demo Blaster">
+  <p class="say">You are the giant alien robot. The city is yours to take apart, one column at a time.</p>
+  <div id="modes"><button class="st" id="gochain" data-first><img src="assets/ui/chain0.webp" alt="" width="640" height="360"><div>Chain Reaction<em id="ct"></em></div></button><button class="st" id="gosand"><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox</div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
+  <div class="row foot"><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.10.2, New Look Test</span></div>
+</div>
+
+<div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a tool and a site, then break it however you like. <span class="how beam">Gravity Beam: shoot to grab, shoot again to throw.</span></p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
+
+<div class="panel" id="streets" hidden><h2>Chain Reaction</h2><p class="say" id="ctot"></p><div class="grid" id="clist"></div><div class="opts"><button class="b back">Back</button></div></div>
+<div class="panel" id="jobs" hidden><h2>Demolition Jobs</h2><div class="grid" id="jlist"></div><div class="opts"><button class="b back">Back</button></div></div>
+
+<div class="panel" id="brief" hidden><h2 id="bt"></h2><p id="bb"></p><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><p class="how laser">One heavy shell a shot. Aim for the columns.</p><p class="how beam">Shoot to grab a room, a car or rubble. Shoot again to throw it.</p><div id="bs"></div><p id="ff">Shells are free while anything is falling, so keep it going.</p><div class="row"><button class="b go" id="begin" data-first>Start</button><button class="b back">Back</button></div></div>
+
+<div class="panel" id="pause" hidden><h2>Paused</h2><div class="col"><button class="b go" id="resume" data-first>Resume</button><button class="b" id="restart">Start Over</button><button class="b" data-open="set">Settings</button><button class="b quit">Quit To Title</button></div></div>
+
+<div class="panel" id="done" hidden><h2 id="rt"></h2><div id="rs"></div><div id="rn"></div><p id="rb"></p><div class="row"><button class="b go" id="next" data-first>Next Job</button><button class="b" id="again">Play Again</button><button class="b" id="all">All Jobs</button><button class="b quit">Quit To Title</button></div></div>
+
+<div class="panel" id="set" hidden><h2>Settings</h2><div class="opt">
+  <span>Sound</span><div class="vol" data-k="snd"><button class="b" aria-label="Sound Down">−</button><u></u><button class="b" aria-label="Sound Up">+</button></div>
+  <span>Music</span><div class="vol" data-k="mus"><button class="b" aria-label="Music Down">−</button><u></u><button class="b" aria-label="Music Up">+</button></div>
+  <span>Screen Shake</span><div class="seg" data-k="shake"><button class="b" data-v="1">On</button><button class="b" data-v="0">Off</button></div>
+  <span>Aiming Sight</span><div class="seg" data-k="sight"><button class="b" data-v="1">On</button><button class="b" data-v="0">Off</button></div>
+</div><button class="b go back" data-first>Done</button></div>
+
+<div class="panel" id="creds" hidden><h2>Credits</h2><div class="scroll">
+  <p>Models (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted): <a href="https://sketchfab.com/3d-models/8299454098ed416db02db2bbca148da0" target="_blank" rel="noopener">Heavy Evil Mech Concept II</a> by 3DWorkbench. <a href="https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd" target="_blank" rel="noopener">Generic Town Bus</a> by own.guest. <a href="https://sketchfab.com/3d-models/2a3963db4c1a41b2be7efccccdb0e597" target="_blank" rel="noopener">Generic Water Tower</a> by LunarEclips3. <a href="https://sketchfab.com/3d-models/49851dc7a51b43bda6aea06856c26a85" target="_blank" rel="noopener">Tower Crane</a> by Chamodp. <a href="https://sketchfab.com/3d-models/87a687084ec146d682fe8ec6998fe4ff" target="_blank" rel="noopener">Kraz 250 Mixer</a> by Randonavt. <a href="https://sketchfab.com/3d-models/29664542e384422ebcdb84250476d55f" target="_blank" rel="noopener">Excavator</a> by doty_aecom. <a href="https://sketchfab.com/3d-models/8a072763269f4fdc95eb283a9bc7a88f" target="_blank" rel="noopener">Modular Scaffolding Pack</a> by fdgasd7. <a href="https://sketchfab.com/3d-models/a6cccf5af6514f2f9289beeead38fe1b" target="_blank" rel="noopener">Construction Site Asset Pack</a> by vmatthew.</p>
+  <p>Buildings, street props, furniture and sky from Poly Haven. Surfaces from ambientCG. Particles from Kenney. Fire, smoke and dust from Unity Labs. All CC0.</p>
+  <p>Music: High Energy Rock by 331music (Pixabay). Sounds: Sonniss.</p>
+  <p>Lettering: Gasoek One and Asap Condensed, SIL Open Font License. Built with three.js.</p>
+</div><button class="b go back" data-first>Done</button></div>
+
+<div id="load"><img src="assets/title.webp" width="1500" height="585" alt="Demo Blaster"><div id="lb"><i></i></div></div>
+<div id="turn">Turn your phone sideways to play.</div>
+<script>window.JSS_MENU={playing:()=>document.body.classList.contains('play'),back:()=>!!(window.__cd&&__cd.back&&__cd.back())}</script><script src="lib/jss-menu.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script><script type="module" src="next-look/main.js"></script></body></html>

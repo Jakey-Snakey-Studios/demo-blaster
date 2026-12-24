@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.2 New Look, New Dust (24 Dec 2026, second test page, next-look/)
+- The studio's shared look: contact shadows where things meet, light wear on walls and metal, clean window glass.
+- New fire, smoke and dust pictures. Blasts are as big as before; dust boils up in uneven heaps.
+- Shadows rest a few seconds after the rubble settles.
+
 ## 0.10.1 Faster At Full Size (24 Dec 2026, test page)
 - About a fifth less work for the graphics card on Main Street at 1920x1080: fronts are drawn first, so the rooms and road they hide are never painted. The picture is the same.
 - Shadows are redrawn 30 times a second while things move, less often when the street is quiet.

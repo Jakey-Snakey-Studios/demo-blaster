@@ -2,7 +2,7 @@
    node tools/qa/chain.mjs plan 2R,3R,0R [rounds]   |   random [rounds]   |   search [part/parts]
    search tries every sensible opening (crack any set of big ones, then push any one building either way) and prints what each one brings down. The crane is not in here: check crane streets with chainplay.mjs. */
 import fs from 'node:fs'; import { register } from 'node:module';
-const ctx = new Proxy({}, { get: () => () => ({ addColorStop() { } }) }), el = () => ({ getContext: () => ctx, style: {}, addEventListener() { }, removeEventListener() { }, set src(v) { } });
+globalThis.location ??= { search: '' }; const ctx = new Proxy({}, { get: () => () => ({ addColorStop() { } }) }), el = () => ({ getContext: () => ctx, style: {}, addEventListener() { }, removeEventListener() { }, set src(v) { } });
 globalThis.document = { createElement: el, createElementNS: el, addEventListener() { } }; globalThis.window = globalThis; globalThis.self = globalThis; globalThis.addEventListener ??= () => { };
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){return n(s==='three'?${JSON.stringify(new URL('../../lib/three.module.min.js', import.meta.url).href)}:s,c)} export async function load(u,c,n){return n(u,{...c,format:u.startsWith('file:')&&u.endsWith('.js')?'module':c.format})}`));
 const { THREE } = await import('../../src/core.js'), B = await import('../../src/building.js'), F = await import('../../src/fx.js'), T = await import('../../src/tower.js'), { stepWreck } = await import('../../src/wreck.js'), { CHAINS, place } = await import('../../src/sites.js'), g = await import('../../src/ground.js');

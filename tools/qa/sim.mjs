@@ -1,6 +1,6 @@
 // Collapse rules without graphics: a bot shoots every job; prints shots, seconds and what fell how. node tools/qa/sim.mjs [easy] [job]
 import fs from 'node:fs'; import { register } from 'node:module';
-const ctx = new Proxy({}, { get: () => () => ({ addColorStop() { } }) }), el = () => ({ getContext: () => ctx, style: {}, addEventListener() { }, removeEventListener() { }, set src(v) { } });
+globalThis.location ??= { search: '' }; const ctx = new Proxy({}, { get: () => () => ({ addColorStop() { } }) }), el = () => ({ getContext: () => ctx, style: {}, addEventListener() { }, removeEventListener() { }, set src(v) { } });
 globalThis.document = { createElement: el, createElementNS: el, addEventListener() { } }; globalThis.window = globalThis; globalThis.self = globalThis;
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){return n(s==='three'?${JSON.stringify(new URL('../../lib/three.module.min.js', import.meta.url).href)}:s,c)} export async function load(u,c,n){return n(u,{...c,format:u.startsWith('file:')&&u.endsWith('.js')?'module':c.format})}`));
 const { THREE } = await import('../../src/core.js'), B = await import('../../src/building.js'), F = await import('../../src/fx.js'), { JOBS, SITES, place } = await import('../../src/sites.js'), g = await import('../../src/ground.js');

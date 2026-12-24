@@ -33,9 +33,14 @@ body:not(.play) .h{opacity:0}
 #shots{font-size:1.3rem;margin-top:.35rem;font-variant-numeric:tabular-nums}
 #score{font-weight:800;font-size:4rem;line-height:.9;font-variant-numeric:tabular-nums}
 #score small{font-size:2.2rem}.k{font-size:1.35rem;color:var(--dust);margin-bottom:.2rem}
-.how{display:none;font-size:1.5rem;color:var(--dust)}body.grav .how.beam,body:not(.grav) .how.laser{display:block}.say .how{font-size:inherit}
+#ff{display:none;font-size:1.5rem}#brief.chain #ff{display:block}.how{display:none;font-size:1.5rem;color:var(--dust)}body.grav .how.beam,body:not(.grav) .how.laser{display:block}.say .how{font-size:inherit}
 /* the sight: violet with the Gravity Beam, closed up while it holds something */
 body.grav #x path[stroke="#ff5a1f"]{stroke:#b39bff}#x circle{transform-origin:37px 37px;transition:transform .16s ease-out}body.hold #x circle{transform:scale(.62)}body.hold #x circle[stroke="#fff"]{stroke:#b39bff}
+/* Chain Reaction */
+.tag.fallmark{opacity:0!important;background:var(--bone);color:var(--soot);font-size:1.45rem}body.play .tag.fallmark.on{opacity:1!important}.tag.fallmark.go{background:var(--fire)}
+#shots .sh{display:inline-flex;gap:.35rem;margin-left:.5rem;vertical-align:-.15em}#shots .sh u{width:.7rem;height:1.5rem;border-radius:.35rem .35rem 0 0;background:#f2ece138}#shots .sh u.on{background:var(--fire)}#shots b{color:var(--fire);font-size:1.6rem}
+#gain{position:fixed;right:max(3rem,env(safe-area-inset-right));top:calc(max(2rem,env(safe-area-inset-top)) + 6.4rem);font-weight:800;font-size:2.4rem;line-height:1;color:var(--fire);opacity:0;pointer-events:none;text-shadow:0 .1rem .4rem #000c}#gain.on{animation:m 1.6s both}body:not(.play) #gain{display:none}
+#brief.chain .tool,#brief.chain .how{display:none}
 body.sand #m{visibility:hidden}
 /* sandbox buttons: shoot them */
 #tools{position:fixed;left:max(3rem,env(safe-area-inset-left));top:calc(max(2rem,env(safe-area-inset-top)) + 2.7rem);display:none;gap:.6rem}body.play.sand #tools{display:flex}#tools .b{cursor:none;background:#171310c8;font-size:1.4rem;min-height:max(3.2rem,44px);padding:0 1.3rem}#tools .b:hover{background:var(--bone);color:var(--soot)}#tools.hot #rebuild,#tools.hot #another{background:var(--fire);color:var(--soot)}
@@ -63,7 +68,7 @@ body.sand #m{visibility:hidden}
 
 #title{justify-content:flex-end;background:linear-gradient(0deg,#120e0bf5,#120e0bc4 34%,#120e0b30 62%,#120e0b00 74%),linear-gradient(90deg,#120e0bb0,#120e0b00 66%)}
 #logo{display:block;width:44rem;height:auto;margin:auto 0 auto -.4rem;filter:drop-shadow(0 .5rem 1.4rem #000a)}
-#modes{display:flex;gap:1.3rem;margin-top:.2rem}#modes .st{width:27rem}#modes .st div{font:400 2rem/1.2 Slab;padding:.8rem 1.1rem .9rem}#modes .st img{aspect-ratio:16/7.4}#modes em{font:800 1.35rem/1 Asap,sans-serif;letter-spacing:0;color:var(--dust)}#modes em b{color:var(--fire)!important}#modes .st:hover em,#modes .st:focus-visible em{color:#5d4f43}
+#modes{display:flex;gap:1.3rem;margin-top:.2rem}#modes .st{width:25rem}#modes .st div{font:400 2rem/1.2 Slab;padding:.8rem 1.1rem .9rem}#modes .st img{aspect-ratio:16/7.4}#modes em{font:800 1.35rem/1 Asap,sans-serif;letter-spacing:0;color:var(--dust)}#modes em b{color:var(--fire)!important}#modes .st:hover em,#modes .st:focus-visible em{color:#5d4f43}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;width:100%;max-width:81rem}
 .st{position:relative;padding:0;border:0;background:#241d18;color:var(--bone);text-align:left;cursor:pointer;transition:transform .16s ease-out}
 .st img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover}
@@ -103,21 +108,21 @@ body.sand #m{visibility:hidden}
 <div class="h" id="m"><div id="stars"><b>★</b><b>★</b><b>★</b></div><div id="shots"></div></div>
 <div class="h" id="r"><div class="k">Rubble</div><div id="score">0 t</div></div>
 <div id="tools"><button class="b" id="rebuild">Rebuild</button><button class="b" id="another">Next Site</button><button class="b" id="menu">Menu</button></div>
-<div id="msg"></div>
+<div id="msg"></div><div id="gain"></div>
 <div id="x"><svg viewBox="0 0 74 74" fill="none"><g stroke="#000" stroke-opacity=".55" stroke-width="7"><circle cx="37" cy="37" r="23"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15"/></g><circle cx="37" cy="37" r="23" stroke="#fff" stroke-width="3.4"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15" stroke="#ff5a1f" stroke-width="4.4"/><circle cx="37" cy="37" r="3" fill="#fff" stroke="#000" stroke-opacity=".5"/></svg></div>
 
 <div class="panel" id="title" hidden>
   <img id="logo" src="assets/title.webp" width="1500" height="585" alt="Demo Blaster">
   <p class="say">You are the giant alien robot. The city is yours to take apart, one column at a time.</p>
-  <div id="modes"><button class="st" id="gosand" data-first><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox</div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
-  <div class="row foot"><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.8.0, Test Build</span></div>
+  <div id="modes"><button class="st" id="gochain" data-first><img src="assets/ui/chain0.webp" alt="" width="640" height="360"><div>Chain Reaction</div></button><button class="st" id="gosand"><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox</div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
+  <div class="row foot"><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.9.0, Test Build</span></div>
 </div>
 
 <div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a tool and a site, then break it however you like. <span class="how beam">Gravity Beam: shoot to grab, shoot again to throw.</span></p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
 
 <div class="panel" id="jobs" hidden><h2>Demolition Jobs</h2><div class="grid" id="jlist"></div><div class="opts"><button class="b back">Back</button></div></div>
 
-<div class="panel" id="brief" hidden><h2 id="bt"></h2><p id="bb"></p><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><p class="how laser">One heavy shell a shot. Aim for the columns.</p><p class="how beam">Shoot to grab a room, a car or rubble. Shoot again to throw it.</p><div id="bs"></div><div class="row"><button class="b go" id="begin" data-first>Start</button><button class="b back">Back</button></div></div>
+<div class="panel" id="brief" hidden><h2 id="bt"></h2><p id="bb"></p><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><p class="how laser">One heavy shell a shot. Aim for the columns.</p><p class="how beam">Shoot to grab a room, a car or rubble. Shoot again to throw it.</p><div id="bs"></div><p id="ff">Shells are free while anything is falling, so keep it going.</p><div class="row"><button class="b go" id="begin" data-first>Start</button><button class="b back">Back</button></div></div>
 
 <div class="panel" id="pause" hidden><h2>Paused</h2><div class="col"><button class="b go" id="resume" data-first>Resume</button><button class="b" id="restart">Start Over</button><button class="b" data-open="set">Settings</button><button class="b quit">Quit To Title</button></div></div>
 

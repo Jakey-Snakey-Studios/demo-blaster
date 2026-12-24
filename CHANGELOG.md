@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 Chain Reaction (23 Dec 2026, test page)
+- New way to play, first on the title screen: five shells for a whole street. One finished street to test the idea.
+- No luck in it. One shell low down fells a slim tower or cracks a big building; two fell a big one. A falling building fells whatever is slim or cracked, and is stopped by a solid big one (which it cracks).
+- The label over a building says what the next shell will do: Cracks, Falls Left or Falls Right.
+- Shells are free while anything is falling, so a chain can be kept going.
+- The damage bill: the first building in a chain pays once, the second twice, the third three times. Unused shells pay when the street is flat. Three stars for $55M.
+- Play Again starts at once.
+- Fixed in every mode: some floors left a few pieces hanging in the air after a building came down.
+
 ## 0.8.0 The Big Gun (23 Dec 2026, test page)
 - The laser is now a cannon: one heavy shell a shot, a little over half a second apart. It punches into the wall, then the wall bursts out.
 - You feel it: the arm slams back, the view kicks up, the sight jumps, parked cars hop and dust races across the front.

@@ -1,6 +1,6 @@
 /* A building under construction: scaffolding and nets on the front, a tower crane beside it, machines and materials on the pavement. */
 import { THREE, S, rnd, shake } from './core.js';
-import { BLD, blastBays, fail } from './building.js';
+import { BLD, blastBays, fail, crack, RULE } from './building.js';
 import { registerChunks, launch } from './debris.js';
 import { FX, later, sparks } from './fx.js';
 import { snd3 } from './audio.js';
@@ -48,7 +48,7 @@ function bite(c, hits) { shake(0.35); snd3('scrap', hits[0].x, hits[0].y, c.z, {
 function sweep(c) { const t = c.body[1], y = t.x.y, hw = 13; if (t.v.lengthSq() < 4) return; for (const s of SC.L) if (s.on && Math.abs(s.m.elements[12] - t.x.x) < hw && Math.abs(s.m.elements[13] + 1.5 - y) < 1.8) loose(s, V(rnd(-2, 2), t.v.y * 0.4, rnd(3, 7))); if (y < 3 && !c.land) { c.land = true; HOOK.land(t.x.x, t.x.z, hw) } }
 /* it lands: roofs cave in where it hits, and the crane breaks in two */
 function smash(c, hits) { c.st = 2; shake(0.9); const seen = new Set(); snd3('boomclose2', c.x + c.dir * 8, 6, c.z, { vol: 1 }); snd3('scrap', c.x, 6, c.z, { vol: 1.1, rate: 0.7 });
-  for (const h of hits) { blastBays(V(h.x, h.y, -5.4), 3, V(0, 0.3, 0.8), 1.1, 2); sparks(h.x, h.y, -4, 16, [1, 0.8, 0.5], 13, 0.7); FX.puff.add({ x: h.x, y: h.y, z: -3.5, vy: 1, life: 1.8, s0: 2, s1: 7, c: [0.55, 0.5, 0.44], a0: 0.45, a1: 0, drag: 1 }); if (h.r && !seen.has(h.r.c)) { seen.add(h.r.c); const q = h.r.c, n = Math.min(q.cut, q.fl); q.weak = Math.min(q.weak, 0.6); if (n > 2) later(rnd(0.15, 0.4), () => fail(q.b, [q], n - 2)) } }
+  for (const h of hits) { blastBays(V(h.x, h.y, -5.4), 3, V(0, 0.3, 0.8), 1.1, 2); sparks(h.x, h.y, -4, 16, [1, 0.8, 0.5], 13, 0.7); FX.puff.add({ x: h.x, y: h.y, z: -3.5, vy: 1, life: 1.8, s0: 2, s1: 7, c: [0.55, 0.5, 0.44], a0: 0.45, a1: 0, drag: 1 }); if (h.r && !seen.has(h.r.c)) { seen.add(h.r.c); const q = h.r.c, n = Math.min(q.cut, q.fl); q.weak = Math.min(q.weak, 0.6); if (RULE.chain) crack(q.b, h.x); if (n > 2) later(rnd(0.15, 0.4), () => fail(q.b, [q], n - 2)) } }
   c.g.updateMatrixWorld(true); const cut = (G, off, size) => { const p = new THREE.Group(), pos = V(), q = new THREE.Quaternion(), s = V(); G.matrixWorld.decompose(pos, q, s); const w = V(off.x, off.y, off.z).applyQuaternion(q).add(pos); S.add(p); p.add(G); G.position.set(-off.x, -off.y, -off.z); G.quaternion.identity(); G.scale.copy(s); p.position.copy(w); p.quaternion.copy(q); const b = toss(p, 0, size); b.v.set(c.dir * rnd(1, 3), rnd(-2, 1), rnd(4, 6.5)); b.w.set(rnd(0, 0.35), rnd(-0.15, 0.15), -c.dir * c.w * 0.5); return b };
   S.remove(c.g); c.body = [cut(c.M, V(0, 0, 0), [0.75, MASTH / 2, 0.75]), cut(c.T, V(6.6, 24.3, 0), [14.2, 1, 0.8])]; const [m, t] = c.body; c.M = m.g; c.T = t.g }
 export const dropAll = d => { for (const c of CR) drop(c, d) };

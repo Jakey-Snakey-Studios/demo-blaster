@@ -6,7 +6,7 @@ import { BAYS, blastBays } from './building.js';
 import { FX, FXS, explosion, sparks, later } from './fx.js';
 import { snd3, loop } from './audio.js';
 const F = [], HOT = new Map(), BARE = new Set(['stack', 'park', 'site', 'tower']);
-export const BLAZE = { max: 10, each: 4, blasts: 5, rough: () => false, onBlast() { } };
+export const BLAZE = { max: 10, each: 4, blasts: 5, pace: 1, rough: () => false, onBlast() { } };
 let quiet = 0, roar = 0; const _v = new THREE.Vector3(), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const burns = b => !b.keep && !b.out && !BARE.has(b.kind);
 const alight = o => F.some(f => f.o === o);
@@ -37,7 +37,7 @@ export function stepBlaze(dt) { quiet -= dt; let sum = 0;
     if ((f.glow -= dt) <= 0) { f.glow = rnd(0.07, 0.13); FX.glow.add({ x: f.x, y: f.y + 1.2, z: f.z + 0.7, life: 0.2, s0: 6 * h, s1: 6.5 * h, c: [1, 0.45, 0.14], a0: 0.2 * h * rnd(0.7, 1.1), a1: 0 }) }
     if ((f.smoke -= dt) <= 0) { f.smoke = rnd(0.7, 1.2) / Math.max(0.4, h); const g = rnd(0.35, 0.6); FX.smoke.add({ x: f.x + rnd(-0.6, 0.6), y: f.y + 2.4, z: f.z + 0.8, vx: rnd(0.5, 1.3), vy: rnd(2.4, 3.8), vz: rnd(-0.2, 0.4), life: rnd(3, 4.6), s0: 1.6 + h, s1: 5.2 + 3 * h, c: [g, g * 0.93, g * 0.88], a0: 0.42 * f.heat, a1: 0, drag: 0.35, vr: rnd(-0.2, 0.2), fade: 0.18 }) }
     if ((f.spread -= dt) <= 0 && f.heat > 0.6) { f.spread = rnd(6, 10); spread(f) } }
-  if (quiet <= 0) for (const [b, H] of HOT) { if (H.n <= 0 || H.left <= 0) continue; const L = F.filter(f => f.b === b && f.heat > 0.55); if (!L.length) continue; if ((H.cook -= dt) > 0) continue; H.cook = rnd(4, 9); cook(L[Math.random() * L.length | 0]); break }
+  if (quiet <= 0) for (const [b, H] of HOT) { if (H.n <= 0 || H.left <= 0) continue; const L = F.filter(f => f.b === b && f.heat > 0.55); if (!L.length) continue; if ((H.cook -= dt) > 0) continue; H.cook = rnd(4, 9) * BLAZE.pace; cook(L[Math.random() * L.length | 0]); break }
   if (Math.abs(sum - roar) > 0.05 || (!sum && roar)) { roar = sum < 0.05 ? 0 : sum; loop('ambfire', Math.min(0.55, roar * 0.16)) } }
 /* a burning building that comes down gives one more blast from the heap */
 export function fallen(b) { const H = HOT.get(b); if (H && H.n > 0) H.left = Math.max(1, Math.min(2, H.left)), H.cook = rnd(1.5, 3) }

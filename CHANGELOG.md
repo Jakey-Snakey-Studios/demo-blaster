@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 Rampage Run (in the works)
+- A new way to play, first on the title screen: the six streets back to back. Shells you save come with you, and every flat street brings a few more.
+- After each street, shoot one of three upgrades: Bigger Blast, Hotter Fires, Heavier Falls, Extra Shells or Bigger Bill.
+- Every time round the six streets the buildings are reinforced and take one more crack. The run is over when the shells are gone and something still stands.
+- With Hotter Fires, a fire can bring a building down after your last shell.
+- The sound of a chain climbs a whole tone with every building, in every mode.
+
 ## 0.11.1 Menus And Messages (in the works)
 - Warnings look and sound like warnings: hazard tape, a blink and an alert. New ones for the last shell and for a building that has to stay.
 - The loading bar follows the files that have really arrived and the setup after them, says what it is doing, and offers Try Again if a file never comes.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 The Big Gun (23 Dec 2026, test page)
+- The laser is now a cannon: one heavy shell a shot, a little over half a second apart. It punches into the wall, then the wall bursts out.
+- You feel it: the arm slams back, the view kicks up, the sight jumps, parked cars hop and dust races across the front.
+- New sounds: a howitzer shot, the breech closing, and a deep slam where it lands.
+- About a third as many shots as the laser. Star limits are set again for it, and Domino Run allows 20 shells.
+- Two hits bring down the crane (was three).
+
 ## 0.7.0 Gravity Beam (23 Dec 2026, test page)
 - A second tool, picked before a site or job starts: the Gravity Beam. Shoot to grab, shoot again to throw. Still one trigger.
 - It pulls whole rooms out of a building, with their floor, ceiling, window wall, a column and the furniture. Take enough and the building comes down.

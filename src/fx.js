@@ -288,6 +288,21 @@ function stepPops(dt) { for (let i = POPS.length - 1; i >= 0; i--) { const p = P
 export const clearPops = () => { POPS.length = 0; WAVES.length = 0 };
 export function later(t, fn) { POPS.push({ t, fn }) }
 export const SCREEN = { flash: () => { } };
+/* ---- the cannon ---- */
+/* at the barrel: a hard flash, a tongue of flame along the shot, smoke thrown out to both sides. n is the way it points */
+export function cannonMuzzle(p, n) { const f = (k, u) => [p.x + n.x * k + u, p.y + n.y * k, p.z + n.z * k];
+  { const [x, y, z] = f(0.5, 0); FX.flashS.add({ x, y, z, life: 0.06, s0: 0.9, s1: 1.5, c: [1, 0.82, 0.55], a0: 0.9, a1: 0 }); FX.glow.add({ x, y, z, life: 0.1, s0: 1.7, s1: 1, c: [1, 0.5, 0.18], a0: 0.4, a1: 0 }) }
+  for (let i = 0; i < 5; i++) { const [x, y, z] = f(0.3 + i * 0.2, 0), v = 13 - i; FX.fire.add({ x, y, z, vx: n.x * v + rnd(-1, 1), vy: n.y * v + rnd(-1, 1), vz: n.z * v, life: rnd(0.06, 0.12), s0: 0.34, s1: 0.75, c: [1, 0.6, 0.28], a0: 0.6, a1: 0, drag: 3, vr: rnd(-3, 3) }) }
+  for (let i = 0; i < 10; i++) { const side = i & 1 ? 1 : -1, [x, y, z] = f(rnd(0.3, 1.4), 0); FX.smoke.add({ x, y, z, vx: n.x * rnd(2, 7) + side * rnd(1.5, 4.5), vy: rnd(-0.4, 1.2), vz: n.z * rnd(2, 7), life: rnd(0.5, 1), s0: 0.4, s1: rnd(1.4, 2.3), c: [1.5, 1.36, 1.24], a0: 0.2, a1: 0, drag: 3.2, r: rnd(0, 6.28), vr: rnd(-1, 1) }) }
+  muzzleLight(p.x, p.y - 1.4, p.z) }
+/* the shell: a fat hot streak with smoke left hanging along its path */
+export function shell(a, b, speed) { const d = a.distanceTo(b), n = Math.min(22, d / 1.6 | 0); bolt(a.x, a.y, a.z, b.x, b.y, b.z, [1, 0.56, 0.2], 2.1, speed); for (let i = 1; i < n; i++) { const k = i / n; later(k * d / speed, () => FX.puff.add({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k, vx: rnd(-0.4, 0.4), vy: rnd(0, 0.5), vz: 0, life: rnd(0.5, 0.9), s0: 0.25 + k * 0.2, s1: 0.9 + k * 0.7, c: [0.78, 0.74, 0.7], a0: 0.3, a1: 0, drag: 1 })) } }
+/* where it lands. wall: the blast comes back out at the player and dust races away across the front */
+export function cannonHit(x, y, z, wall) { explosion(x, y - (wall ? 1.8 : 0), z + (wall ? 1 : 0), 1.05, { loud: false });
+  FX.flashS.add({ x, y, z: z + 1.4, life: 0.09, s0: 8, s1: 13, c: [1, 0.92, 0.76], a0: 1, a1: 0 }); flash(x, y, z + 5, 9, 0.35, 0xffa050, 26);
+  for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), u = rnd(6, 20); FX.lines.add({ p: [x, y, z + 0.6], v: [Math.cos(a) * u, wall ? Math.sin(a) * u : rnd(6, 18), wall ? rnd(4, 22) : Math.sin(a) * u], len: rnd(0.8, 1.9), grav: 22, life: rnd(0.25, 0.7), w: rnd(0.1, 0.22), c: [1, rnd(0.55, 0.85), 0.32] }) }
+  for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28 + rnd(-0.15, 0.15), u = rnd(9, 17), t = rnd(0.5, 0.68); FX.puff.add({ x: x + Math.cos(a) * 1.4, y: wall ? y + Math.sin(a) * 1.4 : y + 0.5, z: z + (wall ? 0.7 : Math.sin(a) * 1.4), vx: Math.cos(a) * u, vy: wall ? Math.sin(a) * u * 0.8 : rnd(0.3, 1), vz: wall ? rnd(1, 3) : Math.sin(a) * u, life: rnd(0.8, 1.5), s0: 1.2, s1: rnd(3.4, 5.2), c: [t, t * 0.91, t * 0.8], a0: 0.5, a1: 0, drag: 3.4, r: rnd(0, 6.28) }) }
+  if (wall) for (let i = 0; i < 9; i++) { const t = rnd(0.5, 0.66); FX.puff.add({ x: x + rnd(-1, 1), y: y + rnd(-1, 1), z: z + 1, vx: rnd(-3, 3), vy: rnd(-1, 4), vz: rnd(9, 18), life: rnd(1, 1.9), s0: 1.2, s1: rnd(4, 6.5), c: [t, t * 0.9, t * 0.78], a0: 0.42, a1: 0, drag: 2.3, r: rnd(0, 6.28) }) } }
 /* the big one: on top of explosion(), a white-hot core, an air shockwave, embers, a flat dust ring when near the ground,
    a second pop 0.42 s later and a warm screen flash */
 export function bigBlast(x, y, z, size = 1.6) {

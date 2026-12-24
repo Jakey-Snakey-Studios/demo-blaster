@@ -2,7 +2,7 @@
 - Poly Haven (polyhaven.com), CC0: Modular Urban Apartments Facade, Modular Factory Facade, Street Lamp 01, Utility Box 01, Trashbag, Concrete Road Barrier, Industrial Sunset (Pure Sky) HDRI.
 - ambientCG (ambientcg.com), CC0: Asphalt031, Bricks105, PavingStones152, Concrete034, Ground031, Facade021B, Facade022B, Facade023A, Facade024B, Facade025A.
 - Cars: Jakey Snakey Studios (Meshy). Explosion sheets: studio effects set; particles and scorch: Kenney Particle Pack, CC0.
-- Sounds: Sonniss GDC bundles, royalty free (Gravity Beam sounds from the Bunker Zero set).
+- Sounds: Sonniss GDC bundles, royalty free (Gravity Beam and cannon sounds from the Bunker Zero set).
 - three.js, MIT.
 - Music: High Energy Rock Catchy Music by 331music (Pixabay).
 - Poly Haven, CC0: Metal Office Desk, Modern Arm Chair 01, Round Wooden Table 01, Bar Chair Round 01.

@@ -47,6 +47,10 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 ## Play (0.4.0)
 `src/sites.js` holds everything there is to knock down: `SITES` (sandbox), `JOBS` (goals: level it, `keep`, `limit`), and `surprise()`. Skins: p r t apartments, f factory, a to e towers, k parking garage, u building site, h smokestack. A list of floors such as [6, 12, 6] makes a stepped tower.
 
+## Cannon (0.8.0)
+- `shoot()` in `main.js` is the main weapon (tool `cannon`, saved under `gun`). Two blasts per hit: r 2, then r 3.1 with heavy 1.5 after 0.07 s. RATE 0.62 s. Recoil is `REC` in `frame()`; Screen Shake Off cuts it to a third. Looks: `cannonMuzzle`, `shell`, `cannonHit` in `fx.js`. No rings, and the barrel flash stays small so the hit is the brightest thing.
+- The Gravity Beam extras (grow, catch, push over, ammo types) are parked on the branch `wip/gravity-extras`; Jacob did not like them.
+
 ## Gravity Beam (0.7.0)
 - `src/grav.js`: `trigger()` grabs, or throws if something is held; `stepGrav()` moves what is held or in flight; `land()` is the hit; `berth()` picks where it floats so it never covers the aim. `initGrav()` gets what it needs from `main.js`.
 - `pull()` in `building.js` takes a room (front, trim, floor, ceiling, nearest column) as one `cell`. Pulled pieces have `part` set, so `load()` counts them as gone and the building fails by its normal rules. Furniture and cars on it ride along through `ride()`.

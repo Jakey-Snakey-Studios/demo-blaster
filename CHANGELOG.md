@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 Faster At Full Size (24 Dec 2026, test page)
+- About a fifth less work for the graphics card on Main Street at 1920x1080: fronts are drawn first, so the rooms and road they hide are never painted. The picture is the same.
+- Shadows are redrawn 30 times a second while things move, less often when the street is quiet.
+
 ## 0.10.0 Six Streets (23 Dec 2026, test page)
 - Chain Reaction has its first area: First Push, The Big One, Mind The Gap, Crane Day, The Long Street and Water Tower. Each one adds something.
 - New: a steel water tower. One shell at its legs tips it, it reaches across an empty lot, and the tank bursts where it lands.

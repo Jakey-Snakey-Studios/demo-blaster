@@ -6,7 +6,7 @@
 - three.js, MIT.
 - Music: High Energy Rock Catchy Music by 331music (Pixabay).
 - Poly Haven, CC0: Metal Office Desk, Modern Arm Chair 01, Round Wooden Table 01, Bar Chair Round 01.
-- Fonts: Gasoek One and Asap Condensed, SIL Open Font License.
+- Fonts: Bungee (David Jonathan Ross), Gasoek One (logo) and Asap Condensed, SIL Open Font License.
 - Robot arm: from "Heavy Evil Mech Concept II" by 3DWorkbench, CC BY 4.0: https://sketchfab.com/3d-models/8299454098ed416db02db2bbca148da0 (one arm, reduced)
 - Poly Haven, CC0: Fire Hydrant, Metal Trash Can, Exterior Aircon Unit, Planter Box 01 (reduced).
 - Bus: "Generic Town Bus" by own.guest, CC BY 4.0: https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd (reduced)

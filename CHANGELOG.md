@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.1 Menus And Messages (24 Dec 2026, new look test page)
+- Warnings look and sound like warnings: hazard tape, a blink and an alert. New ones for the last shell and for a building that has to stay.
+- The loading bar follows the files that have really arrived and the setup after them, says what it is doing, and offers Try Again if a file never comes.
+- Titles and messages are set in Bungee.
+- Menus slide in, buttons tick and click, Escape works on the results screen, and jobs and streets have a Menu button a light gun can shoot.
+- Fires burn orange instead of white, stand taller and reach out of the windows.
+- Fixed: the shell counter could show the last street's shells, jobs with a building to keep mixed up two labels, and no damage at all still earned a star.
+- Wording: the crane briefing no longer gives a wrong number of hits, and the Gravity Beam runs out of throws, not shots.
+
 ## 0.11.0 Burning Buildings (24 Dec 2026, second test page, next-look/)
 - A shell sets the room it opens on fire. The fire grows, climbs and spreads to the rooms beside it, windows burst, and smoke rises from the building.
 - Things inside go up over time: a flare-up, then a blast that blows out more of the wall. Up to five a building, the last one bigger.

@@ -6,7 +6,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
 await takeGpu(); const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] }); setTimeout(() => { console.log('TIME LIMIT'); process.exit(5) }, 80000).unref();
 try {
   const pg = await br.newPage({ viewport: { width: W, height: H } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => m.text().startsWith('COST') && console.log(m.text())); await cap60(pg);
-  await pg.goto(`http://localhost:${srv.address().port}/next/index.html`); await pg.waitForFunction(() => window.__ready, null, { timeout: 45000 });
+  await pg.goto(`http://localhost:${srv.address().port}/next/index.html${process.env.Q || ""}`); await pg.waitForFunction(() => window.__ready, null, { timeout: 45000 });
   console.log(await pg.evaluate(() => { window.__still = true; const g = __cd.R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(x.UNMASKED_RENDERER_WEBGL) + ' ' + g.drawingBufferWidth + 'x' + g.drawingBufferHeight }));
   const { exec, execSync } = await import('node:child_process'), CLK = [], clk = setInterval(() => exec('nvidia-smi --query-gpu=clocks.gr,temperature.gpu,utilization.gpu --format=csv,noheader,nounits', (e, o) => { if (!o) return; CLK.push(o.trim()); if (+o.split(',')[1] >= 82) { console.log('STOPPED: over 82 C', CLK.join(' | ')); process.exit(4) } }), 250);
   for (const [name, start] of [['Main Street', () => { __cd.site(0); __cd.show('') }], ['Water Tower', () => { __cd.job(15); __cd.show('') }]].slice(ONE, ONE + 1)) {

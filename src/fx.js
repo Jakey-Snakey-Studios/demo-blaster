@@ -5,6 +5,7 @@ import { NIGHT, STAGE } from './stage.js';
 import { THREE, S, cam, TOUCH, LITE, rnd, fxTex, glowTex, shake, hitStop, CLOCK, FR } from './core.js';
 import { blastSound, snd3 } from './audio.js';
 import { scraps } from './debris.js';
+import { createFx } from '../lib/jss-fx.js';
 /* Bunker Zero: ground height hook (beach and cliffs are not flat) */
 let GY = () => 0; export function setGround(f) { GY = f }
 
@@ -154,12 +155,22 @@ export function arc(a, b, col = [0.6, 0.9, 1], w = 0.35) {
 /* molten marks: glowing spots that cool where a beam has passed over the ground */
 export function molten(x, y, z, s, col = [1, 0.42, 0.12]) { FX.glow.add({ x, y: y + 0.25, z, life: rnd(1.1, 1.7), s0: s * 1.5, s1: s * 0.7, c: col, a0: 0.95, a1: 0 }) }
 export const FX = {};
-export function initFX() {
+/* the shared studio effects (lib/jss-fx.js). ?fx=0 shows the old pictures, ?fx=1 the new. All four old sheets are swapped together: old and new don't sort against each other */
+export let FXS = null; const NEWFX = (new URLSearchParams(location.search).get('fx') ?? '1') !== '0';
+/* the game's own recipes, drawn with the new pictures. pick chooses the sheet; k keeps the old brightness (measured from both sets of pictures) */
+const via = f => ({ add: o => { if (o.life <= 0.06) o.life *= FR.k; delete o.f0; delete o.f1; return FXS.sheets[f(o)].add(o) }, step() { }, clear() { } }), dye = (o, k) => { if (o.c) o.c = o.c.map(v => v * k) };
+function newSheets(R) {
+  FXS = createFx({ S, lite: LITE, ground: (x, z) => GY(x, z), renderer: R, use: LITE ? ['boom_a', 'burst', 'smoke', 'fire'] : ['boom_hd', 'boom_a', 'boom_b', 'burst', 'smoke', 'cloud', 'fire'], caps: { boom_hd: 8, boom_a: 16, boom_b: 16, burst: 260, smoke: 140, cloud: 200, fire: 160 } });
+  FX.boom = { step() { }, clear() { } }; FX.fire = via(o => { o.c = [1, 0.88, 0.7]; return 'fire' });
+  FX.smoke = via(o => { dye(o, 0.38); if (o.s1 > 5) o.a0 *= 1.5; if (o.s1 < 2.6) { o.near = 0; o.gy = -1e6 } /* at the barrel, right by the eye */ return o.s1 > 5 && !LITE ? 'cloud' : 'smoke' });
+  FX.puff = via(o => { const wet = o.c && o.c[2] > o.c[0]; dye(o, 3.2); if (wet) return LITE ? 'smoke' : 'cloud'; o.f0 = 9; return 'burst' }); return FXS.ready }
+export function initFX(R) { let ready;
   const sheet = (p, c, r, add, cap) => new Sheet(fxTex(p), c, r, add, cap);
+  if (NEWFX) ready = newSheets(R); else {
   FX.boom = sheet(LITE ? 'assets/fx/explflip_s.webp' : 'assets/fx/explflip.webp', 6, 6, false, LITE ? 22 : 36); FX.boom.mesh.material.uniforms.blend.value = 1;
   FX.fire = sheet('assets/fx/fire.png', 3, 3, true, LITE ? 260 : 480);
   FX.smoke = sheet('assets/fx/smoke.png', 3, 3, false, LITE ? 300 : 520);
-  FX.puff = sheet('assets/fx/puff.png', 3, 3, false, LITE ? 420 : 700);
+  FX.puff = sheet('assets/fx/puff.png', 3, 3, false, LITE ? 420 : 700); }
   FX.flashS = sheet('assets/fx/flash.png', 3, 3, true, 80);
   FX.glow = new Sheet(glowTex, 1, 1, true, 400);
   FX.lines = new Lines(LITE ? 260 : 420);
@@ -169,17 +180,17 @@ export function initFX() {
   FX.scorch = new Decals(fxTex('assets/fx/scorch_01.webp'), 90, 0x1a1714, 0.55);
   FX.rings = new Decals(glowTex, 24, 0xff3020, 0.9, true, 0.25);
   FX.chunks = scraps; /* 0.4.0: real scrap plates (debris.js), not boxes */
-  FX.blobs = new Blobs(80); initHeavy();
+  FX.blobs = new Blobs(80); initHeavy(); return ready;
 }
 export function stepFX(dt) {
-  for (const k of ['boom', 'fire', 'smoke', 'puff', 'flashS', 'glow']) FX[k].step(dt);
+  for (const k of ['boom', 'fire', 'smoke', 'puff', 'flashS', 'glow']) FX[k].step(dt); FXS?.step(dt, cam);
   stepWaves(dt); stepPops(dt);
   FX.lines.step(dt); FX.beams.step(dt); FX.ebolts.step(dt); FX.pbeam.step(dt); stepHeavy(dt);
   for (const l of LIGHTS) { const u = l.userData; if (l.intensity > 0) { u.t += dt; const k = Math.max(0, 1 - u.t / u.d); l.intensity = u.i0 * k * k; if (k <= 0) l.intensity = 0 } }
   { const u = MZ.userData; u.hot -= dt; u.lvl = u.hot > 0 ? Math.min(1, u.lvl + dt * 40) : Math.max(0, u.lvl - dt / 0.08); MZ.intensity = u.lvl * MZ_CAP * 6 * (0.88 + Math.random() * 0.12) }
 }
 export const beginFX = () => FX.rings.clear();
-export function clearFX() { for (const k of ['boom', 'fire', 'smoke', 'puff', 'flashS', 'glow', 'lines', 'beams', 'chunks', 'scorch']) FX[k].clear() }
+export function clearFX() { FXS?.clear(); for (const k of ['boom', 'fire', 'smoke', 'puff', 'flashS', 'glow', 'lines', 'beams', 'chunks', 'scorch']) FX[k].clear() }
 MZ.distance = 18; MZ.color.set(0xffb070);
 
 // ---------- recipes (world is in metres; a mech is ~10 m, a tower 30-70 m) ----------
@@ -213,13 +224,14 @@ export function dust(x, z, s = 1, col = [0.6, 0.57, 0.52]) {
   for (let i = 0; i < (LITE ? 3 : 5); i++) { const a = rnd(0, 6.28); FX.puff.add({ x: x + Math.cos(a) * s, y: 0.6, z: z + Math.sin(a) * s, vx: Math.cos(a) * 4 * s, vy: rnd(0.5, 1.5), vz: Math.sin(a) * 4 * s, life: rnd(0.8, 1.3), s0: 1.5 * s, s1: 4.5 * s, c: col, a0: 0.55, a1: 0, drag: 2.5 }) }
 }
 // the big one: flipbook fireball, flame burst, sparks, lingering smoke column, debris, scorch, light, shake
-export function explosion(x, y, z, size = 1, { loud = true, debris = true, quiet = false } = {}) {
+export function explosion(x, y, z, size = 1, { loud = true, debris = true, quiet = false, wall = false } = {}) {
   const s = size * 2.6;
+  if (FXS) FXS.explosion(x, y + 0.4 * s, z, size * 1.6, { smoke: 0.6, skirt: !wall }); else {
   FX.boom.add({ x, y: y + 1.6 * s, z, life: 0.95 + size * 0.15, s0: 5.5 * s, s1: 7 * s, r: rnd(-0.3, 0.3), f0: 0, f1: 13, c: [1, 0.95, 0.9], a0: 1, a1: 0, fade: 0.03 });
   for (let i = 0; i < (LITE ? 10 : 18) * Math.min(2, size); i++) { const a = rnd(0, 6.28), u = rnd(0.3, 1);
     FX.fire.add({ x: x + Math.cos(a) * 0.6, y: y + 0.8, z: z + Math.sin(a) * 0.6, vx: Math.cos(a) * 7 * u * s, vy: rnd(2, 8) * s * 0.6, vz: Math.sin(a) * 7 * u * s, life: rnd(0.35, 0.75), s0: rnd(1, 1.8) * s, s1: rnd(2, 3) * s, c: [1, rnd(0.6, 0.9), 0.5], a0: 1, a1: 0, drag: 4, vr: rnd(-2, 2) }) }
   /* close blasts get less smoke so they never curtain the screen */ const close = Math.hypot(x, y - 15, z) < 48, sc = NIGHT ? [1.7, 1.15, 1.1] : [1.5, 1.32, 1.2];
-  for (let i = 0; i < (LITE ? 4 : close ? 3 : 7); i++) FX.smoke.add({ x: x + rnd(-1, 1) * s, y: y + rnd(0.8, 2) * s, z: z + rnd(-1, 1) * s, vx: rnd(-1, 1), vy: rnd(1, 2.6), vz: rnd(-1, 1), life: close ? rnd(1.6, 2.6) : rnd(3, 5), s0: 2 * s, s1: (close ? 3.4 : 6) * s, c: sc, a0: close ? 0.22 : 0.32, a1: 0, drag: 0.7, vr: rnd(-.25, .25), fade: 0.2 });
+  for (let i = 0; i < (LITE ? 4 : close ? 3 : 7); i++) FX.smoke.add({ x: x + rnd(-1, 1) * s, y: y + rnd(0.8, 2) * s, z: z + rnd(-1, 1) * s, vx: rnd(-1, 1), vy: rnd(1, 2.6), vz: rnd(-1, 1), life: close ? rnd(1.6, 2.6) : rnd(3, 5), s0: 2 * s, s1: (close ? 3.4 : 6) * s, c: sc, a0: close ? 0.22 : 0.32, a1: 0, drag: 0.7, vr: rnd(-.25, .25), fade: 0.2 }); }
   FX.glow.add({ x, y: y + 1.2 * s, z, life: 0.2, s0: 6 * s, s1: 4 * s, c: [1, 0.6, 0.28], a0: 0.5, a1: 0 });
   sparks(x, y + 1, z, LITE ? 10 : 20, [1, 0.7, 0.3], 16 * Math.sqrt(size), 1.1);
   if (debris) for (let i = 0; i < (LITE ? 3 : 6); i++) { const a = rnd(0, 6.28), sp = rnd(5, 14) * Math.sqrt(size);
@@ -298,7 +310,7 @@ export function cannonMuzzle(p, n) { const f = (k, u) => [p.x + n.x * k + u, p.y
 /* the shell: a fat hot streak with smoke left hanging along its path */
 export function shell(a, b, speed) { const d = a.distanceTo(b), n = Math.min(22, d / 1.6 | 0); bolt(a.x, a.y, a.z, b.x, b.y, b.z, [1, 0.56, 0.2], 2.1, speed); for (let i = 1; i < n; i++) { const k = i / n; if (k * d < 5) continue; /* none right in front of the eye */ later(k * d / speed, () => FX.puff.add({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k, vx: rnd(-0.4, 0.4), vy: rnd(0, 0.5), vz: 0, life: rnd(0.5, 0.9), s0: 0.25 + k * 0.2, s1: 0.9 + k * 0.7, c: [0.78, 0.74, 0.7], a0: 0.3, a1: 0, drag: 1 })) } }
 /* where it lands. wall: the blast comes back out at the player and dust races away across the front */
-export function cannonHit(x, y, z, wall) { explosion(x, y - (wall ? 1.8 : 0), z + (wall ? 1 : 0), 1.05, { loud: false });
+export function cannonHit(x, y, z, wall) { explosion(x, y - (wall ? 1.8 : 0), z + (wall ? 1 : 0), 1.05, { loud: false, wall });
   FX.flashS.add({ x, y, z: z + 1.4, life: 0.09, s0: 8, s1: 13, c: [1, 0.92, 0.76], a0: 1, a1: 0 }); flash(x, y, z + 5, 9, 0.35, 0xffa050, 26);
   for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), u = rnd(6, 20); FX.lines.add({ p: [x, y, z + 0.6], v: [Math.cos(a) * u, wall ? Math.sin(a) * u : rnd(6, 18), wall ? rnd(4, 22) : Math.sin(a) * u], len: rnd(0.8, 1.9), grav: 22, life: rnd(0.25, 0.7), w: rnd(0.1, 0.22), c: [1, rnd(0.55, 0.85), 0.32] }) }
   for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28 + rnd(-0.15, 0.15), u = rnd(9, 17), t = rnd(0.5, 0.68); FX.puff.add({ x: x + Math.cos(a) * 1.4, y: wall ? y + Math.sin(a) * 1.4 : y + 0.5, z: z + (wall ? 0.7 : Math.sin(a) * 1.4), vx: Math.cos(a) * u, vy: wall ? Math.sin(a) * u * 0.8 : rnd(0.3, 1), vz: wall ? rnd(1, 3) : Math.sin(a) * u, life: rnd(0.8, 1.5), s0: 1.2, s1: rnd(3.4, 5.2), c: [t, t * 0.91, t * 0.8], a0: 0.5, a1: 0, drag: 3.4, r: rnd(0, 6.28) }) }

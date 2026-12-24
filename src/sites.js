@@ -23,7 +23,7 @@ export const JOBS = [
   { name: 'Old Works', light: 'sunset', brief: 'Three factory yards, water tanks included.', par: 90, throws: 48, s: [{ row: works }, { row: works2 }, { row: works3 }] },
   { name: 'Four Towers', light: 'noon', brief: 'Eight office towers in two blocks. Cut one high and its own weight does the rest.', par: 68, throws: 44, s: [{ row: towers }, { row: towers2 }] },
   { name: 'Downtown', light: 'sunset', brief: 'The tallest blocks in the city. Take them apart from any floor you like.', par: 80, throws: 42, s: [{ row: down, high: 1 }, { row: down2, high: 1 }] },
-  { name: 'Under Construction', light: 'morning', brief: 'Two building sites. Three hits on the crane and it comes down on whatever is beside it.', par: 68, throws: 35, s: [{ row: yard, high: 1 }, { row: yard2, high: 1 }] },
+  { name: 'Under Construction', light: 'morning', brief: 'Two building sites. Keep hitting the crane and it comes down on whatever is beside it.', par: 68, throws: 35, s: [{ row: yard, high: 1 }, { row: yard2, high: 1 }] },
   { name: 'Smokestacks', light: 'sunset', brief: 'Drop the smokestacks across the factory roofs.', par: 26, throws: 15, s: [{ row: stacks, high: 1 }] }];
 /* Chain Reaction streets, area one. A few shells for a whole street: slim towers go when something falls on them, big buildings stop the chain until they are cracked. Every street is solved by tools/qa/chain.mjs, and the star limits come from its results. Skin w is the water tower (nx 3). */
 const thin = (skin, fl, tint = W, gap = 2) => B(skin, 3, fl, tint, { secs: 1, gap }), chimney = (fl, gap = 2) => B('h', 1, fl, W, { nz: 1, gap });

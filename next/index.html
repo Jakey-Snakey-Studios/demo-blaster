@@ -43,16 +43,19 @@ body.grav #x path[stroke="#ff5a1f"]{stroke:#b39bff}#x circle{transform-origin:37
 #brief.chain .tool,#brief.chain .how{display:none}
 body.sand #m{visibility:hidden}
 /* sandbox buttons: shoot them */
-#tools{position:fixed;left:max(3rem,env(safe-area-inset-left));top:calc(max(2rem,env(safe-area-inset-top)) + 2.7rem);display:none;gap:.6rem}body.play.sand #tools{display:flex}#tools .b{cursor:none;background:#171310c8;font-size:1.4rem;min-height:max(3.2rem,44px);padding:0 1.3rem}#tools .b:hover{background:var(--bone);color:var(--soot)}#tools.hot #rebuild,#tools.hot #another{background:var(--fire);color:var(--soot)}
+#tools{position:fixed;left:max(3rem,env(safe-area-inset-left));top:calc(max(2rem,env(safe-area-inset-top)) + 2.7rem);display:none;gap:.6rem}body.play #tools{display:flex}/* jobs and streets: only Menu, low on the left, so a light gun can pause too */body:not(.sand) #tools{top:auto;bottom:max(2rem,env(safe-area-inset-bottom))}body:not(.sand) #rebuild,body:not(.sand) #another{display:none}#tools .b{cursor:none;background:#171310c8;font-size:1.4rem;min-height:max(3.2rem,44px);padding:0 1.3rem}#tools .b:hover{background:var(--bone);color:var(--soot)}#tools.hot #rebuild,#tools.hot #another{background:var(--fire);color:var(--soot)}
 .tag{left:0;top:0;font-weight:800;font-size:1.6rem;line-height:1;color:#10240f;background:#7fe08a;padding:.5rem .9rem .55rem;text-shadow:none}.tag.bad{background:#ffb37f}
 #x{position:fixed;left:0;top:0;pointer-events:none;opacity:0}body.play #x{opacity:1}#x svg{width:4rem;height:4rem;margin:-2rem 0 0 -2rem;display:block;filter:drop-shadow(0 0 .15rem #000c)}
 #msg{position:fixed;left:0;right:0;top:15vh;text-align:center;font:400 4.6rem/1 Slab;opacity:0;pointer-events:none;text-shadow:0 .22rem 0 #7a2a0e,0 .5rem 1.6rem #000c}
-#msg.on{animation:m 2.2s both}@keyframes m{0%{opacity:0;transform:scale(1.35)}8%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+#msg.on{animation:m 2.2s both}
+/* warnings: hazard tape above and below, a hard blink, then gone */
+#msg.warn{text-shadow:none;font-size:3.6rem}#msg.warn span,#done.bad h2{display:inline-block;color:#ffc21a;background:repeating-linear-gradient(-45deg,#ffc21a 0 1.1rem,#171310 1.1rem 2.2rem) 0 0/100% .6rem no-repeat,repeating-linear-gradient(-45deg,#ffc21a 0 1.1rem,#171310 1.1rem 2.2rem) 0 100%/100% .6rem no-repeat,#171310f0;padding:1.5rem 2.2rem 1.6rem;text-shadow:none}#msg.warn.on span,#done.bad h2{animation:blink .5s steps(1) 1}@keyframes blink{0%,50%{opacity:1}25%,75%{opacity:.25}}@keyframes m{0%{opacity:0;transform:scale(1.35)}8%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
 #wash{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(90% 80% at 60% 45%,#c2a78c,#9a8069 60%,#75604f)}
 #flash{position:fixed;inset:0;background:#ffb27a;opacity:0;pointer-events:none;mix-blend-mode:screen}
 
 /* ---- menus ---- */
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.5rem;padding:var(--my) var(--mx);background:linear-gradient(90deg,#120e0bf2,#120e0bd0 34%,#120e0b40 68%,#120e0b00 88%)}
+.panel{animation:pin .18s ease-out}.panel>*{animation:slide .24s cubic-bezier(.2,.8,.3,1)}@keyframes pin{from{opacity:0}}@keyframes slide{from{transform:translateX(-1.6rem)}}
 .panel h2{font:400 5.4rem/1 Slab;margin-bottom:.6rem;text-shadow:0 .2rem 0 #0008}
 .b{display:inline-flex;align-items:center;justify-content:center;min-height:max(3.6rem,46px);padding:0 1.7rem;border:0;background:#3a322bf0;color:var(--bone);font-weight:800;font-size:1.6rem;white-space:nowrap;cursor:pointer;transition:background-color .1s linear,color .1s linear,transform .12s ease-out}
 .b:hover,.b:focus-visible{background:var(--bone);color:var(--soot);outline:0}
@@ -80,7 +83,7 @@ body.sand #m{visibility:hidden}
 #clist{grid-template-columns:repeat(3,1fr);max-width:66rem}#clist .nm{flex:1 0 100%}#clist small{font-weight:800;font-size:1.25rem;color:var(--fire)}#clist .st:hover small,#clist .st:focus-visible small{color:#b33305}#ctot b{color:var(--fire)}
 #sites,#jobs,#streets{gap:1.1rem;background:linear-gradient(0deg,#120e0bf5,#120e0bd9 60%,#120e0bb8)}#sites h2,#jobs h2,#streets h2{font-size:4.4rem;margin:0}.opts{display:flex;align-items:center;gap:1.6rem;margin-top:.2rem}
 #bb{font-size:1.9rem;max-width:32rem}#bs{display:grid;grid-template-columns:auto auto;gap:.25rem 1.2rem;font-size:1.5rem;justify-content:start}#bs span{color:var(--fire);letter-spacing:.06em}
-#title .foot{width:100%;justify-content:flex-start}#title .foot .gap{flex:1}
+#title .foot{width:100%;justify-content:flex-start}#title .foot .gap{flex:1}.lab{font-weight:800;color:var(--dust);margin-right:.3rem}
 #ver{white-space:nowrap;font-size:1.2rem;color:var(--dust)}
 
 #rs{font-size:5.6rem;line-height:.95;letter-spacing:.05em}
@@ -93,7 +96,8 @@ body.sand #m{visibility:hidden}
 .vol{display:flex;align-items:center;gap:.7rem}.vol .b{width:max(3.6rem,46px);padding:0;font-size:2.2rem}.vol u{display:flex;gap:.3rem;text-decoration:none}.vol u i{width:1.15rem;height:2rem;background:#f2ece12e}.vol u i.on{background:var(--fire)}
 #creds .scroll{max-width:52rem;max-height:30rem;overflow:auto;font-size:1.3rem;line-height:1.5;color:var(--bone);touch-action:pan-y;padding-right:1rem}#creds .scroll p{margin-bottom:.9rem}#creds a{color:#ffb37f}
 #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3rem;background:var(--soot)}#load img{width:44rem;max-width:80vw;height:auto}
-#lb{width:26rem;height:.7rem;background:#f2ece124}#lb i{display:block;height:100%;background:var(--fire);transform:scaleX(.04);transform-origin:0 0;transition:transform .4s ease-out}
+#lb{width:26rem;height:.7rem;background:#f2ece124}#lb i{display:block;height:100%;background:var(--fire);transform:scaleX(0);transform-origin:0 0;transition:transform .25s ease-out}
+#load{gap:1.4rem;transition:opacity .4s}#load.off{opacity:0;pointer-events:none}#load img{margin-bottom:1.6rem}.lr{display:flex;justify-content:space-between;width:26rem;font-weight:800;font-size:1.5rem;line-height:1}.lr #lp{color:var(--fire);font-variant-numeric:tabular-nums}#lt{min-height:1.4em;color:var(--dust);text-align:center}#load.bad #ls{color:#ffc21a}#load.bad #lp{visibility:hidden}
 #turn{display:none}
 @media (max-height:560px) and (orientation:landscape){
 :root{--mx:max(2.4rem,env(safe-area-inset-left));--my:max(1.1rem,env(safe-area-inset-bottom))}
@@ -102,7 +106,7 @@ body.sand #m{visibility:hidden}
 #score{font-size:2.6rem}#msg{font-size:4rem}.h{top:1rem}
 }
 @media (orientation:portrait) and (max-width:900px){#turn{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:var(--soot);font-size:1.7rem;padding:2rem}}
-@media (prefers-reduced-motion:reduce){#rs b.on,#msg.on{animation-duration:.01s}#msg.on{animation:mm 2.2s both}@keyframes mm{0%,80%{opacity:1}100%{opacity:0}}}
+@media (prefers-reduced-motion:reduce){#rs b.on,#msg.on,.panel,.panel>*,#msg.warn.on span,#done.bad h2{animation-duration:.01s}#msg.on{animation:mm 2.2s both}@keyframes mm{0%,80%{opacity:1}100%{opacity:0}}}
 </style></head><body>
 <canvas id="c"></canvas><div id="wash"></div><div id="flash"></div>
 <div class="h" id="l"><div id="where"></div><div id="pips"></div></div>
@@ -116,7 +120,7 @@ body.sand #m{visibility:hidden}
   <img id="logo" src="assets/title.webp" width="1500" height="585" alt="Demo Blaster">
   <p class="say">You are the giant alien robot. The city is yours to take apart, one column at a time.</p>
   <div id="modes"><button class="st" id="gochain" data-first><img src="assets/ui/chain0.webp" alt="" width="640" height="360"><div>Chain Reaction<em id="ct"></em></div></button><button class="st" id="gosand"><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox</div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
-  <div class="row foot"><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.11.0, Test Build</span></div>
+  <div class="row foot"><span class="lab">Difficulty</span><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.11.1, Test Build</span></div>
 </div>
 
 <div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a tool and a site, then break it however you like. <span class="how beam">Gravity Beam: shoot to grab, shoot again to throw.</span></p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
@@ -144,7 +148,8 @@ body.sand #m{visibility:hidden}
   <p>Lettering: Gasoek One and Asap Condensed, SIL Open Font License. Built with three.js.</p>
 </div><button class="b go back" data-first>Done</button></div>
 
-<div id="load"><img src="assets/title.webp" width="1500" height="585" alt="Demo Blaster"><div id="lb"><i></i></div></div>
+<div id="load"><img src="assets/title.webp" width="1500" height="585" alt="Demo Blaster"><div class="lr"><span id="ls">Loading The City</span><span id="lp">0%</span></div><div id="lb"><i></i></div><p id="lt"></p><button class="b go" id="retry" hidden>Try Again</button></div>
+<script>{const t=["Aim for the columns. When they go, the building goes.","In Chain Reaction, shells are free while anything is falling.","A building falls towards the side you shoot out."];document.getElementById("lt").textContent=t[Math.random()*t.length|0]}</script>
 <div id="turn">Turn your phone sideways to play.</div>
 <script>window.JSS_MENU={playing:()=>document.body.classList.contains('play'),back:()=>!!(window.__cd&&__cd.back&&__cd.back())}</script><script src="lib/jss-menu.js"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script><script type="module" src="src/main.js"></script></body></html>

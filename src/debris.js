@@ -2,9 +2,17 @@
 import { THREE, S, rnd } from './core.js';
 const CAP = 2600, BM = new Map(), GEO = new Map(), P = [], FREE = [], _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Vector3();
 let GY = () => 0; export const setDebrisGround = f => { GY = f };
+/* rubble smaller than this (radius, metres) is left out of the shadow redraw; 0 = every piece casts one */
+export const CAST = { min: 0 };
+function bigOnly(b) { const small = b.userData.small = new Uint8Array(CAP), before = b.onBeforeShadow; let saved = null;
+  b.onBeforeShadow = function (...a) { before.apply(this, a); if (!CAST.min) return; const n = this._multiDrawCount, C = this._multiDrawCounts, I = this._indirectTexture.image.data; saved = C.slice(0, n); for (let k = 0; k < n; k++) if (small[I[k]]) C[k] = 0 };
+  b.onAfterShadow = function () { if (saved) { this._multiDrawCounts.set(saved); saved = null } } }
+export function markSmall() { for (const p of P) for (const q of p.inst) q.B.b.userData.small[q.i] = p.g.r * p.s.x < CAST.min ? 1 : 0 }
+export const flying = () => P.some(p => p.held || p.rest <= 0.35);
+export const DEBRIS = P;
 export function registerChunks(list) { /* list: [{key, parts:[{geo, mat}], c, r}] */
   const need = new Map(); for (const k of list) for (const p of k.parts) { const n = need.get(p.mat) || { v: 0, i: 0 }; n.v += p.geo.attributes.position.count; n.i += p.geo.index.count; need.set(p.mat, n) }
-  for (const [mat, n] of need) { const b = new THREE.BatchedMesh(CAP, n.v, n.i, mat); b.sortObjects = false; b.perObjectFrustumCulled = false; b.frustumCulled = false; b.castShadow = b.receiveShadow = true; S.add(b); BM.set(mat, { b, n: 0 }) }
+  for (const [mat, n] of need) { const b = new THREE.BatchedMesh(CAP, n.v, n.i, mat); b.sortObjects = false; b.perObjectFrustumCulled = false; b.frustumCulled = false; b.castShadow = b.receiveShadow = true; bigOnly(b); S.add(b); BM.set(mat, { b, n: 0 }) }
   for (const k of list) GEO.set(k.key, { c: k.c, r: k.r, parts: k.parts.map(p => ({ B: BM.get(p.mat), id: BM.get(p.mat).b.addGeometry(p.geo) })) });
 }
 function kill(p) { for (const q of p.inst) q.B.b.deleteInstance(q.i), q.B.n--; p.dead = true }
@@ -13,7 +21,7 @@ export function launch(key, matrix, v, spin = 6, tint = null) {
   while (P.length >= 2000 || g.parts.some(p => p.B.n >= CAP - 4)) { const o = P.shift(); if (!o) return null; kill(o) }
   const p = { g, x: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), v: v.clone(), w: new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(spin / Math.max(0.5, g.r)), t: 0, rest: 0, inst: [] };
   matrix.decompose(p.x, p.q, p.s); p.x.copy(g.c).applyMatrix4(matrix);
-  for (const q of g.parts) { const i = q.B.b.addInstance(q.id); q.B.n++; if (tint) q.B.b.setColorAt(i, tint); p.inst.push({ B: q.B, i }) }
+  for (const q of g.parts) { const i = q.B.b.addInstance(q.id); q.B.n++; if (tint) q.B.b.setColorAt(i, tint); q.B.b.userData.small[i] = p.g.r * p.s.x < CAST.min ? 1 : 0; p.inst.push({ B: q.B, i }) }
   place(p); P.push(p); return p }
 function place(p) { _m.compose(p.x, p.q, p.s); _e.copy(p.g.c).negate(); _m.multiply(new THREE.Matrix4().makeTranslation(_e)); for (const q of p.inst) q.B.b.setMatrixAt(q.i, _m) }
 export let onLand = () => { }; export const setOnLand = f => { onLand = f };

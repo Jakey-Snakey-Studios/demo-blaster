@@ -13,7 +13,7 @@
 - How it goes depends on where you hit it: evenly and it drops straight down, on one side and it topples, through the middle and the top comes down on the rest.
 - Shells never run out. Police cars, officers, soldiers, rooftop gunners, helicopters and tanks shoot back, and a shell, a blast or a falling building wrecks them. The run is over when the robot's armour is gone. When the last building of a street goes, whoever is left runs for it.
 - The robot walks into every street out of the dust. Where a landmark stands it looks up at it first. When its armour is gone it sinks and its head drops.
-- A news flash before every new district tells the story so far (first draft of the words), over a helicopter picture of the street you just flattened.
+- A news flash before every new district tells the story so far (first draft of the words), over a helicopter picture of the street you just flattened. When the armour gives out, the results carry the last headline.
 - The view follows the sight softly, so a light gun jumping from side to side no longer throws the street about.
 - Two new upgrades: Quick Loader and Armour Plate. The best run is kept however it ends. The upgrade screen stamps the street as done.
 - Fixed: a broad landmark pushed over from one side could count as down and still stand there. It now goes over column by column and hits what is beside it.

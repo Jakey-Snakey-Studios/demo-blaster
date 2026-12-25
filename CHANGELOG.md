@@ -22,6 +22,8 @@
 - A news flash before every new district tells the story so far (first draft of the words), over a helicopter picture of the street you just flattened. When the armour gives out, the results carry the last headline.
 - The view follows the sight softly, so a light gun jumping from side to side no longer throws the street about.
 - Two new upgrades: Quick Loader and Armour Plate. The best run is kept however it ends. The upgrade screen stamps the street as done.
+- The street carries on past both ends of the picture. Glass and concrete fronts break open to concrete, brick ones to brick.
+- Officers and soldiers go round the vehicles on the road, and somebody new is always on the way.
 - Fixed: a slab of wall no longer hangs in the air after a stepped tower comes down.
 - Fixed: a broad landmark pushed over from one side could count as down and still stand there. It now goes over column by column and hits what is beside it.
 - Chain Reaction, area two: six new streets with the new fronts. Two water towers, three smokestacks and a nine-building finale.

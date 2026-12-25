@@ -2,6 +2,9 @@
 import { THREE, S, tex, rnd } from './core.js';
 const X0 = -62, X1 = 62, Z0 = -26, Z1 = 34, ST = 0.4, NX = Math.round((X1 - X0) / ST), NZ = Math.round((Z1 - Z0) / ST), W = NX + 1;
 export const KERB = -1.2; /* pavement edge nearest the buildings; the road is z > KERB */
+/* rain.js sets these. wet: 0 is dry, 1 is wet. time: the clock that moves the rings in the puddles. The rest is what a wet road mirrors: the houses (left, right, top, share of the windows that are lit) with their paint, the city behind the gaps, the street lamps (x, how bright) and how bright a lit window is */
+const many = (n, f) => Array.from({ length: n }, f);
+export const WET = { wet: { value: 0 }, time: { value: 0 }, house: { value: many(8, () => new THREE.Vector4(0, 0, -9, 0)) }, paint: { value: many(8, () => new THREE.Color(0, 0, 0)) }, far: { value: new THREE.Color(0, 0, 0) }, lamp: { value: many(6, () => new THREE.Vector2()) }, pane: { value: 1 } };
 const base = z => z < KERB ? 0.16 : z > 19 ? 0.16 : 0, H = new Float32Array(W * (NZ + 1)), D = new Float32Array(W * (NZ + 1)); let geo;
 export function groundY(x, z) { const fx = (x - X0) / ST, fz = (z - Z0) / ST; if (fz < 0) return 0; if (fz >= NZ || fx < 0 || fx >= NX) return base(z); const i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, k = j * W + i;
   return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + W] * (1 - a) + H[k + W + 1] * a) * b }
@@ -10,19 +13,32 @@ export function buildGround() {
   const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { H[i] = base(p.getZ(i)); p.setY(i, H[i]) } geo.setAttribute('dmg', new THREE.BufferAttribute(D, 1)); geo.computeVertexNormals();
   const T = n => ({ c: tex(`assets/tex/${n}_Color.jpg`, true), n: tex(`assets/tex/${n}_NormalGL.jpg`), r: n === 'Asphalt031' && tex(`assets/tex/${n}_Roughness.jpg`) }), a = T('Asphalt031'), b = T('Concrete034'), g = T('Ground031');
   const m = new THREE.MeshStandardMaterial({ map: a.c, normalMap: a.n, roughnessMap: a.r, roughness: 1 });
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { pC: { value: b.c }, pN: { value: b.n }, dC: { value: g.c }, dN: { value: g.n } });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { pC: { value: b.c }, pN: { value: b.n }, dC: { value: g.c }, dN: { value: g.n }, uWet: WET.wet, uWT: WET.time, uHo: WET.house, uHp: WET.paint, uFa: WET.far, uLa: WET.lamp, uPa: WET.pane });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float dmg; varying float vD; varying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=dmg; vW=position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D pC,pN,dC,dN; varying float vD; varying vec2 vW; float gK,gP;
-float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`)
+uniform sampler2D pC,pN,dC,dN; uniform float uWet,uWT,uPa; uniform vec4 uHo[8]; uniform vec3 uHp[8],uFa; uniform vec2 uLa[6]; varying float vD; varying vec2 vW; float gK,gP,gW,gU;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+/* the rings of the drops in a puddle */
+vec2 rings(vec2 p){ vec2 g=vec2(0.); for(int i=0;i<2;i++){ vec2 q=p*(1.3+.7*float(i))+float(i)*5.3,c=floor(q); float r=h2(c),k=fract(uWT*1.3+r); vec2 d=fract(q)-.5-(vec2(h2(c+3.1),h2(c+5.7))-.5)*.5; float l=length(d),e=l-k*.5; g+=d/(l+.001)*sin(e*44.)*exp(-abs(e)*18.)*(1.-k); } return g; }
+/* what stands across the street, the way a wet road shows it: the houses with their lit windows, the city in the gaps between them, and nothing (a = 0) where the sky begins. p: metres along the fronts and up. s: how soft */
+vec4 mirrored(vec2 p,float s){ vec4 o=vec4(uFa,1.-smoothstep(16.,30.,p.y)); for(int i=0;i<8;i++){ vec4 h=uHo[i]; float a=smoothstep(-s,s,p.x-h.x)*smoothstep(-s,s,h.y-p.x)*smoothstep(-2.*s,2.*s,h.z-p.y); if(a<.004) continue;
+ vec2 q=vec2(p.x-h.x,p.y)/3.,c=floor(q),f=abs(fract(q)-.5); float r=h2(c+float(i)*7.3); vec3 w=mix(vec3(1.,.58,.25),vec3(.7,.85,1.),step(.72,h2(c+31.7)))*step(r,h.w)*smoothstep(.5,.5-.28*(1.+s*.5),f.x)*smoothstep(.5,.5-.28*(1.+s*.5),f.y); o=mix(o,vec4(uHp[i]*(.75+.5*vn(p*vec2(1.3,.6)))+w*uPa,1.),a); } return o; }`)
       .replace('#include <map_fragment>', `gP=step(vW.y,${KERB.toFixed(2)})+step(19.0,vW.y); float nn=vn(vW*2.3)*.6+vn(vW*7.)*.4; gK=smoothstep(.30,.42,vD+(nn-.5)*.35);
 vec3 A=texture2D(map,vW*.22).rgb*.85*(.8+.35*vn(vW*.35)); float worn=smoothstep(.25,.6,vn(vW*3.1)*.6+vn(vW*11.)*.5);
 float dash=step(abs(vW.y-8.9),.07)*step(fract(vW.x/6.),.5), edge=step(abs(vW.y-.1),.06)+step(abs(vW.y-17.7),.06); A=mix(A,vec3(.72,.7,.62),clamp(dash+edge,0.,1.)*worn*.8);
 A*=1.-.25*smoothstep(.45,.8,vn(vW*vec2(.18,.9)));
 vec3 P=texture2D(pC,vW*.21).rgb; P=vec3(dot(P,vec3(.33)))*vec3(1.02,.97,.9)*.78; vec2 sl=abs(fract(vW/vec2(1.5,1.27))-.5); P*=1.-.5*smoothstep(.485,.496,max(sl.x,sl.y)); P*=.86+.28*h2(floor(vW/vec2(1.5,1.27))); float kb=step(abs(vW.y-(${KERB.toFixed(2)}-.17)),.17); P=mix(P,vec3(.5,.48,.45),kb);
-vec3 G=texture2D(dC,vW*.33).rgb*mix(vec3(.6,.52,.46),vec3(.26,.225,.2),smoothstep(.55,1.,vD)); vec3 col=mix(A,P,gP); float lip=smoothstep(.12,.36,vD+(nn-.5)*.35)*(1.-gK); col*=1.-.55*lip; diffuseColor.rgb*=mix(col,G,gK);`)
+vec3 G=texture2D(dC,vW*.33).rgb*mix(vec3(.6,.52,.46),vec3(.26,.225,.2),smoothstep(.55,1.,vD)); vec3 col=mix(A,P,gP); float lip=smoothstep(.12,.36,vD+(nn-.5)*.35)*(1.-gK); col*=1.-.55*lip; diffuseColor.rgb*=mix(col,G,gK);
+/* rain: everything darker, torn ground less so, and puddles that lie along the road */
+gW=0.; gU=0.; if(uWet>0.){ gW=uWet*(1.-.7*gK); gU=gW*smoothstep(.5,.62,vn(vW*vec2(.15,.34)+7.)*.64+vn(vW*.86)*.36)*(1.-.75*gP); diffuseColor.rgb*=1.-gW*(.42+.33*gU); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(texture2D(roughnessMap,vW*.22).g*.9,.92,gP),1.,gK);')
-      .replace('#include <normal_fragment_maps>', `{ vec3 t=mix(mix(texture2D(normalMap,vW*.22).xyz,texture2D(pN,vW*.3).xyz,gP),texture2D(dN,vW*.33).xyz,gK)*2.-1.; t.xy*=mix(.8,1.6,gK); vec3 X=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),Zz=normalize((viewMatrix*vec4(0.,0.,-1.,0.)).xyz); normal=normalize(normal*t.z+X*t.x+Zz*t.y); }`) };
+      .replace('#include <lights_physical_fragment>', 'if(gW>0.) roughnessFactor=mix(roughnessFactor,mix(.34,.05,gU),gW); /* after the wear of the look library, or it would roughen the puddles */\n#include <lights_physical_fragment>\nif(gW>0.) material.specularColor=mix(material.specularColor,vec3(mix(.11,.34,gU)),gW);')
+      /* the look library knows only the sky, but from here a wet road mostly has the houses in it: follow the way of the light to the front of the street (z -5) and to the row of lamps (z -1.9) */
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+if(gW>0.){ vec3 rv=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix); float dz=max(.04,-rv.z),k=(vW.y+5.)/dz,j=(vW.y+1.9)/dz; vec4 m=mirrored(vec2(vW.x+k*rv.x,k*rv.y),mix(1.,.22,gU)); vec3 seen=mix(radiance,m.rgb,m.a);
+ if(j>0.) for(int i=0;i<6;i++){ vec2 d=vec2(vW.x+j*rv.x-uLa[i].x,j*rv.y-5.1); seen+=vec3(1.,.56,.22)*uLa[i].y*exp(-d.x*d.x*mix(1.6,6.,gU)-d.y*d.y*mix(.1,.35,gU)); }
+ radiance=mix(radiance,seen,gW); }`)
+      .replace('#include <normal_fragment_maps>', `{ vec3 t=mix(mix(texture2D(normalMap,vW*.22).xyz,texture2D(pN,vW*.3).xyz,gP),texture2D(dN,vW*.33).xyz,gK)*2.-1.; t.xy*=mix(.8,1.6,gK); if(gW>0.){ t.xy*=1.-.5*gW-.48*gU; if(gU>.02) t.xy+=gU*.2*rings(vW); } vec3 X=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),Zz=normalize((viewMatrix*vec4(0.,0.,-1.,0.)).xyz); normal=normalize(normal*t.z+X*t.x+Zz*t.y); }`) };
   const me = new THREE.Mesh(geo, m); me.receiveShadow = true; me.castShadow = false; me.renderOrder = 3; /* last, under everything */ S.add(me);
   /* The street runs on past both ends of the sheet, and the pavement on this side runs on under the camera. Nothing is dug up out there, so plain strips with the same paint are enough. Without them the collapse film and very wide screens look straight into the sky. */
   const far = new THREE.PlaneGeometry(1, 1, 3, NZ + 1), q = far.attributes.position, X = [-400, X0, X1, 400], ix = [];

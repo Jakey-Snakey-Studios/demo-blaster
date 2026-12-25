@@ -28,3 +28,5 @@
 - Vault door: Jakey Snakey Studios (Meshy). Poly Haven, CC0: Portable Generator, Propane Tank (reduced). Coins: "Fantasy Coins" by Kigha, CC BY 4.0: https://sketchfab.com/models/71a3526b3403419f97717865afb27a41 (one coin, reduced)
 - Vault, gas and electric sounds: Sonniss GDC bundles, royalty free (Mechanical Wave, BluezoneCorp and Just Sound Effects, and from the Bunker Zero set). Coin sound: freesound.org/s/558909, CC0.
 - Car, truck and bus horns: Sonniss GDC bundles, royalty free (Pole Position Production and Just Sound Effects).
+- Storm sky: Poly Haven, CC0: Snow Field 2 (Pure Sky) HDRI (reduced). Rain and thunder: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.
+- Robot's engines and its fall through the air: "Blast Off Clean" from Air Designed by 344 Audio and "Sci-Fi Heavy Whoosh 29" from Cinematic Feel by Mechanical Wave, Sonniss GDC bundles, royalty free.

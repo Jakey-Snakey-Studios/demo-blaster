@@ -3,12 +3,12 @@
 import { THREE, S } from './core.js';
 import { LT } from './light.js';
 import { AIR, FXS } from './fx.js';
-export const NIGHT = { on: false };
-const SKY = { day: null, night: null }, LAMPS = [], RED = [], CITY = { value: 0 }; let now = null, t = 0;
+export const NIGHT = { on: false }, LAMPS = [];
+const SKY = { day: null, night: null, storm: null }, RED = [], CITY = { value: 0 }; let now = null, t = 0;
 /* the night sky comes in after the game has started, so it makes nobody wait. A night street that starts before it is here gets it the moment it arrives */
 export function sky(k, tex) { SKY[k] = tex; if (now) mood(now) }
-export function mood(lt) { now = lt; NIGHT.on = !!lt.night; const q = NIGHT.on && SKY.night || SKY.day; if (q && S.background !== q) S.background = S.environment = q;
-  S.backgroundIntensity = lt.bg ?? 0.55; S.environmentIntensity = lt.env ?? 0.7; S.fog?.color.set(lt.fog ?? 0xb98f78); AIR.k = lt.air || null; /* the smoke and dust of the effects library, and the dust on the way in */ FXS?.tint.splice(0, 3, ...(lt.air || [1, 1, 1])); globalThis.document?.body?.classList.toggle('night', NIGHT.on); CITY.value = NIGHT.on ? 1 : 0 }
+export function mood(lt) { now = lt; NIGHT.on = !!lt.night; const q = lt.over && SKY.storm || NIGHT.on && SKY.night || SKY.day; if (q && S.background !== q) S.background = S.environment = q;
+  S.backgroundIntensity = lt.bg ?? 0.55; S.environmentIntensity = lt.env ?? 0.7; if (S.fog) S.fog.color.set(lt.fog ?? 0xb98f78), S.fog.near = lt.near ?? 60, S.fog.far = lt.far ?? 260; AIR.k = lt.air || null; /* the smoke and dust of the effects library, and the dust on the way in */ FXS?.tint.splice(0, 3, ...(lt.air || [1, 1, 1])); globalThis.document?.body?.classList.toggle('night', NIGHT.on); globalThis.document?.body?.classList.toggle('storm', !!lt.over); CITY.value = NIGHT.on ? 1 : 0 }
 /* the city behind the street: its windows light up after dark. The pictures know where the glass is (the smooth part, asked from the picture itself, without the look library's wear in it), and a cell is one of its windows. grid: how many it has across and up */
 export function city(m, grid = [12, 12]) { m.customProgramCacheKey = () => 'city'; m.onBeforeCompile = s => { s.uniforms.uCity = CITY; s.uniforms.uCell = { value: new THREE.Vector2(...grid) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCity;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCity=position;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCity; uniform float uCity; uniform vec2 uCell;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -18,7 +18,7 @@ export function clearLamps() { for (const l of LAMPS) out(l); for (const r of RE
 /* a red light on everything tall and thin, until it goes */
 export function beacon(b) { if (!NIGHT.on || !LT.on || b.kind !== 'stack' && b.kind !== 'tower') return; const y = b.kind === 'tower' ? 27.4 : b.fl * 3 + 0.9; RED.push({ b, g: LT.glint(b.x + b.nx * 1.5, y, b.z - 1.2, { mask: 'soft', size: 2.4, color: 0xff2a14, power: 2 }) }) }
 /* q is the lamp post itself, in PROPS */
-export function lamp(q, x, z) { if (NIGHT.on && LT.on) LAMPS.push({ q, pool: LT.pool(x, 0.18, z + 1.2, { size: 13, color: 0xffa850, power: 4.5 }), glint: LT.glint(x, 5.1, z + 0.15, { mask: 'soft', size: 1.8, color: 0xffc484, power: 1.1 }) }) }
+export function lamp(q, x, z) { if (NIGHT.on && LT.on) LAMPS.push({ q, x, pool: LT.pool(x, 0.18, z + 1.2, { size: 13, color: 0xffa850, power: 4.5 }), glint: LT.glint(x, 5.1, z + 0.15, { mask: 'soft', size: 1.8, color: 0xffc484, power: 1.1 }) }) }
 export function stepNight(dt) { if (!NIGHT.on) return; t += dt; LT.step(dt); for (const l of LAMPS) if (l.pool && (l.q.t < 4 || l.q.ride || l.q.held)) out(l);
   for (let i = RED.length - 1; i >= 0; i--) { const r = RED[i]; if (r.b.going || r.b.down) { r.g.userData.remove(); RED.splice(i, 1) } else r.g.visible = (t + i * 0.4) % 1.7 < 0.9 } }
 /* light that follows something. Every vehicle has its headlights on the road in front of it (the nose is at +x of the model), a police car red and blue around it as well */

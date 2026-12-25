@@ -216,6 +216,7 @@ function finishStreet() { const v = CH.bill + tons() * 900, here = place3(RUN), 
   $('#pt').textContent = lap ? 'City Flattened' : next !== here ? here + ' Flattened' : 'Street Flattened';
   $('#pn').innerHTML = runRow([['This Street', money(got)], ['Run Total', money(RUN.total)], ['Armour', `${Math.ceil(RUN.hp)} of ${RUN.max}${fixed >= 1 ? `, ${Math.round(fixed)} repaired` : ''}`]]); $('#pw').hidden = next === here && !lap; $('#pw').textContent = lap ? 'Tougher Buildings Ahead' : 'Next: ' + next;
   $('#plist').innerHTML = L.map((u, i) => `<button class="st" data-u="${u.id}"${i ? '' : ' data-first'}><img src="assets/ui/up_${u.id}.webp" alt="" width="640" height="360"><div><b class="un">${u.name}${RUN.ups[u.id] ? ' ' + (RUN.ups[u.id] + 1) : ''}</b><small>${u.text[Math.min(RUN.ups[u.id], u.text.length - 1)]}</small></div></button>`).join('');
+  /* the job sheet is stamped */ setTimeout(() => { if (open('pick')) ui('strikeslam', 0.6), shake(0.5) }, 600);
   for (const b of $('#plist').children) b.addEventListener('click', () => { if (!RUN) return; take(RUN, b.dataset.u); const on = () => { play(() => job(rampJob())); say(next !== here || lap ? next : `Street ${RUN.k % PER + 1} of ${PER}`) }; if (next !== here || lap) news(RUN, on); else on() }); show('pick') }
 /* a news flash before every new district: what the city makes of all this. One shot anywhere moves on */
 let newsNext = null;

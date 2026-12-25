@@ -15,7 +15,8 @@
 - The robot walks into every street out of the dust. Where a landmark stands it looks up at it first. When its armour is gone it sinks and its head drops.
 - A news flash before every new district tells the story so far (first draft of the words), over a helicopter picture of the street you just flattened.
 - The view follows the sight softly, so a light gun jumping from side to side no longer throws the street about.
-- Two new upgrades: Quick Loader and Armour Plate. The best run is kept however it ends.
+- Two new upgrades: Quick Loader and Armour Plate. The best run is kept however it ends. The upgrade screen stamps the street as done.
+- Fixed: a broad landmark pushed over from one side could count as down and still stand there. It now goes over column by column and hits what is beside it.
 - Chain Reaction, area two: six new streets with the new fronts. Two water towers, three smokestacks and a nine-building finale.
 - New lighting: burning walls and rubble light up what is around them, and the glow is softer.
 - Controller: left stick aims, right trigger or A fires, Start pauses.

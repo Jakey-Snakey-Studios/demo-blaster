@@ -61,7 +61,7 @@ function label() { const J = JOB !== null && ALL[JOB]; document.body.classList.t
 /* "Keep" labels float over the buildings that must stay */
 let REM = 16; const TAGS = []; function tag(b) { const el = document.createElement('div'); el.className = 'tag h'; el.textContent = 'Keep'; document.body.append(el); TAGS.push({ el, b }) }
 /* the loading bar: 78% of it is the bytes that have really arrived, the rest is the setup steps after them, each counted when it is done. LOAD_BYTES is measured by tools/qa/menus.mjs */
-const LOAD_BYTES = 79e6, AFTER = { audio: 3, level: 4, compile: 7, warm: 7, ready: 1 }, BAR = { bytes: 0, after: 0, at: 0 }, SEEN = new Set();
+const LOAD_BYTES = 78.3e6, AFTER = { audio: 3, level: 4, compile: 7, warm: 7, ready: 1 }, BAR = { bytes: 0, after: 0, at: 0 }, SEEN = new Set();
 function bar() { const k = Math.max(BAR.at, 0.78 * Math.min(1, BAR.bytes / LOAD_BYTES) + BAR.after / 100); if (k === BAR.at) return; BAR.at = k; const b = $('#lb i'); if (b) { b.style.transform = `scaleX(${k})`; $('#lp').textContent = Math.floor(k * 100 + 0.01) + '%' } }
 const got = L => { for (const e of L) if (e.name.startsWith('http') && !SEEN.has(e.name + e.startTime)) { SEEN.add(e.name + e.startTime); BAR.bytes += e.encodedBodySize } bar() };
 const watchLoad = new PerformanceObserver(l => got(l.getEntries())); watchLoad.observe({ type: 'resource', buffered: true });

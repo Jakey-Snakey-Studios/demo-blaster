@@ -144,7 +144,9 @@ const slump = () => RUN?.dead ? Math.min(1, (CLOCK.real - RUN.fell) / 1.5) ** 2 
 const LX = { p: 0, v: 0 }, LY = { p: 0, v: 0 }, lean = (o, to, dt) => { o.v += ((to - o.p) * 81 - o.v * 18) * dt; o.p += o.v * dt };
 /* the news shows the player's own street: one extra picture, from a helicopter, while the last building of a district comes down */
 const PHOTO = { ok: 0, due: 0, want: 0, x: 0, p: V(), q: new THREE.Quaternion() };
-function lastFall(P) { if (!RUN || RUN.dead || PHOTO.due || !G.goals.every(b => b.down || b.going || b === P.b && b.secs.every(c => c.cut === 0))) return; PHOTO.due = 1; PHOTO.x = P.b.x + P.b.nx * 1.5; fleeArmy(PHOTO.x); if (RUN.k % PER === PER - 1) later(1, () => { if (RUN && !RUN.dead) PHOTO.want = 1 }) }
+/* b is on its way down: does that make it the last one? */
+const lastOne = b => G.goals.every(g => g.down || g.going || g === b && b.secs.every(c => c.cut === 0));
+function lastFall(P) { if (!RUN || RUN.dead || PHOTO.due || !lastOne(P.b)) return; PHOTO.due = 1; PHOTO.x = P.b.x + P.b.nx * 1.5; fleeArmy(PHOTO.x); if (RUN.k % PER === PER - 1) later(1, () => { if (RUN && !RUN.dead) PHOTO.want = 1 }) }
 function photo() { PHOTO.want = 0; const c = $('#nshot'), src = R.domElement, on = ARM.g.visible, fov = cam.fov, side = PHOTO.x < 0 ? -1 : 1; PHOTO.p.copy(cam.position); PHOTO.q.copy(cam.quaternion); ARM.g.visible = false; cam.position.set(PHOTO.x + side * 20, 24, 44); cam.lookAt(PHOTO.x, 8, -6); cam.fov = 34; cam.updateProjectionMatrix(); comp.render(0);
   c.width = 1280; c.height = Math.round(1280 * src.height / src.width); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); PHOTO.ok = 1; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.copy(PHOTO.p); cam.quaternion.copy(PHOTO.q); ARM.g.visible = on }
 { const tip = ON.tip; ON.tip = (b, d) => { tip(b, d); lastFall({ b }) } }

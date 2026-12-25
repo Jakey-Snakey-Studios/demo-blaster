@@ -78,6 +78,9 @@ const four = [
   /* two paid shells: the cracks have to be free ones, while the burnt one comes down */
   street('g5', 'Long Fuse', 'night', 2, [11e6, 5e6], 'Two shells, but everything is free while a building comes down.', [stay(thin('t', 6, W, 0)), thin('a', 8), B('g', 4, 5, W, { gap: 2 }), B('j', 4, 5, W, { gap: 2 }), thin('i', 8), stay(thin('r', 6, GREY))]),
   street('g6', 'Fire Line', 'night', 5, [27e6, 14e6], 'Three homes, two halves. Only the big one can take a hit, and only once.', [stay(thin('r', 6, W, 0)), thin('c', 8), B('g', 4, 5, W, { gap: 2 }), thin('j', 8), stay(B('p', 4, 6, W, { gap: 2 })), thin('i', 8), B('d', 4, 6, W, { gap: 2 }), thin('a', 8), stay(thin('t', 6, OLIVE))].map(b => ({ ...b, gap: Math.min(b.gap, 1.6) })))];
+/* a street written as text, for the endless ones: a9 is a slim tower with skin a and 9 floors, P6 a big building with skin p, H a smokestack, Y a water tower. 12: in front is open ground in metres (2 when left out), ! after it means it has to stay */
+const TINT = { r: GREY, t: OLIVE, f: WARM, b: COOL };
+export const rowOf = text => text.split(' ').map(w => { const [, g, k, n, keep] = /^(?:([\d.]+):)?([A-Za-z])(\d*)(!?)$/.exec(w), gap = +(g ?? 2), c = k.toLowerCase(), b = k === 'H' ? chimney(12, gap) : k === 'Y' ? B('w', 3, 9, W, { gap }) : k === c ? thin(c, +n, TINT[c] ?? W, gap) : B(c, 4, +n, TINT[c] ?? W, { gap }); return keep ? stay(b) : b });
 for (const s of [...three, ...four, ...DRAFTS]) s.straight = 1; for (const s of four) s.fuse = 1; CHAINS.push(...three, ...four);
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
 const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });

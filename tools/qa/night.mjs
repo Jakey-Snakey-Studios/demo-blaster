@@ -20,7 +20,7 @@ try {
   await pg.evaluate(v => { __cd.R.toneMappingExposure = v }, A.exp); await freeze(false);
   /* the finale under fire, as a film */
   await run(14, 9000); await pg.evaluate(() => { window.__still = false; const r = window.__rec = new MediaRecorder(document.querySelector('#c').captureStream(30), { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 12e6 }); window.__parts = []; r.ondataavailable = e => __parts.push(e.data); r.start() });
-  for (let q = 0; q < 10; q++) { await hit(q % 3, q % 2 ? 1 : -1, 3 + q * 2.6 % 20); await pg.waitForTimeout(850); if (q === 5) await look('fire1') } await look('fire2'); await pg.waitForTimeout(2500);
+  for (let q = 0; q < 10; q++) { await hit([4, 2, 6][q % 3] /* 4 is the landmark */, q % 2 ? 1 : -1, 3 + q * 2.6 % 20); await pg.waitForTimeout(850); if (q === 5) await look('fire1') } await look('fire2'); await pg.waitForTimeout(2500);
   const b = await pg.evaluate(async () => { await new Promise(r => { __rec.onstop = r; __rec.stop() }); window.__still = true; const u = new Uint8Array(await new Blob(__parts).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) }); fs.writeFileSync(path.join(OUT, 'night.webm'), Buffer.from(b, 'base64'));
   /* area four at night: only the homes have their lights on, and one building burns */
   if (await pg.evaluate(() => !!__cd.CHAINS[23])) { await pg.evaluate(() => { __cd.brief(__cd.JOBS.length + 23); __cd.show('') }); await pg.waitForTimeout(900); await pg.evaluate(() => { window.__still = false }); await look('homes'); await hit(7, 0, 11); await pg.waitForTimeout(5200); await look('burning'); await pg.waitForTimeout(3300); await look('burnt') }

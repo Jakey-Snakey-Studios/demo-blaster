@@ -85,9 +85,9 @@ export function addBuilding(o) { if (o.skin === 'w') return solid(o); const { x,
 /* houses that only stand there while the robot comes down: fronts, side walls and roofs, nothing inside and nothing to shoot at. They come last in every list, so leaving them out again costs nothing (bareStreet). Between addBuilding() and finishBuildings() */
 let MINE = null;
 export function scenery(list) { MINE = {}; for (const k in INST) MINE[k] = INST[k].length; const n = BAYS.length;
-  for (const o of list) { const { x, z, nx, nz, fl, tint } = o, K = KIND[kindOf(o.skin)], b = { ...o, kind: kindOf(o.skin), shift: Math.random() * 12 | 0, bays: [], map: new Map(), total: 0 }, dim = new THREE.Color(tint).multiplyScalar(0.92), kx = (nx * 3 - 0.5) / (nx * 3), kz = (nz * 3 - 0.5) / (nz * 3);
+  for (const o of list) { const { x, z, nx, nz, fl, tint } = o, K = KIND[kindOf(o.skin)], b = { ...o, kind: kindOf(o.skin), shift: Math.random() * 12 | 0, bays: [], map: new Map(), total: 0 }, dim = new THREE.Color(tint).multiplyScalar(0.92);
     for (let i = 0; i < nx; i++) { const X = x + 1.5 + i * 3; for (let f = 0; f < fl; f++) { bay(b, K.front(i, f, nx), X, TOP + f * 3, z + 0.04, 0, tint, 'front', f, i, 0); if (f && K.trim) bay(b, K.trim, X, TOP + f * 3 - 0.1, z + 0.04, 0, tint, 'trim', f, i, 0) }
-      if (K.crown) bay(b, K.crown, X, TOP + fl * 3, z, 0, tint, 'crown', fl, i, 0); for (let k = 0; k < nz; k++) bay(b, 'slab', x + 0.25 + (1.5 + i * 3) * kx, TOP + fl * 3 + 0.02, z - 0.25 - k * 3 * kz, 0, 0xffffff, 'slab', fl - 1, i * 20 + k, 0, kx, kz) }
+      if (K.crown) bay(b, K.crown, X, TOP + fl * 3, z, 0, tint, 'crown', fl, i, 0); /* the roof goes right up to the walls: there is no brick here to fill the strip between them */ for (let k = 0; k < nz; k++) bay(b, 'slab', X, TOP + fl * 3 + 0.02, z - k * 3, 0, 0xffffff, 'slab', fl - 1, i * 20 + k, 0) }
     for (const [i, s] of [[0, -1], [nx, 1]]) for (let f = 0; f < fl; f++) for (let k = 0; k < nz; k++) bay(b, K.side(k, f), x + i * 3 + s * 0.04, TOP + f * 3, z - 1.5 - k * 3, s * Math.PI / 2, dim, 'side', f, i * 20 + k, 0) }
   BAYS.length = n }
 export function bareStreet() { let n = 0; for (const m of LIVE) if (m.count > m.userData.own) m.count = m.userData.own, n++; return n }

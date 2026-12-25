@@ -1,8 +1,8 @@
 /* Chain Reaction, area three, played with the real pointer in one hidden window: every street as it starts, a card picture of it, its winning plan, the last collapse as a video and the results page, then one street lost on purpose.
-   OUT=folder [PLANS="12:2L,4R 16:2L+4R+1L+5R"] node tools/qa/homes.mjs      a + fires while things still fall */
+   OUT=folder [PLANS="12:2L,4R 18:2L+4R+1L+5R"] node tools/qa/homes.mjs      a + fires while things still fall */
 import { chromium } from './card.mjs'; import { takeGpu, cap60 } from './gpu.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '../..'), OUT = process.env.OUT, M = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary' }; fs.mkdirSync(OUT, { recursive: true });
-const PLANS = (process.env.PLANS || '12:2L,4R 13:0R,3L,5R 14:0R,4R 15:0R,5R,4R 16:2L+4R+1L+5R 17:1L,1L,3R,3R 12:2R').split(' ').map(s => { const [n, p] = s.split(':'); return [+n, p.replaceAll('+', ',+').split(',')] });
+const PLANS = (process.env.PLANS || '12:2L,4R 13:0R,3L,5R 14:0R,4R 15:0R,5R,4R 16:1L,5R,3L,3R 17:0R,1L,5R,3L,3R,3L,3R 17:3L,3L,3R,3L').split(' ').map(s => { const [n, p] = s.split(':'); return [+n, p.replaceAll('+', ',+').split(',')] });
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); fs.readFile(path.join(ROOT, u), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': M[path.extname(u)] || 'application/octet-stream' }); r.end(d) }) }).listen(0);
 process.env.COOL ??= '1'; await takeGpu(); const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] }); setTimeout(() => { console.log('TIME LIMIT'); process.exit(5) }, 300000).unref();
 try {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 Leave That One (in the works)
+- Chain Reaction, area three: six streets where a building has to stay standing. Each one asks for something else: push away from it, let a big building stop the chain, let it take one hit, use what is short and what is tall, work both ends at once.
+- A building that has to stay has lit windows. They go dark as its walls break, half of them when another building hits it, and all of them if it falls.
+- When the last building of a street goes, the view cuts to the road in front of it and everything slows for a moment. Aim is never taken away while something can still be shot. A shot ends it, and it can be turned off under Settings.
+- When one building hits the next, the view turns a little that way, so a long chain is one slow look along the street.
+
 ## 0.13.0 They Shoot Back (in the works)
 - Rampage Run is now a trip through the city: five districts of three streets each, the last with a landmark. Fifteen new streets and three new building fronts.
 - A building is a grid of parts, and most of them have to be blown open before it goes. Shooting only the ground floor takes more than twice as many shells. The label over it says how many hits are left.

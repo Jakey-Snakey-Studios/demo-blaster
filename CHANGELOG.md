@@ -1,11 +1,24 @@
 # Changelog
 
+## 0.20.0 Wall To Wall (in the works)
+- Every Rampage street is a packed block now: eight or nine buildings instead of three to five, 125 on the fifteen streets where there were 69. Slim towers stand next to low houses, so every row has its own skyline and something to fall on, and every district has a face of its own.
+- A slim building takes three shells, and four from the second time round the city. A low one with three floors takes two. A shell's hole stays in the house it hit, so what looks open is open.
+- A run starts milder: fewer police, and they hit less hard. A street takes longer now, and somebody slow would not have got past the first one.
+- Heavier Falls grows in even steps: falling buildings hit half again as hard, then twice as hard.
+- Every street has its own traffic, and gas hides in more buildings.
+- Many small houses have a water tank or a cooling unit on the roof as well, a shell that hits one blows it off, and a gunner never stands inside one.
+- The landing comes down over a full city block. Brick houses stand at both ends of the street and in a second row behind it, traffic fills the road from end to end, and there is a car park where the robot lands.
+- The take-off leaves a full block behind as well.
+- Lamps, hydrants, bins and planters along the whole street. On a wet road every house and lamp is mirrored.
+- The story is Wrong Address.
+- The title screen has the way back to the Showcase, like the public page.
+
 ## 0.19.0 Touchdown (in the works)
 - Rampage Run starts in the sky. The robot comes in glowing over a sea of clouds, drops through it towards the city and lands in the street so hard that the road breaks under its feet. The first time it is the long way, with something to read; after that a short one. Shoot to skip it.
 - With the last district flat it takes off again, up through the clouds, and then comes the news.
 - The first headline of a run is now a strip along the bottom after the landing, so there is no screen to click away before the first shot.
 - Storms: rain, a wet road that mirrors the houses and lamps for as long as they stand, and lightning behind the city with the thunder a moment later. The first trip through the city has one by day and one by night, every later one has them on other streets, and the sandbox has a Storm button.
-- Every word of the story is in one file. There are two drafts to choose from.
+- Every word of the story is in one file.
 - The slow view of the last building coming down no longer starts while a vault or a power unit lies open and can still be taken.
 - Settings: Collapse Camera is now called Film Camera. It switches the landing and the take-off too.
 

@@ -24,7 +24,7 @@ export const HOT = 30, warmer = R => Math.max(-3, Math.min(HOT, R.heat + (R.hp >
 export function onward(R, bill, chain) { R.total += pay(R, bill); R.chain = Math.max(R.chain, chain); R.k++; R.heat = warmer(R); const was = R.hp; R.hp = Math.min(R.max, R.hp + REPAIR + 15 * R.ups.patch); return R.hp - was }
 /* on to the next stretch of the same street: a breather, and the army takes note of how it went, as after a street. Nothing is counted yet. Returns what was repaired */
 export const BREATH = 30, /* nobody walks into the next stretch with less than this share of the armour: there is no upgrade card on the way */ LEAST = 0.75;
-export function breather(R) { R.heat = warmer(R); const was = R.hp; R.hp = Math.min(R.max, Math.max(R.max * LEAST, R.hp + BREATH + 15 * R.ups.patch)); return R.hp - was }
+export function breather(R) { R.heat = warmer(R); const was = R.hp; R.hp = Math.min(R.max, Math.max(R.max * (R.k < PER ? 1 /* in the first district it is mended in full */ : LEAST), R.hp + BREATH + 15 * R.ups.patch)); return R.hp - was }
 /* three cards, never one that is used up. Three of them can be taken for ever, so there are always three to choose from */
 export function offer(R) { return shuffle(UPS.filter(u => !u.max || R.ups[u.id] < u.max)).slice(0, 3) }
 export function take(R, id) { R.ups[id]++; if (id === 'plate') R.max += 25, R.hp = R.max }

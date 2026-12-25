@@ -34,7 +34,7 @@ export const wanted = (k, level, lap) => k < 3 ? ['vault', 'power', 'gas'].slice
 const pane = o => o.mod === 'wall|d' ? [0.75, null, -0.75][((o.i + o.b.shift) % 3 + 3) % 3] : 0;
 export function hideThings(k, level, lap) { clearInside();
   const rooms = b => b.bays.filter(o => { if (o.role !== 'front' || o.wreck || o.f < 1 || o.f > 7 || pane(o) === null) return false; const c = b.secs.find(c => o.i >= c.a && o.i < c.a + c.n); return c && !c.off && o.f < c.fl - 1 });
-  const all = BLD.filter(b => !b.out && !b.open && b.kind !== 'tower' && b.kind !== 'stack').map(b => ({ b, r: rooms(b), n: Math.random() })).filter(x => x.r.length);
+  const all = BLD.filter(b => !b.out && !b.open && !b.giant && b.kind !== 'tower' && b.kind !== 'stack').map(b => ({ b, r: rooms(b), n: Math.random() })).filter(x => x.r.length);
   /* gas only where there is enough building left for the player after it goes off */
   for (const kind of wanted(k, level, lap)) { all.sort((p, q) => p.n - q.n); const x = kind === 'gas' ? all.find(x => need(x.b) > 3) || [...all].sort((p, q) => need(q.b) - need(p.b))[0] : all[0]; if (!x) return; const far = x.r.filter(o => !L.some(e => e.b === x.b && Math.abs(e.i - o.i) < 2 && Math.abs(e.f - o.f) < 2)), o = far[Math.random() * far.length | 0]; x.n += 1; if (!o) continue;
     /* the floor under it holds: it has to be shot, not just dropped into the street */

@@ -2,9 +2,9 @@
 import { THREE, S, tex, rnd } from './core.js';
 const X0 = -62, X1 = 62, Z0 = -26, Z1 = 34, ST = 0.4, NX = Math.round((X1 - X0) / ST), NZ = Math.round((Z1 - Z0) / ST), W = NX + 1;
 export const KERB = -1.2; /* pavement edge nearest the buildings; the road is z > KERB */
-/* rain.js sets these. wet: 0 is dry, 1 is wet. time: the clock that moves the rings in the puddles. The rest is what a wet road mirrors: the houses (left, right, top, share of the windows that are lit) with their paint, the city behind the gaps, the street lamps (x, how bright) and how bright a lit window is */
+/* rain.js sets these. wet: 0 is dry, 1 is wet. time: the clock that moves the rings in the puddles. The rest is what a wet road mirrors: the houses (left, right and top of what still stands, share of the windows that are lit) with their paint and where their first column was (left: the windows keep their places when a part falls), the city behind the gaps, the street lamps (x, how bright) and how bright a lit window is */
 const many = (n, f) => Array.from({ length: n }, f);
-export const WET = { wet: { value: 0 }, time: { value: 0 }, house: { value: many(8, () => new THREE.Vector4(0, 0, -9, 0)) }, paint: { value: many(8, () => new THREE.Color(0, 0, 0)) }, far: { value: new THREE.Color(0, 0, 0) }, lamp: { value: many(6, () => new THREE.Vector2()) }, pane: { value: 1 } };
+export const WET = { wet: { value: 0 }, time: { value: 0 }, house: { value: many(8, () => new THREE.Vector4(0, 0, -9, 0)) }, paint: { value: many(8, () => new THREE.Color(0, 0, 0)) }, left: { value: new Float32Array(8) }, far: { value: new THREE.Color(0, 0, 0) }, lamp: { value: many(6, () => new THREE.Vector2()) }, pane: { value: 1 } };
 const base = z => z < KERB ? 0.16 : z > 19 ? 0.16 : 0, H = new Float32Array(W * (NZ + 1)), D = new Float32Array(W * (NZ + 1)); let geo;
 export function groundY(x, z) { const fx = (x - X0) / ST, fz = (z - Z0) / ST; if (fz < 0) return 0; if (fz >= NZ || fx < 0 || fx >= NX) return base(z); const i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, k = j * W + i;
   return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + W] * (1 - a) + H[k + W + 1] * a) * b }
@@ -13,16 +13,16 @@ export function buildGround() {
   const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { H[i] = base(p.getZ(i)); p.setY(i, H[i]) } geo.setAttribute('dmg', new THREE.BufferAttribute(D, 1)); geo.computeVertexNormals();
   const T = n => ({ c: tex(`assets/tex/${n}_Color.jpg`, true), n: tex(`assets/tex/${n}_NormalGL.jpg`), r: n === 'Asphalt031' && tex(`assets/tex/${n}_Roughness.jpg`) }), a = T('Asphalt031'), b = T('Concrete034'), g = T('Ground031');
   const m = new THREE.MeshStandardMaterial({ map: a.c, normalMap: a.n, roughnessMap: a.r, roughness: 1 });
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { pC: { value: b.c }, pN: { value: b.n }, dC: { value: g.c }, dN: { value: g.n }, uWet: WET.wet, uWT: WET.time, uHo: WET.house, uHp: WET.paint, uFa: WET.far, uLa: WET.lamp, uPa: WET.pane });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { pC: { value: b.c }, pN: { value: b.n }, dC: { value: g.c }, dN: { value: g.n }, uWet: WET.wet, uWT: WET.time, uHo: WET.house, uHp: WET.paint, uHx: WET.left, uFa: WET.far, uLa: WET.lamp, uPa: WET.pane });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float dmg; varying float vD; varying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=dmg; vW=position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D pC,pN,dC,dN; uniform float uWet,uWT,uPa; uniform vec4 uHo[8]; uniform vec3 uHp[8],uFa; uniform vec2 uLa[6]; varying float vD; varying vec2 vW; float gK,gP,gW,gU;
+uniform sampler2D pC,pN,dC,dN; uniform float uWet,uWT,uPa,uHx[8]; uniform vec4 uHo[8]; uniform vec3 uHp[8],uFa; uniform vec2 uLa[6]; varying float vD; varying vec2 vW; float gK,gP,gW,gU;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 /* the rings of the drops in a puddle */
 vec2 rings(vec2 p){ vec2 g=vec2(0.); for(int i=0;i<2;i++){ vec2 q=p*(1.3+.7*float(i))+float(i)*5.3,c=floor(q); float r=h2(c),k=fract(uWT*1.3+r); vec2 d=fract(q)-.5-(vec2(h2(c+3.1),h2(c+5.7))-.5)*.5; float l=length(d),e=l-k*.5; g+=d/(l+.001)*sin(e*44.)*exp(-abs(e)*18.)*(1.-k); } return g; }
 /* what stands across the street, the way a wet road shows it: the houses with their lit windows, the city in the gaps between them, and nothing (a = 0) where the sky begins. p: metres along the fronts and up. s: how soft */
 vec4 mirrored(vec2 p,float s){ vec4 o=vec4(uFa,1.-smoothstep(16.,30.,p.y)); for(int i=0;i<8;i++){ vec4 h=uHo[i]; float a=smoothstep(-s,s,p.x-h.x)*smoothstep(-s,s,h.y-p.x)*smoothstep(-2.*s,2.*s,h.z-p.y); if(a<.004) continue;
- vec2 q=vec2(p.x-h.x,p.y)/3.,c=floor(q),f=abs(fract(q)-.5); float r=h2(c+float(i)*7.3); vec3 w=mix(vec3(1.,.58,.25),vec3(.7,.85,1.),step(.72,h2(c+31.7)))*step(r,h.w)*smoothstep(.5,.5-.28*(1.+s*.5),f.x)*smoothstep(.5,.5-.28*(1.+s*.5),f.y); o=mix(o,vec4(uHp[i]*(.75+.5*vn(p*vec2(1.3,.6)))+w*uPa,1.),a); } return o; }`)
+ vec2 q=vec2(p.x-uHx[i],p.y)/3.,c=floor(q),f=abs(fract(q)-.5); float r=h2(c+float(i)*7.3); vec3 w=mix(vec3(1.,.58,.25),vec3(.7,.85,1.),step(.72,h2(c+31.7)))*step(r+.001,h.w)*smoothstep(.5,.5-.28*(1.+s*.5),f.x)*smoothstep(.5,.5-.28*(1.+s*.5),f.y); o=mix(o,vec4(uHp[i]*(.75+.5*vn(p*vec2(1.3,.6)))+w*uPa,1.),a); } return o; }`)
       .replace('#include <map_fragment>', `gP=step(vW.y,${KERB.toFixed(2)})+step(19.0,vW.y); float nn=vn(vW*2.3)*.6+vn(vW*7.)*.4; gK=smoothstep(.30,.42,vD+(nn-.5)*.35);
 vec3 A=texture2D(map,vW*.22).rgb*.85*(.8+.35*vn(vW*.35)); float worn=smoothstep(.25,.6,vn(vW*3.1)*.6+vn(vW*11.)*.5);
 float dash=step(abs(vW.y-8.9),.07)*step(fract(vW.x/6.),.5), edge=step(abs(vW.y-.1),.06)+step(abs(vW.y-17.7),.06); A=mix(A,vec3(.72,.7,.62),clamp(dash+edge,0.,1.)*worn*.8);

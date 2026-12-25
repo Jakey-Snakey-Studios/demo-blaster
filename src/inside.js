@@ -4,7 +4,7 @@
 import { THREE, S, CLOCK, FR, rnd, shake } from './core.js';
 import { FX, later, sparks, bigBlast, arc } from './fx.js';
 import { snd3 } from './audio.js';
-import { BLD, need, glint, BEAT } from './building.js';
+import { BLD, need, glint, dark, BEAT } from './building.js';
 import { groundY } from './ground.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _v = V(), _s = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
 /* its name over the sight, the colour of its light, and how high it stands in the room */
@@ -30,14 +30,16 @@ export const showCoins = on => { coins.count = on ? 1 : 0 };
 
 /* Where they are, for the street k of a run. They come in one kind at a time, one more on each of the first three streets. After that one in four has no light, for a surprise */
 export const wanted = (k, level, lap) => k < 3 ? ['vault', 'power', 'gas'].slice(0, k + 1) : ['vault', 'power', 'gas', ...(level > 1 || lap ? ['gas'] : []), ...(level > 2 || lap ? ['vault'] : [])];
+/* one photo wall has wide piers: its windows stand 4.5 m apart, so in every third room there is none to light, and in the others it stands off the middle */
+const pane = o => o.mod === 'wall|d' ? [0.75, null, -0.75][((o.i + o.b.shift) % 3 + 3) % 3] : 0;
 export function hideThings(k, level, lap) { clearInside();
-  const rooms = b => b.bays.filter(o => { if (o.role !== 'front' || o.wreck || o.f < 1 || o.f > 7) return false; const c = b.secs.find(c => o.i >= c.a && o.i < c.a + c.n); return c && !c.off && o.f < c.fl - 1 });
+  const rooms = b => b.bays.filter(o => { if (o.role !== 'front' || o.wreck || o.f < 1 || o.f > 7 || pane(o) === null) return false; const c = b.secs.find(c => o.i >= c.a && o.i < c.a + c.n); return c && !c.off && o.f < c.fl - 1 });
   const all = BLD.filter(b => !b.out && !b.open && b.kind !== 'tower' && b.kind !== 'stack').map(b => ({ b, r: rooms(b), n: Math.random() })).filter(x => x.r.length);
   /* gas only where there is enough building left for the player after it goes off */
   for (const kind of wanted(k, level, lap)) { all.sort((p, q) => p.n - q.n); const x = kind === 'gas' ? all.find(x => need(x.b) > 5) || [...all].sort((p, q) => need(q.b) - need(p.b))[0] : all[0]; if (!x) return; const far = x.r.filter(o => !L.some(e => e.b === x.b && Math.abs(e.i - o.i) < 2 && Math.abs(e.f - o.f) < 2)), o = far[Math.random() * far.length | 0]; x.n += 1; if (!o) continue;
     /* the floor under it holds: it has to be shot, not just dropped into the street */
     const sl = x.b.map?.get('slab' + (o.f - 1) + '_' + o.i * 20) || null; if (sl) sl.holds = true;
-    const e = { kind, b: x.b, o, i: o.i, f: o.f, sl, x: o.c.x, y: o.c.y, z: x.b.z, st: 'hid', t0: 0, t1: 0, tick: 0, q: null, ph: Math.random() * 0.98, dark: k > 2 && Math.random() < 0.25 }; L.push(e); if (!e.dark) glint(o, 5 + KINDS.indexOf(kind) + e.ph) } }
+    const e = { kind, b: x.b, o, i: o.i, f: o.f, sl, x: o.c.x, y: o.c.y, z: x.b.z, dx: pane(o), st: 'hid', t0: 0, t1: 0, tick: 0, q: null, ph: Math.random() * 0.98, dark: k > 2 && Math.random() < 0.25 }; L.push(e); if (!e.dark) glint(o, 5 + KINDS.indexOf(kind) + e.ph), dark(x.b, o.f) } }
 const KINDS = ['vault', 'power', 'gas'], gone = e => { e.st = 'gone'; e.t1 = CLOCK.t; glint(e.o, 0); if (e.sl) e.sl.holds = false };
 export function clearInside() { for (const e of L) glint(e.o, 0); L.length = C.length = 0; if (coins) coins.count = 0 }
 /* a wall has opened: is there something in this room? main.js puts it there */
@@ -57,7 +59,7 @@ export function claim(e) { if (e.st === 'gone') return; if (e.kind === 'gas') { 
     if (q && !q.ride) { const g = q.g.position, to = INSIDE.target(p), vy = 7.5, T = (vy + Math.sqrt(vy * vy + 38 * Math.max(0.1, g.y - 0.6))) / 19; q.slab = null; q.t = 0; q.v.set(to ? (to.x - g.x) / T : rnd(-3, 3), vy, to ? (to.z - g.z) / T : rnd(9, 12)); q.w.set(rnd(-7, -4), rnd(-2, 2), rnd(-2, 2)); e.fly = true } }
   else { snd3('arc', p.x, p.y, p.z, { vol: 1.2 }); snd3('charge', p.x, p.y, p.z + 6, { vol: 1.1 });
     /* what is in it jumps over to the cannon, then it bursts */
-    for (let i = 0; i < 13; i++) later(i * 0.07, () => { const h = INSIDE.hand(), a = e.q ? at(e, V()) : p; arc(V(a.x + rnd(-0.6, 0.6), a.y + rnd(-0.4, 0.8), a.z + 0.8), V(h.x + rnd(-0.2, 0.2), h.y + rnd(-0.2, 0.2), h.z), [0.35, 0.72, 1], 0.34); FX.glow.add({ x: a.x, y: a.y, z: a.z + 0.8, life: 0.09, s0: 3.4, s1: 2.2, c, a0: 0.9, a1: 0.2 }); FX.glow.add({ x: h.x, y: h.y, z: h.z, life: 0.09, s0: 0.5, s1: 0.8, c, a0: 0.8, a1: 0 }) });
+    for (let i = 0; i < 13; i++) later(i * 0.07, () => { const h = INSIDE.hand(), a = e.q ? at(e, V()) : p; arc(V(a.x + rnd(-0.6, 0.6), a.y + rnd(-0.4, 0.8), a.z + 0.8), V(h.x + rnd(-0.2, 0.2), h.y + rnd(-0.2, 0.2), h.z), [0.35, 0.72, 1], 0.46, 2); FX.glow.add({ x: a.x, y: a.y, z: a.z + 0.8, life: 0.09, s0: 3.4, s1: 2.2, c, a0: 0.9, a1: 0.2 }); FX.glow.add({ x: h.x, y: h.y, z: h.z, life: 0.09, s0: 0.5, s1: 0.8, c, a0: 0.8, a1: 0 }) });
     later(0.95, () => { const a = e.q ? at(e, V()) : p; bigBlast(a.x, a.y, a.z + 0.6, 0.55); snd3('scrap', a.x, a.y, a.z, { vol: 0.8 }); if (q && !q.held && !q.ride) { q.slab = null; q.t = 0; q.v.set(rnd(-3, 3), rnd(3, 6), rnd(7, 10)); q.w.set(rnd(-5, 5), rnd(-3, 3), rnd(-5, 5)) } }) }
   INSIDE.got(e.kind, p) }
 /* the gas hisses out for a moment, then takes the rooms around it */
@@ -82,7 +84,7 @@ export function stepInside(dt) {
     if (e.dark && e.st === 'hid') continue; const w = WHAT[e.kind], open = e.st === 'open', p = at(e); let k = 0.5 + 0.5 * Math.sin(CLOCK.t * (open ? 7 : 3.4) + e.ph * 6.283); k *= k;
     /* shut in, it is the window that glows, with only a haze in front of it; in an open room the light stands behind the thing, so nothing covers it */
     if (open) { FX.glow.add({ x: p.x, y: p.y + 0.1, z: p.z - 1.15, life: blip, s0: 4.4, s1: 4.4, c: w.c, a0: 0.4 + 0.25 * k, a1: 0.34 + 0.21 * k }); if (!e.q?.ride && (e.tick -= dt) < 0) idle(e, p) }
-    else FX.glow.add({ x: p.x, y: p.y, z: p.z + 0.6, life: blip, s0: 5, s1: 5, c: w.c, a0: 0.05 + 0.13 * k, a1: 0.04 + 0.11 * k }) }
+    else FX.glow.add({ x: p.x + e.dx, y: p.y, z: p.z + 0.6, life: blip, s0: 5, s1: 5, c: w.c, a0: 0.05 + 0.13 * k, a1: 0.04 + 0.11 * k }) }
   if (!C.length) { if (coins.count) coins.count = 0; return }
   let n = 0; for (let i = C.length - 1; i >= 0; i--) { const c = C[i]; c.t += dt; if (c.t < 0) continue; if (c.t > c.up + 1.4) { C.splice(i, 1); continue } c.vy -= 19 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; const g = groundY(c.x, c.z) + 0.07; if (c.y < g) { c.y = g; c.vy = c.vy < -2 ? -c.vy * 0.42 : 0; c.vx *= 0.6; c.vz *= 0.6; c.wa *= 0.5; c.wb *= 0.5; /* down flat */ if (!c.vy) { const e = Math.min(1, dt * 12); c.wa = c.wb = 0; c.a += (Math.round(c.a / Math.PI) * Math.PI - c.a) * e; c.b += (Math.round(c.b / Math.PI) * Math.PI - c.b) * e } } c.a += c.wa * dt; c.b += c.wb * dt }
   for (const c of C) { if (c.t < 0 || n >= MOST) continue; const sink = Math.max(0, c.t - c.up); _m.compose(_v.set(c.x, c.y - sink * 0.35, c.z), _q.setFromEuler(_e.set(c.a, 0, c.b)), _s.setScalar(1 - 0.3 * sink)); coins.setMatrixAt(n++, _m) } coins.count = n; coins.instanceMatrix.needsUpdate = true }

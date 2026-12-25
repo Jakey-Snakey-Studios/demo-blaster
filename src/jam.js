@@ -11,12 +11,12 @@ export const SORT = {
   taxi: { l: 5, w: 2, h: 1.5, far: 1.7, pay: 1, b: 3, k: 1, n: 14 },
   postvan: { l: 5.3, w: 2.1, h: 2, far: 1.7, pay: 1, b: 3, k: 1, n: 9 },
   service: { l: 5.3, w: 2.2, h: 2.2, far: 1.7, pay: 1, b: 3, k: 1, n: 8 },
-  ambulance: { l: 6.6, w: 2.45, h: 2.45, far: 2.4, pay: 3, b: 3.6, k: 1.25, n: 4, big: 1 },
-  towtruck: { l: 6.9, w: 2.35, h: 2.35, far: 2.4, pay: 3, b: 3.6, k: 1.25, n: 4, big: 1 },
-  garbage: { l: 7.6, w: 2.6, h: 2.8, far: 2.4, pay: 3, b: 3.8, k: 1.35, n: 4, big: 1 },
-  schoolbus: { l: 7.9, w: 2.55, h: 2.65, far: 2.4, pay: 3, b: 3.8, k: 1.35, n: 4, big: 1 },
-  firetruck: { l: 8.3, w: 2.6, h: 2.9, far: 2.4, pay: 3, b: 3.8, k: 1.35, n: 3, big: 1 },
-  bus: { l: 10.4, w: 2.4, h: 2.7, far: 2.4, pay: 3, b: 3.8, k: 1.35, n: 3, big: 1 },
+  ambulance: { l: 6.6, w: 2.45, h: 2.45, far: 3.4, pay: 3, b: 3.6, k: 1.25, n: 4, big: 1 },
+  towtruck: { l: 6.9, w: 2.35, h: 2.35, far: 3.4, pay: 3, b: 3.6, k: 1.25, n: 4, big: 1 },
+  garbage: { l: 7.6, w: 2.6, h: 2.8, far: 3.4, pay: 3, b: 3.8, k: 1.35, n: 4, big: 1 },
+  schoolbus: { l: 7.9, w: 2.55, h: 2.65, far: 3.4, pay: 3, b: 3.8, k: 1.35, n: 4, big: 1 },
+  firetruck: { l: 8.3, w: 2.6, h: 2.9, far: 3.4, pay: 3, b: 3.8, k: 1.35, n: 3, big: 1 },
+  bus: { l: 10.4, w: 2.4, h: 2.7, far: 3.4, pay: 3, b: 3.8, k: 1.35, n: 3, big: 1 },
   gas: { l: 5.4, w: 2.2, h: 1.9, far: 6.5, pay: 5, b: 5, k: 1.9, n: 0, big: 1 } };
 /* from the side of one to the side of the other */
 export const gap = (a, b) => Math.hypot(Math.max(0, Math.abs(a.x - b.x) - (SORT[a.s].l + SORT[b.s].l) / 2), Math.max(0, Math.abs(a.z - b.z) - (SORT[a.s].w + SORT[b.s].w) / 2));

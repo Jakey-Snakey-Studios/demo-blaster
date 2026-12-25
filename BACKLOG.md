@@ -6,8 +6,8 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 - [x] Review 2 of the sandbox: "good stuff. push the update and move to next phase" (23 Dec); 0.5.0 is public
 - [ ] Verdict on 0.6.0: falls, torn walls, building site
 - [ ] Verdict on 0.7.0: Gravity Beam, new star limits
-- [ ] Listen: explosions against music, Gravity Beam hum
-- [ ] 0.13.0 and 0.14.0: story and headline words, district and street names, the rule of area three
+- [ ] Listen: explosions against music, Gravity Beam hum; since 0.19.0 also the landing, the lift-off, rain and thunder (their levels were calculated, nobody has heard them)
+- [ ] 0.13.0 to 0.19.0: which story (`?story=address` or `?story=parts`), headline words, names of districts, streets, the endless mode and the bonus street, the rules of areas three and four
 ## Next
 - [ ] More tools (offered 23 Dec): Charges, Wrecking Ball, Freeze Ray, Quake Stomp, Black Hole
 - [x] Visual Editor Review 2: stiff falls, clean walls, building site (0.6.0)
@@ -24,3 +24,4 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 - [ ] X-Gunner check when it arrives
 - [x] Shrink 2K props (0.13.0: 27 MB less to load)
 - [ ] Showcase attract mode, icons, Studio Shell
+- [ ] Very wide windows (32:9): both ends of the street are bare ground. 21:9 and narrower are fine

@@ -36,6 +36,8 @@
 - Four new upgrades: Quick Loader, Armour Plate, Field Repairs and Flying Scrap, which sends every wrecked car and tank into the building behind it. There are always three to choose from, however long the run. The best run is kept however it ends. The upgrade screen stamps the street as done.
 - The street carries on past both ends of the picture. Glass and concrete fronts break open to concrete, brick ones to brick.
 - Officers and soldiers go round the vehicles on the road, and somebody new is always on the way.
+- Fixed: the first street with a crane no longer stops for most of a second when it appears.
+- Fixed: a burnt-out car or bus comes to rest on its wheels, its roof or its side, never on its nose.
 - Fixed: a slab of wall no longer hangs in the air after a stepped tower comes down.
 - Fixed: a broad landmark pushed over from one side could count as down and still stand there. It now goes over column by column and hits what is beside it.
 - Chain Reaction, area two: six new streets with the new fronts. Two water towers, three smokestacks and a nine-building finale.

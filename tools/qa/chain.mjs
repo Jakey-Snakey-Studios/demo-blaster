@@ -9,13 +9,13 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const { THREE } = await import('../../src/core.js'), B = await import('../../src/building.js'), F = await import('../../src/fx.js'), T = await import('../../src/tower.js'), { stepWreck } = await import('../../src/wreck.js'), { CHAINS, DRAFTS, place } = await import('../../src/sites.js'), g = await import('../../src/ground.js');
 g.buildGround(); for (const k of ['boom', 'fire', 'smoke', 'puff', 'flashS', 'glow', 'lines', 'beams', 'ebolts', 'pbeam', 'chunks', 'scorch', 'rings', 'blobs']) F.FX[k] = { add() { }, step() { }, clear() { } };
 const J = f => JSON.parse(fs.readFileSync(new URL('../../assets/' + f, import.meta.url))); B.bareModules({ ...J('apartment.json'), ...J('factory.json') });
-const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52), D = [...CHAINS, ...DRAFTS][+process.env.STREET || 0] /* 12 and up: the drafts */; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4 });
+const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52), D = [...CHAINS, ...DRAFTS][+process.env.STREET || 0] /* 12 and up: the drafts */; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4, straight: !!D.straight });
 /* one round: L is a list like ['2R', '0L'], or null for wild shooting */
 function round(L) {
   B.clearBuildings(); T.clearTowers(); F.clearPops(); g.resetGround(); for (const b of place(D.s[0].row)) B.addBuilding({ z: -5, nz: 3, ...b }); B.indexBare(); T.raiseTowers();
   const log = [], id = b => B.BLD.indexOf(b); let run = 0, best = 0, bill = 0, idle = 0, shells = D.shells, k = 0;
   B.ON.creak = () => { }; B.ON.fall = P => log.push(id(P.b) + (P.f0 ? '^' : P.tip > 0 ? '>' : P.tip < 0 ? '<' : 'v')); B.ON.hold = b => log.push(id(b) + '#');
-  B.ON.down = b => { if (b.keep) { log.push('LOST' + id(b)); return } if (b.kind === 'tower') log.push(id(b) + 'W'); best = Math.max(best, ++run); bill += b.nx * b.fl * 8e4 * run };
+  B.ON.down = b => { if (b.keep) { log.push('LOST' + id(b)); return } if (b.kind === 'tower') log.push(id(b) + 'W'); best = Math.max(best, ++run); bill += b.nx * b.fl * 8e4 * run * (b.plumb ? 3 : 1) };
   B.ON.topple = (P, n, x, y) => { for (let i = 0; i < 3; i++) F.later(i * .1, () => B.blastBays(V(x + P.tip * 1.2, Math.max(2, y * (.92 - i * .25)), n.z - .6), 3, V(0, 0, 1), 1.1, 2)) };
   const busy = () => B.falling() > 0 || B.BLD.some(b => b.going && !b.down);
   const sim = s => { for (let t = 0; t < s; t += 1 / 30) { B.stepBuildings(1 / 30); T.stepTowers(1 / 30, g.groundY, () => -4, () => { }, stepWreck); F.stepFX(1 / 30); if (busy()) idle = 0; else if ((idle += 1 / 30) > .6) run = 0 } };

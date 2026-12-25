@@ -1,7 +1,8 @@
 # Changelog
 
 ## 0.14.0 Leave That One (in the works)
-- Chain Reaction, area three: six streets where a building has to stay standing. Each one asks for something else: push away from it, let a big building stop the chain, let it take one hit, use what is short and what is tall, work both ends at once.
+- Chain Reaction, area three: six streets where a building has to stay standing. Each one asks for something else: push away from it, let a big building stop the chain, let it take one hit, use what is short and what is tall.
+- New there: crack a big building as often on its left as on its right and it drops straight down. It touches nobody and pays three times. The finale is The Tall One, thirteen floors between two homes.
 - A building that has to stay has lit windows. They go dark as its walls break, half of them when another building hits it, and all of them if it falls.
 - When the last building of a street goes, the view cuts to the road in front of it and everything slows for a moment. Aim is never taken away while something can still be shot. A shot ends it, and it can be turned off under Settings.
 - When one building hits the next, the view turns a little that way, so a long chain is one slow look along the street.

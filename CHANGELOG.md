@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.15.0 Slow Burn (in the works)
+- Night: the last Rampage district and two of the new streets play after dark. Windows are lit and go out as their walls break, street lamps light the pavement until they are knocked over, police lights sweep the road and helicopters search it with a beam. Also a choice in the sandbox.
 - Chain Reaction, area four: six streets where fire is a tool. A shell above the ground floors sets a building alight. Any push takes it along from then on, and seven seconds later it drops straight down and touches nobody.
 - The label over a building says what a shell up there would do, and Burning while the clock runs. Shells are free while it comes down.
 

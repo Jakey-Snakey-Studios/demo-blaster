@@ -11,15 +11,17 @@ export const UPS = [
   { id: 'plate', name: 'Armour Plate', max: 0, text: ['25 more armour, and repaired in full.'] },
   { id: 'patch', name: 'Field Repairs', max: 0, text: ['15 more armour patched up after every street.'] },
   { id: 'pay', name: 'Bigger Bill', max: 0, text: ['Every street from now on pays a quarter more.'] }];
-export const newRun = () => ({ k: 0, hp: ARMOUR, max: ARMOUR, ups: { blast: 0, fire: 0, fall: 0, scrap: 0, quick: 0, plate: 0, patch: 0, pay: 0 }, total: 0, chain: 0, wrecked: 0 });
+export const newRun = () => ({ k: 0, hp: ARMOUR, max: ARMOUR, ups: { blast: 0, fire: 0, fall: 0, scrap: 0, quick: 0, plate: 0, patch: 0, pay: 0 }, total: 0, chain: 0, wrecked: 0, heat: 0 });
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
 /* the street the run is on, its district, and how many times round. n: how many streets there are in all */
 export const street = (R, n) => R.k % n, district = (R, n) => R.k % n / PER | 0, round = (R, n) => R.k / n | 0;
 export const pay = (R, v) => v * (1 + 0.25 * R.ups.pay);
 /* seconds between shells, as a share of the usual */
 export const loader = R => 0.75 ** (R ? R.ups.quick : 0);
+/* Heat: whoever comes out of a street hardly scratched gets more of them in the next one, whoever comes out badly gets fewer. So a run ends for a good player too, and a beginner is left alone */
+export const HOT = 30, warmer = R => Math.max(0, Math.min(HOT, R.heat + (R.hp > R.max * 0.75 ? 1 : R.hp < R.max * 0.4 ? -1 : 0)));
 /* the street is flat: count it, patch the armour up a little and move on. Returns what was repaired */
-export function onward(R, bill, chain) { R.total += pay(R, bill); R.chain = Math.max(R.chain, chain); R.k++; const was = R.hp; R.hp = Math.min(R.max, R.hp + REPAIR + 15 * R.ups.patch); return R.hp - was }
+export function onward(R, bill, chain) { R.total += pay(R, bill); R.chain = Math.max(R.chain, chain); R.k++; R.heat = warmer(R); const was = R.hp; R.hp = Math.min(R.max, R.hp + REPAIR + 15 * R.ups.patch); return R.hp - was }
 /* three cards, never one that is used up. Three of them can be taken for ever, so there are always three to choose from */
 export function offer(R) { return shuffle(UPS.filter(u => !u.max || R.ups[u.id] < u.max)).slice(0, 3) }
 export function take(R, id) { R.ups[id]++; if (id === 'plate') R.max += 25, R.hp = R.max }

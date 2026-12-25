@@ -1,6 +1,6 @@
 /* recorded sounds only (Sonniss GDC bundles, via Bunker Zero's mastered set) */
 import { cam } from './core.js';
-const NAMES = ['blast1', 'blast2', 'blast3', 'blast4', 'bigboom', 'boomclose1', 'boomclose2', 'boomclose3', 'carboom', 'collapse', 'debris', 'debris2', 'subdrop', 'ambwind', 'ambfire', 'walkerstep', 'creak', 'glass', 'spray', 'rumble', 'scrap', 'beamfire', 'beamloop', 'whoosh', 'strikeslam', 'howitzer', 'clunk', 'uiclick', 'uihover', 'warn', 'hullclang', 'hitmetal1', 'hitmetal2', 'rotor', 'tankloop', 'rifle1', 'rifle2', 'rifle3', 'pistol', 'siren'];
+const NAMES = ['blast1', 'blast2', 'blast3', 'blast4', 'bigboom', 'boomclose1', 'boomclose2', 'boomclose3', 'carboom', 'collapse', 'debris', 'debris2', 'subdrop', 'ambwind', 'ambfire', 'walkerstep', 'creak', 'glass', 'spray', 'rumble', 'scrap', 'beamfire', 'beamloop', 'whoosh', 'strikeslam', 'howitzer', 'clunk', 'uiclick', 'uihover', 'warn', 'hullclang', 'hitmetal1', 'hitmetal2', 'rotor', 'tankloop', 'rifle1', 'rifle2', 'rifle3', 'pistol', 'siren', 'vault', 'coins', 'arc', 'charge', 'hiss', 'horn1', 'horn2', 'horn3', 'horn4'];
 let ctx = null, out; const BUF = {}, LAST = {};
 let MUS = null, begun = false; const VOL = { snd: 1, mus: 1 };
 /* everything is fetched and decoded behind the loading screen; sound only starts on the player's click */

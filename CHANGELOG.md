@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.18.0 Bumper To Bumper (in the works)
+- Rampage Run: a bonus street after every district, with no army and nothing to lose. Three shells and a street full of traffic. Every wreck sets off what stands bumper to bumper with it, big vehicles reach over a gap and into the next lane, and the red pickup with the gas tanks reaches furthest.
+- Every vehicle pays its number in the count: the first one little, the twentieth a lot. The count keeps going while things still blow up. Wreck the whole street for a Clean Sweep: a big bonus and the armour back in full.
+- The traffic is dealt new every time and checked by its own rules first: there is always a first shell worth finding, and never one that takes everything.
+- Taxis, ambulances, fire engines, tow trucks, garbage trucks, school buses and vans, there and in the normal streets, with real horns. Parked cars on the far side now face the way they drive.
+- After dark only real windows are lit. The light no longer follows the wear on the walls, so the homes that have to stay stand out again.
+- The slow view of the last building coming down ends on a shot only after a second without one, so nobody who is still firing shoots it away.
+
+## 0.17.0 What's Inside (in the works)
+- Rampage Run: some rooms have something in them, and a light in the window gives it away. The first shell opens the room, the next one gets what is in it. A shell that does also opens the next part of the building over, so it is never wasted.
+- A vault pays. Its door is blown out into the street and flattens the police car, tank or parked car it lands on.
+- A power unit patches up the robot's armour, or pays when there is nothing to patch.
+- Gas tanks take a good part of the building with them, and any other tanks close by.
+- They come in one at a time on the first three streets. After that one in four has no light, for a surprise. What is still shut in when its building goes is lost, but a vault in an open room rides down with it and can be taken in the street.
+- Whoever comes out of a street hardly scratched meets more units in the next one, and whoever comes out badly meets fewer. A good player's run gets hot too, and a beginner is left alone.
+
+## 0.16.0 One More Street (in the works)
+- Endless Chain Reaction: one street after another, each a little harder, until the shells run out. Every street hands out exactly the shells it takes. What you save goes in the bag, and the bag pays for mistakes; dropping a building that has to stay costs two.
+- 213 streets in five steps, put in a different order every run. They were made by a program, solved by the rules, and each best opening was played with the real physics until it worked every time.
+- The best run is kept, however it ends. Working title: the name is still open.
+
+## 0.15.0 Slow Burn (in the works)
+- Night: the last Rampage district and two of the new streets play after dark. Windows are lit and go out as their walls break, street lamps light the pavement until they are knocked over, police lights sweep the road and helicopters search it with a beam. Also a choice in the sandbox.
+- Chain Reaction, area four: six streets where fire is a tool. A shell above the ground floors sets a building alight. Any push takes it along from then on, and seven seconds later it drops straight down and touches nobody.
+- The label over a building says what a shell up there would do, and Burning while the clock runs. Shells are free while it comes down, but only a paid one starts a fire.
+
 ## 0.14.0 Leave That One (in the works)
 - Chain Reaction, area three: six streets where a building has to stay standing. Each one asks for something else: push away from it, let a big building stop the chain, let it take one hit, use what is short and what is tall.
 - New there: crack a big building as often on its left as on its right and it drops straight down. It touches nobody and pays three times. The finale is The Tall One, thirteen floors between two homes.

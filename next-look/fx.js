@@ -51,10 +51,11 @@ class Sheet {
 }
 
 // ---------- tracers, sparks and laser lines: quads stretched between two points ----------
-const LINE_VS = `attribute vec3 iA;attribute vec3 iB;attribute vec4 iCol;attribute float iW;varying vec2 vUv;varying vec4 vCol;
-void main(){vec3 p=mix(iA,iB,uv.x);vec3 d=normalize(iB-iA+vec3(1e-5));vec3 v=normalize(cameraPosition-p);vec3 s=normalize(cross(d,v));p+=s*(uv.y-0.5)*iW;
+/* a width below 0 is a piece of lightning: as bright at its start as at its end, and as wide on screen close by as far away (the width is meant for 30 m) */
+const LINE_VS = `attribute vec3 iA;attribute vec3 iB;attribute vec4 iCol;attribute float iW;varying vec2 vUv;varying vec4 vCol;varying float vEv;
+void main(){vEv=step(iW,-1e-5);vec3 p=mix(iA,iB,mix(uv.x,uv.x*1.08-.04,vEv));vec3 d=normalize(iB-iA+vec3(1e-5));vec3 v=cameraPosition-p;float w=mix(iW,-iW*clamp(length(v)/30.,.03,1.3),vEv);vec3 s=normalize(cross(d,normalize(v)));p+=s*(uv.y-0.5)*w;
 gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0);vUv=uv;vCol=iCol;}`;
-const LINE_FS = `varying vec2 vUv;varying vec4 vCol;void main(){float e=1.0-abs(vUv.y-0.5)*2.0;float a=vCol.a*smoothstep(0.0,0.6,e)*mix(0.25,1.0,vUv.x)*smoothstep(0.0,0.22,vUv.x);gl_FragColor=vec4(vCol.rgb*(0.6+0.8*e*e),a);}`;
+const LINE_FS = `varying vec2 vUv;varying vec4 vCol;varying float vEv;void main(){float e=1.0-abs(vUv.y-0.5)*2.0;float a=vCol.a*smoothstep(0.0,0.6,e)*mix(mix(0.25,1.0,vUv.x)*smoothstep(0.0,0.22,vUv.x),1.,vEv);gl_FragColor=vec4(vCol.rgb*(0.6+0.8*e*e),a);}`;
 class Lines {
   constructor(cap, additive = true) {
     this.cap = cap; this.L = [];
@@ -147,20 +148,24 @@ function stepHeavy(dt) {
   HB.forEach((m, i) => { const o = HBL[i]; m.visible = !!o; if (!o) return; const u = m.material.uniforms, k = o.life ? 1 - o.t / o.life : 1, w = o.life ? 0.35 + 0.65 * k : 1; u.A.value.copy(o.A); u.B.value.copy(o.B); if (o.C) u.C.value.copy(o.C); else u.C.value.copy(o.A).add(o.B).multiplyScalar(0.5); u.uW.value.set(o.w0 * w, o.w1 * w); u.uC.value.fromArray(o.col); u.uK.value = (o.k ?? 1) * Math.min(1, k * 1.6); u.uS.value = o.s ?? 1.1; u.uT.value = hbT + i * 1.7 });
 }
 export function clearHeavy() { HBL.length = 0; stepHeavy(0) }
-/* a jagged arc between two points: lightning that jumps from machine to machine */
-export function arc(a, b, col = [0.6, 0.9, 1], w = 0.35) {
-  const n = Math.max(4, Math.min(10, a.distanceTo(b) / 5 | 0)), j = a.distanceTo(b) * 0.06; let p = a;
-  for (let i = 1; i <= n; i++) { const q = a.clone().lerp(b, i / n); if (i < n) q.add(new THREE.Vector3(rnd(-j, j), rnd(-j, j), rnd(-j, j))); FX.beams.add({ A: [p.x, p.y, p.z], B: [q.x, q.y, q.z], life: rnd(0.09, 0.2), w, c: col, a: 1 }); FX.beams.add({ A: [p.x, p.y, p.z], B: [q.x, q.y, q.z], life: 0.08, w: w * 0.35, c: [1, 1, 1], a: 1 }); p = q }
+/* a jagged arc between two points: lightning that jumps from machine to machine. The line is broken in the middle, then both halves are, and so on, each time less far off the straight way. In the middle as the eye sees it, so the end by the camera is as jagged as the far one. twigs: how many small ones branch off and end in the air */
+const eye = p => p.distanceTo(cam.position), bent = (a, b, k, times) => { const far = Math.max(eye(a), eye(b), 1); let P = [a, b], j = a.distanceTo(b) * k; for (; times--; j *= 0.56) P = P.flatMap((p, i) => { if (!i) return [p]; const o = P[i - 1], u = eye(o), m = o.clone().lerp(p, Math.min(0.97, u / (u + eye(p)) * rnd(0.88, 1.12))), r = j * eye(m) / far; return [m.add(new THREE.Vector3(rnd(-r, r), rnd(-r, r), rnd(-r, r) * 0.6)), p] }); return P };
+const spark = (P, col, w, life) => { for (let i = 1; i < P.length; i++) { const A = P[i - 1].toArray(), B = P[i].toArray(); FX.beams.add({ A, B, life, w: -w, c: col, a: 0.8 }); FX.beams.add({ A, B, life: life * 0.8, w: -w * 0.3, c: [1, 1, 1], a: 1 }) } };
+export function arc(a, b, col = [0.6, 0.9, 1], w = 0.35, twigs = 0) {
+  const far = a.distanceTo(b), P = bent(a, b, 0.09, far > 12 ? 4 : far > 2.5 ? 3 : 2), life = rnd(0.09, 0.15); spark(P, col, w, life);
+  for (let i = 0; i < twigs; i++) { const n = 2 + Math.random() * (P.length - 5) | 0, p = P[n], r = far * 0.14; spark(bent(p, p.clone().add(new THREE.Vector3((b.x - a.x) * 0.1 + rnd(-r, r), (b.y - a.y) * 0.1 + rnd(-r, r), (b.z - a.z) * 0.1)), 0.16, 2), col, w * 0.55, life * 0.8) }
 }
 /* molten marks: glowing spots that cool where a beam has passed over the ground */
 export function molten(x, y, z, s, col = [1, 0.42, 0.12]) { FX.glow.add({ x, y: y + 0.25, z, life: rnd(1.1, 1.7), s0: s * 1.5, s1: s * 0.7, c: col, a0: 0.95, a1: 0 }) }
 export const FX = {};
 /* the shared studio effects (lib/jss-fx.js). ?fx=0 shows the old pictures, ?fx=1 the new. All four old sheets are swapped together: old and new don't sort against each other */
 export let FXS = null; const NEWFX = (new URLSearchParams(location.search).get('fx') ?? '1') !== '0';
+/* what dust and smoke are multiplied by: null by day, dark blue at night (night.js) */
+export const AIR = { k: null };
 /* the game's own recipes, drawn with the new pictures. pick chooses the sheet; k keeps the old brightness (measured from both sets of pictures) */
-const via = f => ({ add: o => { if (o.life <= 0.06) o.life *= FR.k; delete o.f0; delete o.f1; return FXS.sheets[f(o)].add(o) }, step() { }, clear() { } }), dye = (o, k) => { if (o.c) o.c = o.c.map(v => v * k) };
+const via = f => ({ add: o => { if (o.life <= 0.06) o.life *= FR.k; delete o.f0; delete o.f1; return FXS.sheets[f(o)].add(o) }, step() { }, clear() { } }), dye = (o, k) => { if (o.c) o.c = o.c.map((v, i) => v * k * (AIR.k ? AIR.k[i] : 1)) };
 function newSheets(R) {
-  FXS = createFx({ S, lite: LITE, ground: (x, z) => GY(x, z), renderer: R, use: LITE ? ['boom_a', 'burst', 'smoke', 'fire', 'flame'] : ['boom_hd', 'boom_a', 'boom_b', 'burst', 'smoke', 'cloud', 'fire', 'flame'], caps: { boom_hd: 8, boom_a: 16, boom_b: 16, burst: 260, smoke: 140, cloud: 200, fire: 160 } });
+  FXS = createFx({ S, lite: LITE, ground: (x, z) => GY(x, z), renderer: R, use: LITE ? ['boom_a', 'burst', 'smoke', 'fire', 'flame'] : ['boom_hd', 'boom_a', 'boom_b', 'burst', 'smoke', 'cloud', 'fire', 'flame'], caps: { boom_hd: 24, boom_a: 28, boom_b: 28, burst: 260, smoke: 140, cloud: 200, fire: 160 } });
   FX.boom = { step() { }, clear() { } }; FX.fire = via(o => { o.c = [1, 0.88, 0.7]; return 'fire' });
   FX.smoke = via(o => { dye(o, 0.38); if (o.s1 > 5) o.a0 *= 1.5; if (o.s1 < 2.6) { o.near = 0; o.gy = -1e6 } /* at the barrel, right by the eye */ return o.s1 > 5 && !LITE ? 'cloud' : 'smoke' });
   const dust = via(o => { const wet = o.c && o.c[2] > o.c[0]; dye(o, 3.2); if (wet) return LITE ? 'smoke' : 'cloud'; o.f0 = 9; return 'burst' });
@@ -226,9 +231,9 @@ export function dust(x, z, s = 1, col = [0.6, 0.57, 0.52]) {
   for (let i = 0; i < (LITE ? 3 : 5); i++) { const a = rnd(0, 6.28); FX.puff.add({ x: x + Math.cos(a) * s, y: 0.6, z: z + Math.sin(a) * s, vx: Math.cos(a) * 4 * s, vy: rnd(0.5, 1.5), vz: Math.sin(a) * 4 * s, life: rnd(0.8, 1.3), s0: 1.5 * s, s1: 4.5 * s, c: col, a0: 0.55, a1: 0, drag: 2.5 }) }
 }
 // the big one: flipbook fireball, flame burst, sparks, lingering smoke column, debris, scorch, light, shake
-export function explosion(x, y, z, size = 1, { loud = true, debris = true, quiet = false, wall = false } = {}) {
+export function explosion(x, y, z, size = 1, { loud = true, debris = true, quiet = false, wall = false, smoke = 0.4, lean = false } = {}) {
   const s = size * 2.6;
-  if (FXS) FXS.explosion(x, y + 0.4 * s, z, size * 2.7, { smoke: 0.4, skirt: !wall }); else {
+  if (FXS) { FXS.explosion(x, y + 0.4 * s, z, size * 2.7, { smoke, skirt: !wall, tongues: lean ? false : undefined }); const q = lean && FXS.sheets.boom_hd?.P.at(-1); if (q) q.life *= 0.72 } else {
   FX.boom.add({ x, y: y + 1.6 * s, z, life: 0.95 + size * 0.15, s0: 5.5 * s, s1: 7 * s, r: rnd(-0.3, 0.3), f0: 0, f1: 13, c: [1, 0.95, 0.9], a0: 1, a1: 0, fade: 0.03 });
   for (let i = 0; i < (LITE ? 10 : 18) * Math.min(2, size); i++) { const a = rnd(0, 6.28), u = rnd(0.3, 1);
     FX.fire.add({ x: x + Math.cos(a) * 0.6, y: y + 0.8, z: z + Math.sin(a) * 0.6, vx: Math.cos(a) * 7 * u * s, vy: rnd(2, 8) * s * 0.6, vz: Math.sin(a) * 7 * u * s, life: rnd(0.35, 0.75), s0: rnd(1, 1.8) * s, s1: rnd(2, 3) * s, c: [1, rnd(0.6, 0.9), 0.5], a0: 1, a1: 0, drag: 4, vr: rnd(-2, 2) }) }
@@ -325,16 +330,18 @@ export function cannonHit(x, y, z, wall) { explosion(x, y - (wall ? 1.8 : 0), z 
   if (wall) for (let i = 0; i < 9; i++) { const t = rnd(0.5, 0.66); FX.puff.add({ x: x + rnd(-1, 1), y: y + rnd(-1, 1), z: z + 1, vx: rnd(-3, 3), vy: rnd(-1, 4), vz: rnd(9, 18), life: rnd(1, 1.9), s0: 1.2, s1: rnd(4, 6.5), c: [t, t * 0.9, t * 0.78], a0: 0.42, a1: 0, drag: 2.3, r: rnd(0, 6.28) }) } }
 /* the big one: on top of explosion(), a white-hot core, an air shockwave, embers, a flat dust ring when near the ground,
    a second pop 0.42 s later and a warm screen flash */
-export function bigBlast(x, y, z, size = 1.6) {
-  explosion(x, y, z, size);
+/* smoke: how much dark smoke stays behind, 0 for none. lean: one of a dozen that go off within a second. Its neighbours are its second pop, so it gets one fireball, no flash over the picture and no rumble of its own */
+export function bigBlast(x, y, z, size = 1.6, smoke = 0.4, lean = false) {
+  explosion(x, y, z, size, { smoke, lean });
   FX.flashS.add({ x, y: y + 1, z, life: 0.16, s0: 6 * size, s1: 9 * size, c: [1, 0.95, 0.85], a0: 1, a1: 0 });
   FX.glow.add({ x, y: y + 1, z, life: 0.22, s0: 9 * size, s1: 6 * size, c: [1, 0.55, 0.2], a0: 0.5, a1: 0 });
-  for (let i = 0; i < (LITE ? 10 : 18); i++) { const a = rnd(0, 6.28), u = rnd(2, 9) * size;
+  for (let i = 0; i < (LITE || lean ? 9 : 18); i++) { const a = rnd(0, 6.28), u = rnd(2, 9) * size;
     FX.lines.add({ p: [x + rnd(-1, 1), y + rnd(1, 2.5), z + rnd(-1, 1)], v: [Math.cos(a) * u, rnd(4, 12), Math.sin(a) * u], len: 0.25, grav: 7, life: rnd(1, 2.1), w: 0.09, c: [1, 0.55, 0.18] }) }
   const gy = GY(x, z); if (y - gy < 4 && gy > -0.5) { 
     for (let i = 0; i < (LITE ? 10 : 16); i++) { const a = i / 16 * 6.28 + rnd(-0.15, 0.15), sp = rnd(7, 12) * size * 0.7;
       FX.puff.add({ x: x + Math.cos(a) * 1.2, y: gy + 0.4, z: z + Math.sin(a) * 1.2, vx: Math.cos(a) * sp, vy: rnd(0.2, 0.8), vz: Math.sin(a) * sp, life: rnd(0.8, 1.3), s0: 1.4 * size, s1: 4 * size, c: STAGE.dust || [0.62, 0.55, 0.48], a0: 0.65, a1: 0, drag: 2.6 }) } }
-  later(0.42, () => { explosion(x + rnd(-2, 2), y + rnd(0, 2), z + rnd(-2, 2), size * 0.55, { debris: false, loud: false }); snd3('boomclose' + (1 + (Math.random() * 3 | 0)), x, y, z, { vol: 0.5, rate: 1.15, ref: 80 }) });
+  if (lean) return;
+  later(0.42, () => { explosion(x + rnd(-2, 2), y + rnd(0, 2), z + rnd(-2, 2), size * 0.55, { debris: false, loud: false, smoke }); snd3('boomclose' + (1 + (Math.random() * 3 | 0)), x, y, z, { vol: 0.5, rate: 1.15, ref: 80 }) });
   snd3('subdrop', x, y, z, { vol: 0.8, ref: 120 }); snd3('debris2', x, y, z, { vol: 0.5, ref: 60 });
   /* 0.5.3: no freeze frame here, it read as a stutter */ SCREEN.flash(Math.min(0.6, 0.12 + size * 0.1));
 }

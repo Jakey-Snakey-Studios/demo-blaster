@@ -151,8 +151,8 @@ export function clearHeavy() { HBL.length = 0; stepHeavy(0) }
 /* a jagged arc between two points: lightning that jumps from machine to machine. The line is broken in the middle, then both halves are, and so on, each time less far off the straight way. In the middle as the eye sees it, so the end by the camera is as jagged as the far one. twigs: how many small ones branch off and end in the air */
 const eye = p => p.distanceTo(cam.position), bent = (a, b, k, times) => { const far = Math.max(eye(a), eye(b), 1); let P = [a, b], j = a.distanceTo(b) * k; for (; times--; j *= 0.56) P = P.flatMap((p, i) => { if (!i) return [p]; const o = P[i - 1], u = eye(o), m = o.clone().lerp(p, Math.min(0.97, u / (u + eye(p)) * rnd(0.88, 1.12))), r = j * eye(m) / far; return [m.add(new THREE.Vector3(rnd(-r, r), rnd(-r, r), rnd(-r, r) * 0.6)), p] }); return P };
 const spark = (P, col, w, life) => { for (let i = 1; i < P.length; i++) { const A = P[i - 1].toArray(), B = P[i].toArray(); FX.beams.add({ A, B, life, w: -w, c: col, a: 0.8 }); FX.beams.add({ A, B, life: life * 0.8, w: -w * 0.3, c: [1, 1, 1], a: 1 }) } };
-export function arc(a, b, col = [0.6, 0.9, 1], w = 0.35, twigs = 0) {
-  const far = a.distanceTo(b), P = bent(a, b, 0.09, far > 12 ? 4 : far > 2.5 ? 3 : 2), life = rnd(0.09, 0.15); spark(P, col, w, life);
+export function arc(a, b, col = [0.6, 0.9, 1], w = 0.35, twigs = 0, life = rnd(0.09, 0.15)) {
+  const far = a.distanceTo(b), P = bent(a, b, 0.09, far > 12 ? 4 : far > 2.5 ? 3 : 2); spark(P, col, w, life);
   for (let i = 0; i < twigs; i++) { const n = 2 + Math.random() * (P.length - 5) | 0, p = P[n], r = far * 0.14; spark(bent(p, p.clone().add(new THREE.Vector3((b.x - a.x) * 0.1 + rnd(-r, r), (b.y - a.y) * 0.1 + rnd(-r, r), (b.z - a.z) * 0.1)), 0.16, 2), col, w * 0.55, life * 0.8) }
 }
 /* molten marks: glowing spots that cool where a beam has passed over the ground */

@@ -4,10 +4,10 @@ import { THREE, S } from './core.js';
 import { LT } from './light.js';
 import { AIR, FXS } from './fx.js';
 export const NIGHT = { on: false };
-const SKY = { day: null, night: null }, LAMPS = [], RED = [], CITY = { value: 0 }; let now = null, t = 0;
+const SKY = { day: null, night: null, storm: null }, LAMPS = [], RED = [], CITY = { value: 0 }; let now = null, t = 0;
 /* the night sky comes in after the game has started, so it makes nobody wait. A night street that starts before it is here gets it the moment it arrives */
 export function sky(k, tex) { SKY[k] = tex; if (now) mood(now) }
-export function mood(lt) { now = lt; NIGHT.on = !!lt.night; const q = NIGHT.on && SKY.night || SKY.day; if (q && S.background !== q) S.background = S.environment = q;
+export function mood(lt) { now = lt; NIGHT.on = !!lt.night; const q = NIGHT.on && SKY.night || lt.over && SKY.storm || SKY.day; if (q && S.background !== q) S.background = S.environment = q;
   S.backgroundIntensity = lt.bg ?? 0.55; S.environmentIntensity = lt.env ?? 0.7; S.fog?.color.set(lt.fog ?? 0xb98f78); AIR.k = lt.air || null; /* the smoke and dust of the effects library, and the dust on the way in */ FXS?.tint.splice(0, 3, ...(lt.air || [1, 1, 1])); globalThis.document?.body?.classList.toggle('night', NIGHT.on); CITY.value = NIGHT.on ? 1 : 0 }
 /* the city behind the street: its windows light up after dark. The pictures know where the glass is (the smooth part, asked from the picture itself, without the look library's wear in it), and a cell is one of its windows. grid: how many it has across and up */
 export function city(m, grid = [12, 12]) { m.customProgramCacheKey = () => 'city'; m.onBeforeCompile = s => { s.uniforms.uCity = CITY; s.uniforms.uCell = { value: new THREE.Vector2(...grid) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCity;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCity=position;');

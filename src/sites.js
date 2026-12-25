@@ -4,7 +4,13 @@
 const W = 0xffffff, GREY = 0xc4bdb8, COOL = 0xc3ccd2, WARM = 0xe8d6cc, OLIVE = 0xd4d9c8, B = (skin, nx, fl, tint = W, o = {}) => ({ skin, nx, fl, tint, ...o });
 export const LIGHT = { morning: { name: 'Morning', sun: [0xffc892, 4.4, -62, 36, 25], sky: 0.9 }, noon: { name: 'Midday', sun: [0xffeedb, 4.3, 48, 48, 38], sky: 3.6 }, sunset: { name: 'Sunset', sun: [0xffa566, 4.8, -58, 24, 30], sky: 0.5 },
   /* night: the sun is the moon. bg and env: how bright the sky is and how much light it gives. sky: which part of it is behind the street, skyLight: which part lights it (the blue one). air: what dust and smoke are multiplied by. glow: how many windows are lit */
-  night: { name: 'Night', sun: [0xa9c2ff, 1.9, -40, 46, 34], sky: 5, skyLight: 2.2, night: 1, bg: 0.42, env: 0.78, fog: 0x1b2536, air: [0.38, 0.42, 0.54], glow: 0.42 } };
+  night: { name: 'Night', sun: [0xa9c2ff, 1.9, -40, 46, 34], sky: 5, skyLight: 2.2, night: 1, bg: 0.42, env: 0.78, fog: 0x1b2536, air: [0.38, 0.42, 0.54], glow: 0.42 },
+  /* rain: how hard it comes down (rain.js). over: clouds from end to end. drops: the colour of the rain in this light */
+  storm: { name: 'Storm', sun: [0xc6d3e0, 1.25, -44, 58, 36], sky: 4.6, over: 1, rain: 1, bg: 0.4, env: 0.92, fog: 0x7b848c, air: [0.6, 0.64, 0.7], glow: 0.3, drops: [0.6, 0.68, 0.76] },
+  stormnight: { name: 'Night Storm', sun: [0xa9c2ff, 1.35, -40, 46, 34], sky: 5, skyLight: 2.2, night: 1, rain: 1, bg: 0.3, env: 0.68, fog: 0x18202e, air: [0.34, 0.38, 0.5], glow: 0.5, drops: [0.3, 0.37, 0.48] } };
+/* a run that goes round again meets other weather: every lap moves each street one step along this ring */
+const RING = ['noon', 'storm', 'morning', 'sunset', 'night', 'stormnight'];
+export const lapLight = (light, lap) => lap ? RING[(RING.indexOf(light) + lap) % RING.length] : light;
 const brown = [B('r', 5, 5, GREY), B('t', 6, 6), B('p', 4, 7), B('r', 6, 5, COOL)], brown2 = [B('t', 5, 6, OLIVE), B('p', 7, 5), B('r', 4, 8), B('t', 5, 6)];
 const works = [B('f', 7, 4), B('f', 4, 6, GREY, { gap: 1.5 }), B('f', 8, 4, WARM, { gap: 1.5 })], works2 = [B('f', 6, 5, COOL), B('k', 6, 4), B('f', 7, 5)], works3 = [B('f', 9, [4, 7, 4]), B('t', 4, 6, OLIVE, { gap: 1 }), B('f', 6, 5, GREY)];
 const park = [B('k', 8, 5), B('u', 6, 6, W, { gap: 4 }), B('t', 4, 5, W, { gap: 1.5 })], park2 = [B('u', 5, 6), B('k', 7, 6, W, { gap: 1.5 }), B('a', 5, 8, W, { gap: 1.5 })];
@@ -84,13 +90,8 @@ export const rowOf = text => text.split(' ').map(w => { const [, g, k, n, keep] 
 for (const s of [...three, ...four, ...DRAFTS]) s.straight = 1; for (const s of four) s.fuse = 1; CHAINS.push(...three, ...four);
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
 const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
-/* news: the headline and the line under it, shown before the first street of a district. end: the same for a run that ends there. DRAFT wording, for the story "Wrong Address" (a demolition worker sent to the wrong planet): Jacob picks the story and the words */
-export const DISTRICTS = [
-  { name: 'Suburbs', news: ['Giant Robot Lands In Suburbs', 'It says it is here about the demolition.'], end: ['Robot Shuts Down On Front Lawn', 'The neighbours ask who will collect it.'] },
-  { name: 'Old Town', news: ['Nobody Ordered A Demolition', 'City Hall is still looking for the paperwork.'], end: ['Robot Shuts Down In Old Town', 'City Hall has no form for this.'] },
-  { name: 'Docks', news: ['Robot Asks For A Signature', 'Nobody stayed long enough to sign.'], end: ['Robot Shuts Down At The Docks', 'It never did get that signature.'] },
-  { name: 'Downtown', news: ['Mayor Will Sign Anything', 'The robot cannot read the handwriting.'], end: ['Robot Shuts Down Downtown', 'It gets a parking ticket.'] },
-  { name: 'Army Base', news: ['Army Sends A Complaint', 'It is being delivered by tank.'], end: ['Robot Shuts Down At Army Base', 'The army marks it Return To Sender.'] }];
+/* the names of the districts. What the news says about them is in story.js */
+export const DISTRICTS = ['Suburbs', 'Old Town', 'Docks', 'Downtown', 'Army Base'].map(name => ({ name }));
 /* behind the traffic of the bonus street, one for each district. Seen from above, so nothing taller than six floors is needed */
 export const JAMS = [
   { light: 'noon', row: [G('t', 5, 4, OLIVE, 0), G('p', 5, 4, WARM), G('r', 4, 5, GREY), G('p', 4, 4), G('t', 5, 4)] },
@@ -98,8 +99,6 @@ export const JAMS = [
   { light: 'sunset', row: [G('f', 7, 4, W, 0), G('t', 4, 5, OLIVE), G('f', 6, 5, WARM), G('f', 6, 4, GREY)] },
   { light: 'noon', row: [G('c', 5, 6, W, 0), G('i', 4, 6), G('b', 5, 6, COOL), G('a', 4, 6), G('e', 5, 6)] },
   { light: 'night', row: [G('d', 5, 6, GREY, 0), G('j', 5, 6), G('c', 4, 6), G('g', 4, 6), G('d', 5, 6)] }];
-/* the second time round, and every time after that */
-export const LAPS = [['Wrong Planet, Robot Admits', 'It would like to finish the job anyway.'], ['Robot Starts Another Shift', 'Builders promise tougher walls.']];
 export const RAMPS = [
   ramp('morning', [G('p', 4, 3, W, 0), G('r', 5, 4, GREY, 3), G('t', 4, 3, OLIVE, 3), G('p', 5, 4, WARM, 3)]),
   ramp('morning', [G('t', 4, 4, W, 0), G('r', 3, 5, COOL, 2.4), G('g', 5, 5, W, 2.4), G('p', 4, 4, W, 2.4), G('t', 3, 5, OLIVE, 2.4)]),
@@ -108,13 +107,13 @@ export const RAMPS = [
   ramp('sunset', [G('t', 5, 6, W, 0), G('p', 4, 7, WARM), G('k', 6, 4), G('r', 4, 6), G('j', 4, 7)]),
   ramp('sunset', [G('p', 4, 6, W, 0), G('r', 4, 7, GREY), B('g', 7, [6, 10, 6], W, { gap: 2.4 }), G('t', 4, 7, OLIVE), G('p', 3, 6)]),
   ramp('morning', [G('f', 6, 4, W, 0), chimney(12, 2.6), G('f', 5, 5, WARM, 2.6), G('u', 5, 5, W, 3.5), G('f', 4, 4, COOL)]),
-  ramp('noon', [G('k', 6, 5, W, 0), G('f', 6, 5, GREY), chimney(12, 2.6), chimney(10, 2.6), G('f', 6, 4, W, 2.6)], { zoom: 0.93 }),
+  ramp('storm', [G('k', 6, 5, W, 0), G('f', 6, 5, GREY), chimney(12, 2.6), chimney(10, 2.6), G('f', 6, 4, W, 2.6)], { zoom: 0.93 }),
   ramp('sunset', [G('f', 5, 5, COOL, 0), G('u', 6, 6, W, 3.5), B('w', 3, 9, W, { gap: 3 }), B('f', 9, [4, 7, 4], W, { gap: 4 })]),
   ramp('noon', [G('a', 4, 8, W, 0), G('i', 5, 9), G('b', 4, 7, COOL), G('d', 5, 8), G('c', 4, 9)]),
   ramp('sunset', [G('e', 5, 8, W, 0), G('j', 4, 9), B('b', 6, [7, 11], W, { gap: 1.6 }), G('g', 4, 8), G('i', 4, 9)]),
   ramp('sunset', [G('c', 5, 9, W, 0), B('i', 9, [7, 13, 7], W, { gap: 2.4 }), G('e', 5, 9, W, 2.4), G('a', 4, 8)], { zoom: 0.96 }),
   ramp('night', [G('k', 7, 4, W, 0), G('j', 5, 6), B('w', 3, 9, W, { gap: 3 }), G('d', 5, 6, GREY, 4), G('k', 5, 5)]),
-  ramp('night', [G('j', 5, 7, GREY, 0), G('u', 5, 6, W, 3.5), G('d', 5, 8, GREY), chimney(12, 2.6), G('j', 5, 7, W, 2.6)]),
+  ramp('stormnight', [G('j', 5, 7, GREY, 0), G('u', 5, 6, W, 3.5), G('d', 5, 8, GREY), chimney(12, 2.6), G('j', 5, 7, W, 2.6)]),
   ramp('night', [G('d', 5, 8, GREY, 0), B('j', 10, [6, 9, 12, 9], W, { gap: 2.4 }), G('d', 5, 9, GREY, 2.4)], { zoom: 0.9 })];
 const pick = a => a[Math.random() * a.length | 0];
 /* a new street every time */

@@ -68,14 +68,21 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 - **Damage grid** (`RULE.zones`, `building.js`): a building is a grid of parts, up to 4 by 4 (`zoneAt`, `parts`). A fresh part counts 1, an open one 0.25, and `need()` is about 62% of the grid plus one a lap. `goDown()` picks the way it goes: even hits drop it, one side topples it, an open middle row lets the top come down on the rest. `bare()`: with nothing left of the ground floor it comes down anyway. Shooting only low costs about two and a half times the shells.
 - **Army** (`src/army.js`): people, cars, rooftop gunners, helicopters, tanks. They come in from beyond the picture (`edge`), shoot from cover, and run for it when the last building goes (`fleeArmy`). They hurt through `hurt()` in `main.js`; armour carries over from street to street.
 - **Camera:** `walkIn()` and `travel()` bring the robot in out of the dust (it looks up at a landmark first), `lean()` follows the sight softly, `slump()` is the end. The step bob and shake follow the Screen Shake switch, and players whose system asks for less motion start with both off.
-- **Story** (draft, "Wrong Address", Jacob picks): `news()` shows a headline before each district over the player's own helicopter picture (`photo()`), `LAPS` has the later rounds, and each district's `end` is the last headline on the results. All words are in `DISTRICTS` and `LAPS`.
+- **Story** (two drafts, Jacob picks): `news()` shows a headline before each district over the player's own helicopter picture (`photo()`), `laps` has the later rounds, and each district's `end` is the last headline on the results. Since 0.19.0 all words are in `story.js`.
 - `node tools/qa/rampsim.mjs [tough 0-3] [skill 0-1] [low]` plays all fifteen streets without a graphics card and reports a building that counts as down but still stands. `armysim.mjs` does the same for the army.
 
 ## Broad Buildings (0.13.0)
 More than four bays wide is too broad to lean over in one piece: the columns give way one after another from the low side (`wave` in `fall.js`), and the upper floors stop being held after that. Before this fix a landmark hit on one side counted as down and kept standing.
 
 ## Collapse Film (0.14.0)
-`cine()` cuts to the road in front of the last building of a street and slows the moment down (`slowed()`); a new pull of the trigger ends it after half a second. Aim is never taken away while something can still be shot. `panTo()` turns the view a little along a chain. Setting: Collapse Camera.
+`cine()` cuts to the road in front of the last building of a street and slows the moment down (`slowed()`); a new pull of the trigger ends it after half a second. Aim is never taken away while something can still be shot. `panTo()` turns the view a little along a chain. Setting: Film Camera (`cine`; until 0.18.0 it was called Collapse Camera).
+
+## Landing, Lift-Off And Storms (0.19.0)
+- **Films** (`drop.js` has the sums, `DROP` in `main.js` draws them): `enter()` starts the first street of every lap with the robot coming down. The long way (`FULL`, with the card) plays once on a device (store key `landed`), after that the short one. `film(2, RISE, STORY.up, then)` is the way up after the last district's bonus street. A pull of the trigger skips to the landing, or to the end of the way up. `TR.t` stays at 0 while one runs, so everything that waits for the robot to walk in waits for this too.
+- `REST` is the rest of the city and `HAZE` a wall of haze round the eye up to the horizon. Both only show during a film.
+- **Words**: all of them are in `story.js`: headlines, endings, later laps, both cards and what is found in the landmarks. Two drafts, `address` (Wrong Address) and `parts` (Missing Parts). The last line of the file picks the one that plays; `?story=parts` or `?story=address` in the address of the test page shows either. The story and its words are Jacob's call.
+- **Storms**: `LIGHT.storm` and `LIGHT.stormnight` in `sites.js`; `rain.js` has the rain, the lightning and the thunder, `ground.js` the wet road (`WET`). `lapLight()` gives every later lap other weather. Rain and drops are one draw call each. With Screen Shake off a bolt flashes once, softly.
+- Tests switch the films off (`cap60` in `gpu.mjs` sets `window.__nofilm`). `tools/qa/touch.mjs` is the one that films them: `ONLY=down,up,storm,look,cost`.
 
 ## Lighting (0.13.0)
 `lib/jss-look.js` 0.8.0 (softer glow) and `lib/jss-light.js` (patches of firelight on walls and rubble, `src/light.js`), both from the studio's lighting session. Jacob said yes to them for the test page only.

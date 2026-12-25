@@ -9,7 +9,7 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const { THREE } = await import('../../src/core.js'), B = await import('../../src/building.js'), F = await import('../../src/fx.js'), T = await import('../../src/tower.js'), { stepWreck } = await import('../../src/wreck.js'), { CHAINS, DRAFTS, place } = await import('../../src/sites.js'), g = await import('../../src/ground.js');
 g.buildGround(); for (const k of ['boom', 'fire', 'smoke', 'puff', 'flashS', 'glow', 'lines', 'beams', 'ebolts', 'pbeam', 'chunks', 'scorch', 'rings', 'blobs']) F.FX[k] = { add() { }, step() { }, clear() { } };
 const J = f => JSON.parse(fs.readFileSync(new URL('../../assets/' + f, import.meta.url))); B.bareModules({ ...J('apartment.json'), ...J('factory.json') });
-const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52), D = [...CHAINS, ...DRAFTS][+process.env.STREET || 0] /* 12 and up: the drafts */; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4, straight: !!D.straight });
+const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52), D = [...CHAINS, ...DRAFTS][+process.env.STREET || 0] /* 12 and up: the drafts */; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4, straight: !!D.straight, fuse: !!D.fuse });
 /* one round: L is a list like ['2R', '0L'], or null for wild shooting */
 function round(L) {
   B.clearBuildings(); T.clearTowers(); F.clearPops(); g.resetGround(); for (const b of place(D.s[0].row)) B.addBuilding({ z: -5, nz: 3, ...b }); B.indexBare(); T.raiseTowers();
@@ -19,7 +19,11 @@ function round(L) {
   B.ON.topple = (P, n, x, y) => { for (let i = 0; i < 3; i++) F.later(i * .1, () => B.blastBays(V(x + P.tip * 1.2, Math.max(2, y * (.92 - i * .25)), n.z - .6), 3, V(0, 0, 1), 1.1, 2)) };
   const busy = () => B.falling() > 0 || B.BLD.some(b => b.going && !b.down);
   const sim = s => { for (let t = 0; t < s; t += 1 / 30) { B.stepBuildings(1 / 30); T.stepTowers(1 / 30, g.groundY, () => -4, () => { }, stepWreck); F.stepFX(1 / 30); if (busy()) idle = 0; else if ((idle += 1 / 30) > .6) run = 0 } };
-  while (shells > 0 || L?.[k]?.startsWith('+')) {
+  /* 3F sets building 3 on fire and goes on at once, W waits until something falls, so 3F,W,+1L is a free shell while 3 comes down */
+  B.ON.burn = b => log.push(id(b) + '~');
+  while (shells > 0 || L?.[k]?.startsWith('+') || L?.[k] === 'W') {
+    if (L?.[k] === 'W') { k++; for (let q = 0; q < 60 && !busy(); q++) sim(0.2); if (!L[k]?.startsWith('+')) { for (let q = 0; q < 40 && busy(); q++) sim(0.5); sim(1) } continue }
+    if (L?.[k]?.endsWith('F') && !L[k].startsWith('+')) { const b = B.BLD[parseInt(L[k++])]; if (b.down) continue; shells--; const p = V(b.x + b.nx * 1.5, Math.min(b.fl * 3 - 1.5, 11), b.z); B.blastBays(p, 2, V(0, .1, 1)); B.blastBays(p, 3.1, V(0, .1, 1), 1.35, 1.5); if (!B.kindle(b, p)) log.push('(does not burn)'); sim(0.6); continue }
     if (B.BLD.some(b => b.keep && (b.down || b.going))) break; const up = B.BLD.filter(b => !b.down && !b.keep); if (!up.length) break; let b, side, free = false;
     if (!L) { b = up[Math.random() * up.length | 0]; side = Math.random() < .5 ? -1 : 1 } else { if (k >= L.length) break; const s = L[k++]; free = s.startsWith('+'); b = B.BLD[parseInt(s.replace('+', ''))]; side = s.endsWith('R') ? 1 : -1; if (b.down) continue; if (free && !busy()) log.push('(not free)'), free = false }
     if (!free) shells--; const mid = b.x + b.nx * 1.5;
@@ -27,6 +31,7 @@ function round(L) {
     else { const x = mid + side * b.nx * (L ? 1 : Math.random()) * 1.2, y = L ? 2 : 1 + Math.random() * 6, p0 = V(x, y, b.z), far = p0.distanceTo(eye); /* a wall already shot open still counts as that building, as in the game */ let h = B.rayBays(eye, p0.clone().sub(eye).normalize()); if (!h || h.t > far + 0.8) h = { t: far, p: p0, o: { b } }; if (h) { B.blastBays(h.p, 2, V(0, .1, 1)); B.blastBays(V(h.p.x, h.p.y, h.p.z - .4), 3.1, V(0, .1, 1), 1.35, 1.5); if (h.p.y < B.LOW) B.crack(h.o.b, h.p.x) } }
     if (L && L[k]?.startsWith('+')) { sim(0.75); continue } sim(1.2); log.push('|'); for (let q = 0; q < 40 && busy(); q++) sim(1); sim(1)
   }
+  for (let q = 0; q < 60 && (B.burningDown() || busy()); q++) sim(0.5);
   const lost = B.BLD.some(b => b.keep && (b.down || b.going)), goals = B.BLD.filter(b => !b.keep), down = goals.filter(b => b.down).length, flat = !lost && down === goals.length; if (flat) bill += shells * 5e6;
   return { down, of: goals.length, lost, flat, best, shells, bill: +(bill / 1e6).toFixed(1), air: B.hanging(9).length, who: B.hanging(9).slice(0, 4).map(h => h.join('/')).join(' '), log: log.join(' ') }
 }

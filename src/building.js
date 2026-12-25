@@ -102,7 +102,9 @@ function settle(list, depth) { const next = []; for (const o of list) { if (o.pa
 function crumble(o) { const N = o.M.n, L = at(o.b, o.role, o.f, o.i - 1), Rr = at(o.b, o.role, o.f, o.i + 1), wide = o.role === 'front' || o.role === 'side'; for (let i = 0; i < N; i++) { const sx = o.M.seeds[i][0], held = wide && ((sx < -0.75 && L && L.gone < 8) || (sx > 0.75 && Rr && Rr.gone < 8)); if (!held || Math.random() < 0.3) drop(o, i, _p.set(rnd(-1, 1), rnd(-2, 0.5), rnd(-0.5, 2.5)), Math.random() < 0.8, 4) } touch(o); FX.puff.add({ x: o.c.x, y: o.c.y, z: o.c.z + 0.6, vy: -1, life: 1.4, s0: 1.5, s1: 4, c: [0.5, 0.44, 0.38], a0: 0.35, drag: 1 }); snd3('debris', o.c.x, o.c.y, o.c.z, { vol: 0.5 }) }
 /* load-screen warm-up: one of every chunk, drawn once, so nothing compiles or uploads mid-fight */
 export function warmChunks() { const m = new THREE.Matrix4(); for (const k in MOD) for (let i = 0; i < MOD[k].n; i += 6) launch(k + i, m.makeTranslation(rnd(-6, 6), rnd(3, 12), 4), V(0, 1, 0), 3, new THREE.Color(1, 1, 1)) }
-export const ON = { fall() { }, land() { }, topple() { }, down() { }, creak() { }, hold() { }, tip() { } };
+export const ON = { fall() { }, land() { }, topple() { }, down() { }, creak() { }, hold() { }, tip() { }, burn() { } };
+/* kinds with no rooms to burn */
+export const BARE = new Set(['stack', 'park', 'site', 'tower']);
 export let onOpen = () => { }; export const setOnOpen = f => { onOpen = f };
 /* ---- what holds it up ----
    A part of a building fails at the floor where its front columns and its front wall are mostly gone. Everything above comes down; the floors below stay up.
@@ -139,6 +141,12 @@ export function sideOut(b, x) { const m = (b.side || 0) + (x === undefined ? 0 :
 export function crack(b, x, wait = 0.35, n = RULE.power || 1) { if (b.down || b.going) return; b.cracks = (b.cracks || 0) + n; b.side = (b.side || 0) + x - b.x - b.nx * 1.5; if (RULE.straight) (b.hits ??= [0, 0])[x < b.x + b.nx * 1.5 ? 0 : 1] += n; if (b.cracks < need(b)) return; b.going = true; b.plumb = even(b); ON.creak(b.secs[0], 0); later(wait, () => RULE.zones ? goDown(b) : fail(b, b.secs.filter(up), 0, b.plumb ? 'down' : sideOut(b))) }
 /* Chain Reaction from area three on: a big one shot as often on its left as on its right drops straight down and touches nobody. x: as it would be after one more shell there */
 export function even(b, x) { if (!RULE.straight || RULE.zones || need(b) < 2) return false; const h = [...b.hits || [0, 0]]; if (x !== undefined) h[x < b.x + b.nx * 1.5 ? 0 : 1]++; return h[0] > 0 && h[0] === h[1] }
+/* Chain Reaction, area four: a shell above the ground floors sets a building on fire for good. That counts as one crack, so any push takes it along from then on, and FUSE seconds later it drops straight down and touches nobody. */
+export const FUSE = 7, burnable = b => !!RULE.fuse && !b.keep && !b.out && !b.down && !b.going && !b.fuse && !BARE.has(b.kind);
+export function kindle(b, p) { if (!burnable(b)) return false; b.fuse = 1; b.cracks = (b.cracks || 0) + 1; ON.burn(b, p); const up2 = () => !b.going && !b.down;
+  later(FUSE - 1.6, () => { if (up2()) ON.creak(b.secs[0], 1) }); later(FUSE, () => { if (!up2()) return; b.going = b.burnt = true; ON.creak(b.secs[0], 0); later(0.35, () => fail(b, b.secs.filter(up), 0, 'down')) }); return true }
+/* something is still burning down */
+export const burningDown = () => BLD.some(b => b.fuse && !b.down);
 /* with open ground between them, a building that must stay is never reached by accident */
 const spare = (b, L, tip) => { const q = tip && beside(b, tip); if (!q || !q.n.keep) return false; const x0 = b.x + Math.min(...L.map(c => c.a)) * 3, x1 = b.x + Math.max(...L.map(c => c.a + c.n)) * 3; return (tip > 0 ? q.n.x - x1 : x0 - q.n.x - q.n.nx * 3) > 5 };
 const beside = (b, d) => { let best = null; for (const n of BLD) { if (n === b || !n.secs.some(up)) continue; const gap = d > 0 ? n.x - b.x - b.nx * 3 : b.x - n.x - n.nx * 3; if (gap > -1 && gap < 16 && (!best || gap < best.gap)) best = { n, gap } } return best };

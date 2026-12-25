@@ -63,7 +63,20 @@ export const DRAFTS = [
   street('f1', 'Both At Once', 'noon', 1, [38e6, 16e6], 'One shell. The rest are free while something is falling, so work both sides at once.', [thin('i', 8, W, 0), B('j', 4, 6, W, { gap: 2 }), thin('g', 8), stay(thin('t', 6)), thin('r', 8, GREY), B('d', 4, 6, W, { gap: 2 }), thin('a', 9)]),
   /* two to keep: the slim one behind a big neighbour on either side, the big one at the end of the long chain */
   street('f2', 'Last Call', 'sunset', 4, [21e6, 11e6], 'Two to keep. The big one can take a hit, the slim one cannot.', [thin('i', 9, W, 0), B('g', 4, 6, W, { gap: 2 }), stay(thin('t', 6, OLIVE)), B('d', 4, 5, W, { gap: 2 }), chimney(10), thin('r', 7, GREY, 12), thin('j', 8), stay(B('p', 4, 6, WARM, { gap: 2 }))])];
-for (const s of [...three, ...DRAFTS]) s.straight = 1; CHAINS.push(...three);
+/* area four: fire. A shell above the ground floors sets a building alight. It gives way to any push, and seven seconds later it drops straight down. tools/qa/chain.mjs plays it: 3F lights building 3, W waits until it comes down. Working names */
+const four = [
+  /* between two homes there is no safe side to push to */
+  street('g1', 'Slow Burn', 'noon', 3, [10e6, 6e6], 'Shoot it up high and it burns. A few seconds later it drops straight down.', [thin('i', 8, W, 0), stay(thin('t', 6)), thin('g', 7), stay(thin('r', 6, GREY)), thin('j', 8)]),
+  /* a home at each end: the chain has to stop somewhere */
+  street('g2', 'Firebreak', 'sunset', 2, [12e6, 7e6], 'A home at each end. Burn a gap, let it come down, then push towards it.', [stay(thin('t', 6, OLIVE, 0)), thin('c', 8), thin('g', 7), thin('i', 7), thin('a', 8), stay(thin('r', 6))]),
+  /* straight down by hand takes two shells each, and there are three */
+  street('g3', 'One Shell Each', 'morning', 3, [18e6, 9e6], 'Big ones burn as well as small ones. One shell is enough.', [B('j', 4, 5, W, { gap: 0 }), stay(thin('p', 6)), B('g', 4, 7, W, { gap: 2 }), stay(thin('t', 6, OLIVE)), thin('c', 8), thin('i', 9)]),
+  /* one side may lean on the big home, the other side needs a gap */
+  street('g4', 'Pick A Side', 'noon', 3, [8e6, 5e6], 'The big home can take one hit. The other side needs a gap.', [stay(thin('r', 6, GREY, 0)), thin('j', 8), thin('g', 7), stay(B('p', 4, 6, W, { gap: 2 })), thin('i', 7), thin('c', 7), stay(thin('t', 6))]),
+  /* two paid shells: the cracks have to be free ones, while the burnt one comes down */
+  street('g5', 'Long Fuse', 'sunset', 2, [11e6, 5e6], 'Two shells, but everything is free while a building comes down.', [stay(thin('t', 6, W, 0)), thin('a', 8), B('g', 4, 5, W, { gap: 2 }), B('j', 4, 5, W, { gap: 2 }), thin('i', 8), stay(thin('r', 6, GREY))]),
+  street('g6', 'Fire Line', 'sunset', 5, [27e6, 14e6], 'Three homes, two halves. Only the big one can take a hit, and only once.', [stay(thin('r', 6, W, 0)), thin('c', 8), B('g', 4, 5, W, { gap: 2 }), thin('j', 8), stay(B('p', 4, 6, W, { gap: 2 })), thin('i', 8), B('d', 4, 6, W, { gap: 2 }), thin('a', 8), stay(thin('t', 6, OLIVE))].map(b => ({ ...b, gap: Math.min(b.gap, 1.6) })))];
+for (const s of [...three, ...four, ...DRAFTS]) s.straight = 1; for (const s of four) s.fuse = 1; CHAINS.push(...three, ...four);
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
 const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
 /* news: the headline and the line under it, shown before the first street of a district. end: the same for a run that ends there. DRAFT wording, for the story "Wrong Address" (a demolition worker sent to the wrong planet): Jacob picks the story and the words */

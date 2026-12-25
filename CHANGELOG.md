@@ -1,13 +1,41 @@
 # Changelog
 
-## 0.12.0 Rampage Run (24 Dec 2026, new look test page)
+## 0.14.0 Leave That One (in the works)
+- Chain Reaction, area three: six streets where a building has to stay standing. Each one asks for something else: push away from it, let a big building stop the chain, let it take one hit, use what is short and what is tall.
+- New there: crack a big building as often on its left as on its right and it drops straight down. It touches nobody and pays three times. The finale is The Tall One, thirteen floors between two homes.
+- A building that has to stay has lit windows. They go dark as its walls break, half of them when another building hits it, and all of them if it falls.
+- When the last building of a street goes, the view cuts to the road in front of it and everything slows for a moment. Aim is never taken away while something can still be shot. A shot ends it, and it can be turned off under Settings.
+- When one building hits the next, the view turns a little that way, so a long chain is one slow look along the street.
+- No luck in it: rubble sliding along the road no longer pushes the next building over, and the open lots on Two Towers and Smoke Signals are wide enough that the right opening works every time.
+
+## 0.13.0 They Shoot Back (in the works)
+- Rampage Run is now a trip through the city: five districts of three streets each, the last with a landmark. Fifteen new streets and three new building fronts.
+- A building is a grid of parts, and most of them have to be blown open before it goes. Shooting only the ground floor takes more than twice as many shells. The columns at street level show how much they have left, and the building stands on them until the last one goes. The label over it says how many hits are left.
+- How it goes depends on where you hit it: evenly and it drops straight down, on one side and it topples, through the middle and the top comes down on the rest.
+- Shells never run out. Police cars, officers, soldiers, rooftop gunners, helicopters and tanks shoot back, and a shell, a blast or a falling building wrecks them. The run is over when the robot's armour is gone. When the last building of a street goes, whoever is left runs for it.
+- The robot walks into every street out of the dust. Where a landmark stands it looks up at it first. When its armour is gone it sinks and its head drops.
+- A news flash before every new district tells the story so far (first draft of the words), over a helicopter picture of the street you just flattened. When the armour gives out, the results carry the last headline.
+- The view follows the sight softly, so a light gun jumping from side to side no longer throws the street about.
+- Four new upgrades: Quick Loader, Armour Plate, Field Repairs and Flying Scrap, which sends every wrecked car and tank into the building behind it. There are always three to choose from, however long the run. The best run is kept however it ends. The upgrade screen stamps the street as done.
+- The street carries on past both ends of the picture. Glass and concrete fronts break open to concrete, brick ones to brick.
+- Officers and soldiers go round the vehicles on the road, and somebody new is always on the way.
+- Fixed: the first street with a crane no longer stops for most of a second when it appears.
+- Fixed: a burnt-out car or bus comes to rest on its wheels, its roof or its side, never on its nose.
+- Fixed: a slab of wall no longer hangs in the air after a stepped tower comes down.
+- Fixed: a broad landmark pushed over from one side could count as down and still stand there. It now goes over column by column and hits what is beside it.
+- Chain Reaction, area two: six new streets with the new fronts. Two water towers, three smokestacks and a nine-building finale.
+- New lighting: burning walls and rubble light up what is around them, and the glow is softer.
+- Controller: left stick aims, right trigger or A fires, Start pauses.
+- Loads about a quarter less: street props and furniture use pictures that fit their size on screen.
+
+## 0.12.0 Rampage Run (in the works)
 - A new way to play, first on the title screen: the six streets back to back. Shells you save come with you, and every flat street brings a few more.
 - After each street, shoot one of three upgrades: Bigger Blast, Hotter Fires, Heavier Falls, Extra Shells or Bigger Bill.
 - Every time round the six streets the buildings are reinforced and take one more crack. The run is over when the shells are gone and something still stands.
 - With Hotter Fires, a fire can bring a building down after your last shell.
 - The sound of a chain climbs a whole tone with every building, in every mode.
 
-## 0.11.1 Menus And Messages (24 Dec 2026, new look test page)
+## 0.11.1 Menus And Messages (in the works)
 - Warnings look and sound like warnings: hazard tape, a blink and an alert. New ones for the last shell and for a building that has to stay.
 - The loading bar follows the files that have really arrived and the setup after them, says what it is doing, and offers Try Again if a file never comes.
 - Titles and messages are set in Bungee.
@@ -16,7 +44,7 @@
 - Fixed: the shell counter could show the last street's shells, jobs with a building to keep mixed up two labels, and no damage at all still earned a star.
 - Wording: the crane briefing no longer gives a wrong number of hits, and the Gravity Beam runs out of throws, not shots.
 
-## 0.11.0 Burning Buildings (24 Dec 2026, second test page, next-look/)
+## 0.11.0 Burning Buildings (24 Dec 2026)
 - A shell sets the room it opens on fire. The fire grows, climbs and spreads to the rooms beside it, windows burst, and smoke rises from the building.
 - Things inside go up over time: a flare-up, then a blast that blows out more of the wall. Up to five a building, the last one bigger.
 - Fires follow a building down and burn on in the heap.
@@ -25,7 +53,7 @@
 - Smokestacks topple whole, land across the roofs, knock every building they reach and snap where they hang.
 - A stage ends about a second after the last big piece is down.
 
-## 0.10.2 New Look, New Dust (24 Dec 2026, second test page, next-look/)
+## 0.10.2 New Look, New Dust (in the works, not on the test page)
 - The studio's shared look: contact shadows where things meet, light wear on walls and metal, clean window glass.
 - New fire, smoke and dust pictures. Blasts are as big as before; dust boils up in uneven heaps.
 - Shadows rest a few seconds after the rubble settles.

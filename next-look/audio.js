@@ -1,6 +1,6 @@
 /* recorded sounds only (Sonniss GDC bundles, via Bunker Zero's mastered set) */
 import { cam } from './core.js';
-const NAMES = ['blast1', 'blast2', 'blast3', 'blast4', 'bigboom', 'boomclose1', 'boomclose2', 'boomclose3', 'carboom', 'collapse', 'debris', 'debris2', 'subdrop', 'ambwind', 'ambfire', 'walkerstep', 'creak', 'glass', 'spray', 'rumble', 'scrap', 'beamfire', 'beamloop', 'whoosh', 'strikeslam', 'howitzer', 'clunk', 'uiclick', 'uihover', 'warn'];
+const NAMES = ['blast1', 'blast2', 'blast3', 'blast4', 'bigboom', 'boomclose1', 'boomclose2', 'boomclose3', 'carboom', 'collapse', 'debris', 'debris2', 'subdrop', 'ambwind', 'ambfire', 'walkerstep', 'creak', 'glass', 'spray', 'rumble', 'scrap', 'beamfire', 'beamloop', 'whoosh', 'strikeslam', 'howitzer', 'clunk', 'uiclick', 'uihover', 'warn', 'hullclang', 'hitmetal1', 'hitmetal2', 'rotor', 'tankloop', 'rifle1', 'rifle2', 'rifle3', 'pistol', 'siren'];
 let ctx = null, out; const BUF = {}, LAST = {};
 let MUS = null, begun = false; const VOL = { snd: 1, mus: 1 };
 /* everything is fetched and decoded behind the loading screen; sound only starts on the player's click */
@@ -14,10 +14,12 @@ export function volume(snd, m) { VOL.snd = snd; VOL.mus = m; if (out) out.gain.v
 export function music(on) { musOn = on; if (!begun) return; if (!mus) { mus = { g: ctx.createGain() }; mus.g.gain.value = 0; mus.g.connect(ctx.destination); const s = ctx.createBufferSource(); s.buffer = MUS; s.loop = true; s.connect(mus.g); s.start() } mus.g.gain.setTargetAtTime((on ? 0.34 : 0.1) * VOL.mus, ctx.currentTime, 0.4) }
 export const hush = on => { if (begun) on ? ctx.suspend() : ctx.resume() };
 document.addEventListener('visibilitychange', () => { if (begun) document.hidden ? ctx.suspend() : (window.__paused || ctx.resume()) });
-export function snd3(n, x, y, z, { vol = 1, rate = 1, ref = 60, drift = 0.14 } = {}) {
+/* at: seconds into the recording to start from. Returns the sound's volume, for the few that have to be stopped early with fade() */
+export const fade = (g, t = 0.15) => { g?.gain.setTargetAtTime(0, ctx.currentTime, t) };
+export function snd3(n, x, y, z, { vol = 1, rate = 1, ref = 60, drift = 0.14, at = 0 } = {}) {
   if (!begun || !BUF[n] || ctx.currentTime - (LAST[n] || -1) < 0.05) return; LAST[n] = ctx.currentTime;
   const d = Math.hypot(x - cam.position.x, y - cam.position.y, z - cam.position.z), s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
-  s.buffer = BUF[n]; s.playbackRate.value = rate * (1 + (Math.random() - 0.5) * drift); g.gain.value = vol * ref / (ref + d); p.pan.value = Math.max(-0.8, Math.min(0.8, (x - cam.position.x) / 45)); s.connect(g).connect(p).connect(out); s.start() }
+  s.buffer = BUF[n]; s.playbackRate.value = rate * (1 + (Math.random() - 0.5) * drift); g.gain.value = vol * ref / (ref + d); p.pan.value = Math.max(-0.8, Math.min(0.8, (x - cam.position.x) / 45)); s.connect(g).connect(p).connect(out); s.start(0, at); return g }
 /* menu clicks and warnings: flat, not placed in the street */
 export function ui(n, vol = 1) { if (!begun || !BUF[n] || ctx.state !== 'running') return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF[n]; g.gain.value = vol; s.connect(g).connect(out); s.start() }
 export const started = () => begun;

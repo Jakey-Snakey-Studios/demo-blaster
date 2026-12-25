@@ -34,9 +34,69 @@ export const CHAINS = [
   street('c3', 'Mind The Gap', 'sunset', 4, [35e6, 15e6], 'Open ground stops most buildings. A smokestack is long enough to reach across.', [thin('a', 8), chimney(12), B('f', 4, 4, WARM, { gap: 9 }), thin('r', 8, GREY), chimney(12), thin('c', 8, W, 9)]),
   street('c4', 'Crane Day', 'morning', 2, [28e6, 12e6], 'Two big buildings, two shells. Shells are free while anything is falling, so crack the next one before it gets hit.', [thin('t', 8, OLIVE), B('b', 4, 7, COOL, { gap: 2 }), B('u', 4, 5, W, { gap: 3.5 }), thin('r', 7), thin('e', 8)]),
   street(10, 'The Long Street', 'sunset', 5, [55e6, 30e6], 'Eight buildings, five shells. Crack the big ones down low, then push from the end.', [thin('a', 9, W, 0), thin('r', 8, GREY), B('p', 4, 6, W, { gap: 2 }), B('u', 4, 5, W, { gap: 3.5 }), chimney(12), B('f', 4, 4, WARM, { gap: 2 }), thin('c', 8), thin('t', 7, OLIVE)], { shift: -1.5 }),
-  street('c6', 'Water Tower', 'noon', 4, [52e6, 28e6], 'Only the water tower reaches across the empty lot. Shoot its legs and pick your side.', [thin('c', 9), B('d', 4, 7, W, { gap: 2 }), thin('e', 7), B('w', 3, 9, W, { gap: 3 }), B('a', 4, 8, W, { gap: 12 }), thin('t', 7), thin('r', 8, GREY)])];
+  street('c6', 'Water Tower', 'noon', 4, [52e6, 28e6], 'Only the water tower reaches across the empty lot. Shoot its legs and pick your side.', [thin('c', 9), B('d', 4, 7, W, { gap: 2 }), thin('e', 7), B('w', 3, 9, W, { gap: 3 }), B('a', 4, 8, W, { gap: 12 }), thin('t', 7), thin('r', 8, GREY)]),
+  /* area two */
+  street('d1', 'Both Ways', 'morning', 3, [45e6, 20e6], 'The big one in the middle blocks both sides. Crack it, then start from whichever end pays more.', [thin('g', 7), thin('r', 6, GREY), thin('i', 8), B('g', 4, 6, W, { gap: 2 }), thin('j', 8), thin('t', 6, OLIVE), thin('i', 7)]),
+  street('d2', 'Two Towers', 'noon', 2, [45e6, 22e6], 'Two water towers, two empty lots. One can knock over the other.', [thin('j', 8), B('w', 3, 9, W, { gap: 3 }), thin('g', 8, W, 14), B('w', 3, 9, W, { gap: 3 }), thin('i', 8, W, 14), thin('r', 7, GREY)]),
+  street('d3', 'Smoke Signals', 'sunset', 2, [38e6, 20e6], 'Three smokestacks and nothing but gaps. Each one has to reach the next.', [thin('t', 7, OLIVE), chimney(12), thin('g', 8, W, 9), chimney(12), B('f', 4, 4, WARM, { gap: 11.5 }), chimney(12), thin('j', 7, W, 9)]),
+  street('d4', 'Heavy Middle', 'noon', 4, [42e6, 22e6], 'Two big ones side by side. Crack both before you push.', [thin('i', 9), thin('j', 8), B('g', 4, 6, W, { gap: 2 }), B('p', 4, 6, COOL, { gap: 2 }), thin('g', 8), thin('r', 7, GREY)]),
+  street('d5', 'Split Block', 'morning', 4, [21e6, 11e6], 'The gap is too wide to cross. Treat it as two streets and share the shells.', [thin('g', 8), B('j', 4, 6, W, { gap: 2 }), thin('i', 8), thin('t', 7, OLIVE, 14), B('d', 4, 7, W, { gap: 2 }), thin('g', 7)]),
+  street('d6', 'Grand Avenue', 'sunset', 5, [75e6, 35e6], 'Nine in a row, with three big ones in the way. One long chain pays for everything.', [thin('i', 9, W, 0), thin('g', 8), B('j', 4, 6, W, { gap: 2 }), thin('r', 8, GREY), B('g', 4, 6, W, { gap: 2 }), chimney(12), B('p', 4, 5, WARM, { gap: 2 }), thin('j', 8), thin('t', 7, OLIVE)], { shift: -1.5 })];
+/* area three: one building has to stay standing, and every street asks for something else. tools/qa/streetmath.mjs works out all the ways to play them */
+const stay = b => ({ ...b, keep: 1 });
+const three = [
+  /* everything next to the one to keep is pushed away from it */
+  street('e1', 'Hands Off', 'morning', 2, [22e6, 11e6], 'One building has to stay. Push everything away from it.', [thin('i', 9, W, 0), thin('r', 8, GREY), thin('g', 7), stay(thin('t', 6)), thin('j', 7), thin('a', 9), thin('c', 8)]),
+  /* the usual habit, cracking the big one first, loses: left alone it stops the chain, and then it goes the other way */
+  street('e2', 'Backstop', 'noon', 3, [18e6, 9e6], 'A big building stops a chain once. Let it do its job before you shoot it.', [thin('j', 8, W, 0), thin('r', 7, GREY), thin('i', 9), B('g', 4, 6, W, { gap: 8 }), stay(thin('t', 7, OLIVE)), thin('c', 8), thin('p', 6)]),
+  /* the only way through runs into the one to keep, which can take it, once */
+  street('e3', 'One Hit Only', 'sunset', 2, [15e6, 8e6], 'This one is big enough to take a hit. Just the one.', [chimney(12), thin('c', 8, W, 14), thin('g', 7), stay(B('r', 4, 6, W, { gap: 2 })), thin('i', 8), thin('j', 9)]),
+  /* a short building may fall towards the one to keep, a smokestack may not */
+  street('e4', 'Short And Tall', 'morning', 3, [16e6, 8e6], 'A short building falls short. A smokestack does not.', [chimney(12), thin('c', 8, W, 14), thin('t', 5, OLIVE), stay(thin('r', 7, W, 12)), chimney(12, 12), B('p', 4, 5, WARM, { gap: 3 }), thin('j', 8)]),
+  /* no room on either side: once from the left, once from the right */
+  street('e5', 'Straight Down', 'noon', 4, [18e6, 9e6], 'Crack a big one once on each side and it drops straight down.', [thin('i', 9, W, 0), thin('g', 8), stay(thin('t', 6)), B('d', 4, 7, W, { gap: 2 }), stay(thin('r', 6, GREY)), thin('j', 8), thin('c', 9)]),
+  /* the biggest one of all between two homes: four shells, two from each side */
+  street('e6', 'The Tall One', 'sunset', 7, [32e6, 15e6], 'Four cracks, two on each side. One too many on either side and it takes a home with it.', [thin('c', 9, W, 0), B('g', 4, 5, W, { gap: 2 }), stay(thin('t', 6, OLIVE)), B('i', 9, [7, 13, 7], W, { gap: 2, need: 4 }), stay(thin('r', 6)), thin('j', 8), chimney(12)])];
+/* streets that are solved but in no menu yet; the tests count them after the others */
+export const DRAFTS = [
+  /* one paid shell, the rest while things fall, to both sides */
+  street('f1', 'Both At Once', 'noon', 1, [38e6, 16e6], 'One shell. The rest are free while something is falling, so work both sides at once.', [thin('i', 8, W, 0), B('j', 4, 6, W, { gap: 2 }), thin('g', 8), stay(thin('t', 6)), thin('r', 8, GREY), B('d', 4, 6, W, { gap: 2 }), thin('a', 9)]),
+  /* two to keep: the slim one behind a big neighbour on either side, the big one at the end of the long chain */
+  street('f2', 'Last Call', 'sunset', 4, [21e6, 11e6], 'Two to keep. The big one can take a hit, the slim one cannot.', [thin('i', 9, W, 0), B('g', 4, 6, W, { gap: 2 }), stay(thin('t', 6, OLIVE)), B('d', 4, 5, W, { gap: 2 }), chimney(10), thin('r', 7, GREY, 12), thin('j', 8), stay(B('p', 4, 6, WARM, { gap: 2 }))])];
+for (const s of [...three, ...DRAFTS]) s.straight = 1; CHAINS.push(...three);
+/* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
+const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
+/* news: the headline and the line under it, shown before the first street of a district. end: the same for a run that ends there. DRAFT wording, for the story "Wrong Address" (a demolition worker sent to the wrong planet): Jacob picks the story and the words */
+export const DISTRICTS = [
+  { name: 'Suburbs', news: ['Giant Robot Lands In Suburbs', 'It says it is here about the demolition.'], end: ['Robot Shuts Down On Front Lawn', 'The neighbours ask who will collect it.'] },
+  { name: 'Old Town', news: ['Nobody Ordered A Demolition', 'City Hall is still looking for the paperwork.'], end: ['Robot Shuts Down In Old Town', 'City Hall has no form for this.'] },
+  { name: 'Docks', news: ['Robot Asks For A Signature', 'Nobody stayed long enough to sign.'], end: ['Robot Shuts Down At The Docks', 'It never did get that signature.'] },
+  { name: 'Downtown', news: ['Mayor Will Sign Anything', 'The robot cannot read the handwriting.'], end: ['Robot Shuts Down Downtown', 'It gets a parking ticket.'] },
+  { name: 'Army Base', news: ['Army Sends A Complaint', 'It is being delivered by tank.'], end: ['Robot Shuts Down At Army Base', 'The army marks it Return To Sender.'] }];
+/* the second time round, and every time after that */
+export const LAPS = [['Wrong Planet, Robot Admits', 'It would like to finish the job anyway.'], ['Robot Starts Another Shift', 'Builders promise tougher walls.']];
+export const RAMPS = [
+  ramp('morning', [G('p', 4, 3, W, 0), G('r', 5, 4, GREY, 3), G('t', 4, 3, OLIVE, 3), G('p', 5, 4, WARM, 3)]),
+  ramp('morning', [G('t', 4, 4, W, 0), G('r', 3, 5, COOL, 2.4), G('g', 5, 5, W, 2.4), G('p', 4, 4, W, 2.4), G('t', 3, 5, OLIVE, 2.4)]),
+  ramp('noon', [G('r', 5, 4, GREY, 0), B('w', 3, 9, W, { gap: 3 }), G('p', 5, 4, W, 4), G('t', 5, 5, OLIVE, 2.4)]),
+  ramp('noon', [G('r', 4, 6, GREY, 0), G('p', 4, 5), G('t', 5, 6, OLIVE), G('g', 4, 7), G('r', 4, 5, COOL)]),
+  ramp('sunset', [G('t', 5, 6, W, 0), G('p', 4, 7, WARM), G('k', 6, 4), G('r', 4, 6), G('j', 4, 7)]),
+  ramp('sunset', [G('p', 4, 6, W, 0), G('r', 4, 7, GREY), B('g', 7, [6, 10, 6], W, { gap: 2.4 }), G('t', 4, 7, OLIVE), G('p', 3, 6)]),
+  ramp('morning', [G('f', 6, 4, W, 0), chimney(12, 2.6), G('f', 5, 5, WARM, 2.6), G('u', 5, 5, W, 3.5), G('f', 4, 4, COOL)]),
+  ramp('noon', [G('k', 6, 5, W, 0), G('f', 6, 5, GREY), chimney(12, 2.6), chimney(10, 2.6), G('f', 6, 4, W, 2.6)], { zoom: 0.93 }),
+  ramp('sunset', [G('f', 5, 5, COOL, 0), G('u', 6, 6, W, 3.5), B('w', 3, 9, W, { gap: 3 }), B('f', 9, [4, 7, 4], W, { gap: 4 })]),
+  ramp('noon', [G('a', 4, 8, W, 0), G('i', 5, 9), G('b', 4, 7, COOL), G('d', 5, 8), G('c', 4, 9)]),
+  ramp('sunset', [G('e', 5, 8, W, 0), G('j', 4, 9), B('b', 6, [7, 11], W, { gap: 1.6 }), G('g', 4, 8), G('i', 4, 9)]),
+  ramp('sunset', [G('c', 5, 9, W, 0), B('i', 9, [7, 13, 7], W, { gap: 2.4 }), G('e', 5, 9, W, 2.4), G('a', 4, 8)], { zoom: 0.96 }),
+  ramp('morning', [G('k', 7, 4, W, 0), G('j', 5, 6), B('w', 3, 9, W, { gap: 3 }), G('d', 5, 6, GREY, 4), G('k', 5, 5)]),
+  ramp('noon', [G('j', 5, 7, GREY, 0), G('u', 5, 6, W, 3.5), G('d', 5, 8, GREY), chimney(12, 2.6), G('j', 5, 7, W, 2.6)]),
+  ramp('sunset', [G('d', 5, 8, GREY, 0), B('j', 10, [6, 9, 12, 9], W, { gap: 2.4 }), G('d', 5, 9, GREY, 2.4)], { zoom: 0.9 })];
 const pick = a => a[Math.random() * a.length | 0];
 /* a new street every time */
-export function surprise() { const row = []; let w = 0, high = 0; while (w < 56) { const skin = pick(['p', 'r', 't', 'f', 'f', 'a', 'b', 'c', 'd', 'e', 'k', 'u', 'h']), tall = 'abcde'.includes(skin), nx = pick(skin === 'h' ? [1] : skin === 'k' ? [6, 7] : skin === 'u' ? [5, 6, 7] : [3, 4, 5, 6]), gap = !row.length ? 0 : skin === 'u' ? 4 : skin === 'h' ? 2.6 : pick([0, 0, 1, 1.5, 3]), step = tall && nx === 6 && Math.random() < 0.5, fl = step ? pick([[6, 10], [11, 7]]) : skin === 'h' ? pick([9, 10, 11]) : tall ? pick([7, 8, 9, 10]) : pick(skin === 'k' ? [4, 5] : [4, 5, 6, 7]); if (step || skin === 'u' || skin === 'h') high = 1; row.push(B(skin, nx, fl, pick([W, W, GREY, COOL, WARM, OLIVE]), { gap, ...(skin === 'h' ? { nz: 1 } : {}) })); w += nx * 3 + gap } return { row, high } }
+export function surprise() { const row = []; let w = 0, high = 0; while (w < 56) { const skin = pick(['p', 'r', 't', 'f', 'f', 'a', 'b', 'c', 'd', 'e', 'g', 'i', 'j', 'k', 'u', 'h']), tall = 'abcdegij'.includes(skin), nx = pick(skin === 'h' ? [1] : skin === 'k' ? [6, 7] : skin === 'u' ? [5, 6, 7] : [3, 4, 5, 6]), gap = !row.length ? 0 : skin === 'u' ? 4 : skin === 'h' ? 2.6 : pick([0, 0, 1, 1.5, 3]), step = tall && nx === 6 && Math.random() < 0.5, fl = step ? pick([[6, 10], [11, 7]]) : skin === 'h' ? pick([9, 10, 11]) : tall ? pick([7, 8, 9, 10]) : pick(skin === 'k' ? [4, 5] : [4, 5, 6, 7]); if (step || skin === 'u' || skin === 'h') high = 1; row.push(B(skin, nx, fl, pick([W, W, GREY, COOL, WARM, OLIVE]), { gap, ...(skin === 'h' ? { nz: 1 } : {}) })); w += nx * 3 + gap } return { row, high } }
 /* set a row out along the street, centred on what the player sees */
 export function place(row, shift = 0) { const all = row.reduce((n, b) => n + b.nx * 3 + (b.gap || 0), 0); let x = -all / 2 + 1 + shift; return row.map(b => { x += b.gap || 0; const o = { ...b, x }; x += b.nx * 3; return o }) }
+/* where the camera stands when a whole street has to be in the picture: far enough back for both ends, closer for a short one. In Rampage it also tips down, so that the police and the army stand well inside the picture and not along its bottom edge: as far as the roofs allow, always far enough to show the road out to ROAD metres, and it steps back when a tall roof would not fit. The game and tools/qa/layout.mjs both use these sums */
+export const ROAD = 16;
+export function view(D, ramp, aspect = 16 / 9) { const w = D.row.reduce((n, b) => n + b.nx * 3 + (b.gap || 0), 0), far = 1.777 / aspect, half = 25 * Math.PI / 180, tall = Math.max(...D.row.map(b => b.skin === 'w' ? 27 : Math.max(...[b.fl].flat()) * 3)); let q = Math.min(1.18, Math.max(D.zoom || 0.74, (w + 6) / 94));
+  for (;; q += 0.01) { const y = 13 - (1 - q) * 6, z = (58 * q - 6) * Math.max(1, far) + 5 * Math.max(0, far - 1), ty = 16.5 - (1 - q) * 9; if (!ramp) return { y, z, ty }; /* heights in the picture run from -1 to 1. lift: the tip that puts the tallest roof at v, or the near road at -v */ const at = v => Math.atan(v * Math.tan(half)), roof = v => Math.atan((tall - y) / (z + 5)) - at(v), road = v => at(v) - Math.atan(y / (z - ROAD)); const tip = Math.min(Math.atan((ty - y) / (z + 6)), Math.max(roof(0.5), road(0.62)), Math.max(roof(0.8), road(0.82)), road(0.96)); if (q >= 1.18 || tip > roof(0.92) && tip < at(0.77) - Math.atan(y / (z - 11))) return { y, z, ty: y + Math.tan(tip) * (z + 6) } } }

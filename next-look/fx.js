@@ -2,7 +2,7 @@
 // Effects, all batched: billboard sprite sheets, tracers and sparks, ground decals, blob shadows, debris.
 // Each batch is one draw call however many are alive.
 import { NIGHT, STAGE } from './stage.js';
-import { THREE, S, cam, TOUCH, LITE, rnd, fxTex, glowTex, shake, hitStop, CLOCK, FR } from './core.js';
+import { THREE, S, cam, TOUCH, LITE, rnd, fxTex, glowTex, haloTex, shake, hitStop, CLOCK, FR } from './core.js';
 import { blastSound, snd3 } from './audio.js';
 import { scraps } from './debris.js';
 import { createFx } from '../lib/jss-fx.js';
@@ -54,7 +54,7 @@ class Sheet {
 const LINE_VS = `attribute vec3 iA;attribute vec3 iB;attribute vec4 iCol;attribute float iW;varying vec2 vUv;varying vec4 vCol;
 void main(){vec3 p=mix(iA,iB,uv.x);vec3 d=normalize(iB-iA+vec3(1e-5));vec3 v=normalize(cameraPosition-p);vec3 s=normalize(cross(d,v));p+=s*(uv.y-0.5)*iW;
 gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0);vUv=uv;vCol=iCol;}`;
-const LINE_FS = `varying vec2 vUv;varying vec4 vCol;void main(){float e=1.0-abs(vUv.y-0.5)*2.0;float a=vCol.a*smoothstep(0.0,0.6,e)*mix(0.25,1.0,vUv.x);gl_FragColor=vec4(vCol.rgb*(0.6+0.8*e*e),a);}`;
+const LINE_FS = `varying vec2 vUv;varying vec4 vCol;void main(){float e=1.0-abs(vUv.y-0.5)*2.0;float a=vCol.a*smoothstep(0.0,0.6,e)*mix(0.25,1.0,vUv.x)*smoothstep(0.0,0.22,vUv.x);gl_FragColor=vec4(vCol.rgb*(0.6+0.8*e*e),a);}`;
 class Lines {
   constructor(cap, additive = true) {
     this.cap = cap; this.L = [];
@@ -174,7 +174,7 @@ export function initFX(R) { let ready;
   FX.smoke = sheet('assets/fx/smoke.png', 3, 3, false, LITE ? 300 : 520);
   FX.puff = sheet('assets/fx/puff.png', 3, 3, false, LITE ? 420 : 700); }
   FX.flashS = sheet('assets/fx/flash.png', 3, 3, true, 80);
-  FX.glow = new Sheet(glowTex, 1, 1, true, 400);
+  FX.glow = new Sheet(haloTex, 1, 1, true, 400);
   FX.lines = new Lines(LITE ? 260 : 420);
   FX.beams = new Lines(220);
   FX.ebolts = new Lines(220, false);
@@ -310,9 +310,9 @@ export function later(t, fn) { POPS.push({ t, fn }) }
 export const SCREEN = { flash: () => { } };
 /* ---- the cannon ---- */
 /* at the barrel: a hard flash, a tongue of flame along the shot, smoke thrown out to both sides. n is the way it points */
-export function cannonMuzzle(p, n) { const f = (k, u) => [p.x + n.x * k + u, p.y + n.y * k, p.z + n.z * k];
-  { const [x, y, z] = f(0.5, 0); FX.flashS.add({ x, y, z, life: 0.05, s0: 0.5, s1: 0.85, c: [1, 0.82, 0.55], a0: 0.9, a1: 0 }); FX.glow.add({ x, y, z, life: 0.08, s0: 1, s1: 0.6, c: [1, 0.5, 0.18], a0: 0.35, a1: 0 }) }
-  for (let i = 0; i < 5; i++) { const [x, y, z] = f(0.3 + i * 0.2, 0), v = 13 - i; FX.fire.add({ x, y, z, vx: n.x * v + rnd(-1, 1), vy: n.y * v + rnd(-1, 1), vz: n.z * v, life: rnd(0.05, 0.09), s0: 0.16, s1: 0.34, c: [1, 0.6, 0.28], a0: 0.6, a1: 0, drag: 3, vr: rnd(-3, 3) }) }
+export function cannonMuzzle(p, n) { /* the barrel is close to the eye: half a metre ahead of it already looks like a flash in mid-air, so everything starts at the mouth */ const f = (k, u) => [p.x + n.x * k + u, p.y + n.y * k, p.z + n.z * k];
+  { const [x, y, z] = f(0.08, 0); FX.flashS.add({ x, y, z, life: 0.05, s0: 0.5, s1: 0.85, c: [1, 0.82, 0.55], a0: 0.9, a1: 0 }); FX.glow.add({ x, y, z, life: 0.08, s0: 1, s1: 0.6, c: [1, 0.5, 0.18], a0: 0.35, a1: 0 }) }
+  for (let i = 0; i < 5; i++) { const [x, y, z] = f(0.05 + i * 0.14, 0), v = 7 - i; FX.fire.add({ x, y, z, vx: n.x * v + rnd(-1, 1), vy: n.y * v + rnd(-1, 1), vz: n.z * v, life: rnd(0.05, 0.09), s0: 0.16, s1: 0.34, c: [1, 0.6, 0.28], a0: 0.6, a1: 0, drag: 3, vr: rnd(-3, 3) }) }
   for (let i = 0; i < 10; i++) { const side = i & 1 ? 1 : -1, [x, y, z] = f(rnd(0.3, 1.4), 0); FX.smoke.add({ x, y, z, vx: n.x * rnd(2, 7) + side * rnd(1.5, 4.5), vy: rnd(-0.4, 1.2), vz: n.z * rnd(2, 7), life: rnd(0.5, 1), s0: 0.4, s1: rnd(1.4, 2.3), c: [1.5, 1.36, 1.24], a0: 0.2, a1: 0, drag: 3.2, r: rnd(0, 6.28), vr: rnd(-1, 1) }) }
   muzzleLight(p.x, p.y - 1.4, p.z) }
 /* the shell: a fat hot streak with smoke left hanging along its path */

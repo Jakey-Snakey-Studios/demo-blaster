@@ -42,14 +42,23 @@ export const CHAINS = [
   street('d4', 'Heavy Middle', 'noon', 4, [42e6, 22e6], 'Two big ones side by side. Crack both before you push.', [thin('i', 9), thin('j', 8), B('g', 4, 6, W, { gap: 2 }), B('p', 4, 6, COOL, { gap: 2 }), thin('g', 8), thin('r', 7, GREY)]),
   street('d5', 'Split Block', 'morning', 4, [21e6, 11e6], 'The gap is too wide to cross. Treat it as two streets and share the shells.', [thin('g', 8), B('j', 4, 6, W, { gap: 2 }), thin('i', 8), thin('t', 7, OLIVE, 14), B('d', 4, 7, W, { gap: 2 }), thin('g', 7)]),
   street('d6', 'Grand Avenue', 'sunset', 5, [75e6, 35e6], 'Nine in a row, with three big ones in the way. One long chain pays for everything.', [thin('i', 9, W, 0), thin('g', 8), B('j', 4, 6, W, { gap: 2 }), thin('r', 8, GREY), B('g', 4, 6, W, { gap: 2 }), chimney(12), B('p', 4, 5, WARM, { gap: 2 }), thin('j', 8), thin('t', 7, OLIVE)], { shift: -1.5 })];
-/* area three, a draft: solved, but in no menu. It goes in once areas one and two have been judged */
-export const DRAFTS = [
-  street('e1', 'One Shot', 'morning', 1, [30e6, 15e6], 'One shell. Find the end that takes the whole street with it.', [thin('r', 6, GREY), thin('i', 9), chimney(12), thin('g', 8, W, 9), thin('j', 7), thin('t', 6, OLIVE)], { zoom: 0.96 }),
-  street('e2', 'Twin Blocks', 'noon', 3, [27e6, 13e6], 'A big one at each end and slim ones between. Start in the wrong place and the chain runs out.', [B('g', 4, 6), thin('i', 8), thin('j', 9), thin('r', 7, GREY), B('d', 4, 7, W, { gap: 2 })]),
-  street('e3', 'Stepping Stones', 'sunset', 3, [38e6, 18e6], 'Nothing stands close to anything. Only tall things reach.', [chimney(12), thin('g', 8, W, 9), B('w', 3, 9, W, { gap: 3 }), thin('i', 8, W, 11), chimney(12), B('p', 4, 5, WARM, { gap: 9 })]),
-  street('e4', 'Three In The Way', 'morning', 5, [46e6, 22e6], 'Three big ones, one after another. Crack them all, then push.', [thin('j', 9), B('g', 4, 6, W, { gap: 2 }), B('d', 4, 7, W, { gap: 2 }), B('p', 4, 6, COOL, { gap: 2 }), thin('i', 9), thin('t', 7, OLIVE)]),
-  street('e5', 'Far Corner', 'noon', 2, [42e6, 20e6], 'The water tower guards the last two. Bring the street to it.', [thin('t', 7, OLIVE), B('j', 4, 6, W, { gap: 2 }), thin('g', 8), B('w', 3, 9, W, { gap: 3 }), thin('i', 9, W, 11), thin('r', 7, GREY)]),
-  street('e6', 'Last Call', 'sunset', 5, [95e6, 45e6], 'Ten buildings, four in the way. The longest chain in the city.', [thin('i', 9, W, 0), B('g', 4, 6, W, { gap: 1.5 }), thin('j', 8, W, 1.5), thin('r', 8, GREY, 1.5), B('d', 4, 7, W, { gap: 1.5 }), chimney(12, 1.5), thin('g', 8, W, 1.5), B('p', 4, 5, WARM, { gap: 1.5 }), thin('t', 7, OLIVE, 1.5), thin('i', 7, W, 1.5)], { shift: -1.2 })];
+/* area three: one building has to stay standing, and every street asks for something else. tools/qa/streetmath.mjs works out all the ways to play them */
+const stay = b => ({ ...b, keep: 1 });
+const three = [
+  /* everything next to the one to keep is pushed away from it */
+  street('e1', 'Hands Off', 'morning', 2, [22e6, 11e6], 'One building has to stay. Push everything away from it.', [thin('i', 9, W, 0), thin('r', 8, GREY), thin('g', 7), stay(thin('t', 6)), thin('j', 7), thin('a', 9), thin('c', 8)]),
+  /* the usual habit, cracking the big one first, loses: left alone it stops the chain, and then it goes the other way */
+  street('e2', 'Backstop', 'noon', 3, [18e6, 9e6], 'A big building stops a chain once. Let it do its job before you shoot it.', [thin('j', 8, W, 0), thin('r', 7, GREY), thin('i', 9), B('g', 4, 6, W, { gap: 8 }), stay(thin('t', 7, OLIVE)), thin('c', 8), thin('p', 6)]),
+  /* the only way through runs into the one to keep, which can take it, once */
+  street('e3', 'One Hit Only', 'sunset', 2, [15e6, 8e6], 'This one is big enough to take a hit. Just the one.', [chimney(12), thin('g', 8, W, 14), thin('r', 7, GREY), stay(B('d', 4, 7, W, { gap: 2 })), thin('i', 8), thin('j', 9)]),
+  /* a short building may fall towards the one to keep, a smokestack may not */
+  street('e4', 'Short And Tall', 'morning', 3, [16e6, 8e6], 'A short building falls short. A smokestack does not.', [chimney(12), thin('c', 8, W, 14), thin('t', 5, OLIVE), stay(thin('a', 7, W, 12)), chimney(12, 12), B('p', 4, 5, WARM, { gap: 3 }), thin('j', 8)]),
+  /* one paid shell, the rest while things fall, to both sides */
+  street('e5', 'Both At Once', 'noon', 1, [38e6, 16e6], 'One shell. The rest are free while something is falling, so work both sides at once.', [thin('i', 8, W, 0), B('j', 4, 6, W, { gap: 2 }), thin('g', 8), stay(thin('t', 6)), thin('r', 8, GREY), B('d', 4, 6, W, { gap: 2 }), thin('a', 9)]),
+  /* two to keep: the slim one behind a big neighbour on either side, the big one at the end of the long chain */
+  street('e6', 'Last Call', 'sunset', 4, [21e6, 11e6], 'Two to keep. The big one can take a hit, the slim one cannot.', [thin('i', 9, W, 0), B('g', 4, 6, W, { gap: 2 }), stay(thin('t', 6, OLIVE)), B('p', 4, 5, WARM, { gap: 2 }), chimney(10), thin('r', 7, GREY, 12), thin('j', 8), stay(B('d', 4, 7, W, { gap: 2 }))])];
+CHAINS.push(...three);
+export const DRAFTS = []; /* streets that are solved but in no menu yet go here; the tests count them after the others */
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
 const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
 /* news: the headline and the line under it, shown before the first street of a district. DRAFT wording, for the story "Wrong Address" (a demolition worker sent to the wrong planet): Jacob picks the story and the words */

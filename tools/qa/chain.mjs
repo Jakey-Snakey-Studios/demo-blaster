@@ -1,5 +1,6 @@
 /* Chain Reaction without a graphics card. Set STREET to the street number, counted from 0.
    node tools/qa/chain.mjs plan 2R,3R,0R [rounds]   |   random [rounds]   |   search [part/parts]
+   A + between two shells fires the second while the first one is still falling (0.75 s later, free in the game): 2L+4R,5R
    search tries every sensible opening (crack any set of big ones, then push any one building either way) and prints what each one brings down. The crane is not in here: check crane streets with chainplay.mjs. */
 import fs from 'node:fs'; import { register } from 'node:module';
 globalThis.location ??= { search: '' }; const ctx = new Proxy({}, { get: () => () => ({ addColorStop() { } }) }), el = () => ({ getContext: () => ctx, style: {}, addEventListener() { }, removeEventListener() { }, set src(v) { } });
@@ -14,27 +15,27 @@ function round(L) {
   B.clearBuildings(); T.clearTowers(); F.clearPops(); g.resetGround(); for (const b of place(D.s[0].row)) B.addBuilding({ z: -5, nz: 3, ...b }); B.indexBare(); T.raiseTowers();
   const log = [], id = b => B.BLD.indexOf(b); let run = 0, best = 0, bill = 0, idle = 0, shells = D.shells, k = 0;
   B.ON.creak = () => { }; B.ON.fall = P => log.push(id(P.b) + (P.f0 ? '^' : P.tip > 0 ? '>' : P.tip < 0 ? '<' : 'v')); B.ON.hold = b => log.push(id(b) + '#');
-  B.ON.down = b => { if (b.kind === 'tower') log.push(id(b) + 'W'); best = Math.max(best, ++run); bill += b.nx * b.fl * 8e4 * run };
+  B.ON.down = b => { if (b.keep) { log.push('LOST' + id(b)); return } if (b.kind === 'tower') log.push(id(b) + 'W'); best = Math.max(best, ++run); bill += b.nx * b.fl * 8e4 * run };
   B.ON.topple = (P, n, x, y) => { for (let i = 0; i < 3; i++) F.later(i * .1, () => B.blastBays(V(x + P.tip * 1.2, Math.max(2, y * (.92 - i * .25)), n.z - .6), 3, V(0, 0, 1), 1.1, 2)) };
   const busy = () => B.falling() > 0 || B.BLD.some(b => b.going && !b.down);
   const sim = s => { for (let t = 0; t < s; t += 1 / 30) { B.stepBuildings(1 / 30); T.stepTowers(1 / 30, g.groundY, () => -4, () => { }, stepWreck); F.stepFX(1 / 30); if (busy()) idle = 0; else if ((idle += 1 / 30) > .6) run = 0 } };
-  while (shells > 0) {
-    const up = B.BLD.filter(b => !b.down); if (!up.length) break; let b, side;
-    if (!L) { b = up[Math.random() * up.length | 0]; side = Math.random() < .5 ? -1 : 1 } else { if (k >= L.length) break; const s = L[k++]; b = B.BLD[+s.slice(0, -1)]; side = s.endsWith('R') ? 1 : -1; if (b.down) continue }
-    shells--; const mid = b.x + b.nx * 1.5;
+  while (shells > 0 || L?.[k]?.startsWith('+')) {
+    if (B.BLD.some(b => b.keep && (b.down || b.going))) break; const up = B.BLD.filter(b => !b.down && !b.keep); if (!up.length) break; let b, side, free = false;
+    if (!L) { b = up[Math.random() * up.length | 0]; side = Math.random() < .5 ? -1 : 1 } else { if (k >= L.length) break; const s = L[k++]; free = s.startsWith('+'); b = B.BLD[parseInt(s.replace('+', ''))]; side = s.endsWith('R') ? 1 : -1; if (b.down) continue; if (free && !busy()) log.push('(not free)'), free = false }
+    if (!free) shells--; const mid = b.x + b.nx * 1.5;
     if (b.kind === 'tower') B.crack(b, mid + side * 2);
-    else { const x = mid + side * b.nx * (L ? 1 : Math.random()) * 1.2, y = L ? 2 : 1 + Math.random() * 6, h = B.rayBays(eye, V(x, y, b.z).sub(eye).normalize()); if (h) { B.blastBays(h.p, 2, V(0, .1, 1)); B.blastBays(V(h.p.x, h.p.y, h.p.z - .4), 3.1, V(0, .1, 1), 1.35, 1.5); if (h.p.y < B.LOW) B.crack(h.o.b, h.p.x) } }
-    sim(1.2); log.push('|'); for (let q = 0; q < 40 && busy(); q++) sim(1); sim(1)
+    else { const x = mid + side * b.nx * (L ? 1 : Math.random()) * 1.2, y = L ? 2 : 1 + Math.random() * 6, p0 = V(x, y, b.z), far = p0.distanceTo(eye); /* a wall already shot open still counts as that building, as in the game */ let h = B.rayBays(eye, p0.clone().sub(eye).normalize()); if (!h || h.t > far + 0.8) h = { t: far, p: p0, o: { b } }; if (h) { B.blastBays(h.p, 2, V(0, .1, 1)); B.blastBays(V(h.p.x, h.p.y, h.p.z - .4), 3.1, V(0, .1, 1), 1.35, 1.5); if (h.p.y < B.LOW) B.crack(h.o.b, h.p.x) } }
+    if (L && L[k]?.startsWith('+')) { sim(0.75); continue } sim(1.2); log.push('|'); for (let q = 0; q < 40 && busy(); q++) sim(1); sim(1)
   }
-  const down = B.BLD.filter(b => b.down).length, flat = down === B.BLD.length; if (flat) bill += shells * 5e6;
-  return { down, of: B.BLD.length, flat, best, shells, bill: +(bill / 1e6).toFixed(1), air: B.hanging(9).length, log: log.join(' ') }
+  const lost = B.BLD.some(b => b.keep && (b.down || b.going)), goals = B.BLD.filter(b => !b.keep), down = goals.filter(b => b.down).length, flat = !lost && down === goals.length; if (flat) bill += shells * 5e6;
+  return { down, of: goals.length, lost, flat, best, shells, bill: +(bill / 1e6).toFixed(1), air: B.hanging(9).length, who: B.hanging(9).slice(0, 4).map(h => h.join('/')).join(' '), log: log.join(' ') }
 }
 const [mode = 'random', a = '', n = '3'] = process.argv.slice(2);
-if (mode === 'plan') for (let i = 0; i < +n; i++) { const r = round(a.split(',')); console.log(`${a}: ${r.flat ? 'FLAT' : r.down + ' of ' + r.of}, $${r.bill}M, chain ${r.best}, left ${r.shells}, air ${r.air} | ${r.log}`) }
+if (mode === 'plan') for (let i = 0; i < +n; i++) { const r = round(a.replaceAll('+', ',+').split(',')); console.log(`${a}: ${r.lost ? 'LOST' : r.flat ? 'FLAT' : r.down + ' of ' + r.of}, $${r.bill}M, chain ${r.best}, left ${r.shells}, air ${r.air}${r.air ? ` (${r.who})` : ''} | ${r.log}`) }
 if (mode === 'random') { const R = [...Array(+(a || 10))].map(() => round(null)).sort((p, q) => p.bill - q.bill); console.log('random bills', R.map(r => r.bill).join(' '), '| flat', R.filter(r => r.flat).length, 'of', R.length, '| chains', R.map(r => r.best).join(' ')) }
 if (mode === 'search') {
-  round([]); const N = B.BLD.length, big = B.BLD.map((b, i) => B.need(b) > 1 ? i : -1).filter(i => i >= 0), all = [];
-  for (let m = 0; m < 1 << big.length; m++) { const c = big.filter((_, i) => m >> i & 1); if (c.length + 1 > D.shells) continue; for (let i = 0; i < N; i++) for (const s of ['L', 'R']) { if (big.includes(i) && !c.includes(i)) continue; all.push([...c.map(q => q + s), i + s]) } }
-  const [q, of] = (a || '0/1').split('/').map(Number); all.forEach((L, i) => { if (i % of !== q) return; const r = round(L); console.log(`${r.bill}\t${r.flat ? 'FLAT' : r.down + ' of ' + r.of}\t${L.join(',')}\tchain ${r.best}\t${r.log}`) })
+  round([]); const N = B.BLD.length, big = B.BLD.map((b, i) => !b.keep && B.need(b) > 1 ? i : -1).filter(i => i >= 0), all = [];
+  for (let m = 0; m < 1 << big.length; m++) { const c = big.filter((_, i) => m >> i & 1); if (c.length + 1 > D.shells) continue; for (let i = 0; i < N; i++) for (const s of ['L', 'R']) { if (B.BLD[i].keep || big.includes(i) && !c.includes(i)) continue; all.push([...c.map(q => q + s), i + s]) } }
+  const [q, of] = (a || '0/1').split('/').map(Number); all.forEach((L, i) => { if (i % of !== q) return; const r = round(L); console.log(`${r.bill}\t${r.lost ? 'LOST' : r.flat ? 'FLAT' : r.down + ' of ' + r.of}\t${L.join(',')}\tchain ${r.best}\t${r.log}`) })
 }
 process.exit(0);

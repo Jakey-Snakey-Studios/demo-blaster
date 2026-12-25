@@ -4,7 +4,7 @@
 - Rampage Run is now a trip through the city: five districts of three streets each, the last with a landmark. Fifteen new streets and three new building fronts.
 - A building is a grid of parts, and most of them have to be blown open before it goes. Shooting only the ground floor takes more than twice as many shells. The label over it says how many hits are left.
 - How it goes depends on where you hit it: evenly and it drops straight down, on one side and it topples, through the middle and the top comes down on the rest.
-- Shells never run out. Police cars, officers, soldiers, rooftop gunners, helicopters and tanks shoot back, and a shell, a blast or a falling building wrecks them. The run is over when the robot's armour is gone.
+- Shells never run out. Police cars, officers, soldiers, rooftop gunners, helicopters and tanks shoot back, and a shell, a blast or a falling building wrecks them. The run is over when the robot's armour is gone. When the last building of a street goes, whoever is left runs for it.
 - The robot walks into every street out of the dust. Where a landmark stands it looks up at it first. When its armour is gone it sinks and its head drops.
 - A news flash before every new district tells the story so far (first draft of the words), over a helicopter picture of the street you just flattened.
 - The view follows the sight softly, so a light gun jumping from side to side no longer throws the street about.

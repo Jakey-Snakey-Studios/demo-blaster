@@ -20,10 +20,11 @@
 - Fire, smoke and dust: Unity Labs VFX flipbooks, CC0 (through the studio's shared effects).
 - Firelight patch: "Light Masks" by Kenney, CC0: https://kenney.nl/assets/light-masks
 - Blue noise tile: Christoph Peters, CC0.
-- Police car: "Generic civil service vehicles pack" by Comrade1280, CC BY 4.0: https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465 (police sedan only, reduced)
+- Police car, taxi, ambulance, fire engine, tow truck, garbage truck, school bus, post van and service van: "Generic civil service vehicles pack" by Comrade1280, CC BY 4.0: https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465 (nine of its vehicles, reduced)
 - Helicopter: "AH-1W Supercobra Attack Helicopter" by MirzaArrafiERV_45, CC BY 4.0: https://sketchfab.com/3d-models/a1cc6526ab3e4d159000f2962af30386 (reduced, rotors split)
 - Tank: "NextG Tank" by PusztaiAndras, CC BY 4.0: https://sketchfab.com/3d-models/ed25a5b622b14375b02040af7ab2ed41 (reduced)
 - Officers: Adobe Mixamo character and moves (mixamo.com, royalty-free for games). Soldiers: "RTS Mercenaries 1 (CC0)" by britdawgmasterfunk, https://sketchfab.com/3d-models/280b03056863466798bcd92dd012432f, CC0, rigged by us, moves from Adobe Mixamo. Pistol and rifle: Ultimate Gun Pack by Quaternius, CC0.
 - Rifle, pistol, rotor, tank and armour sounds: Sonniss GDC bundles, royalty free (from the Major Invasion and Bunker Zero sets). Siren: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.
 - Vault door: Jakey Snakey Studios (Meshy). Poly Haven, CC0: Portable Generator, Propane Tank (reduced). Coins: "Fantasy Coins" by Kigha, CC BY 4.0: https://sketchfab.com/models/71a3526b3403419f97717865afb27a41 (one coin, reduced)
 - Vault, gas and electric sounds: Sonniss GDC bundles, royalty free (Mechanical Wave, BluezoneCorp and Just Sound Effects, and from the Bunker Zero set). Coin sound: freesound.org/s/558909, CC0.
+- Car, truck and bus horns: Sonniss GDC bundles, royalty free (Pole Position Production and Just Sound Effects).

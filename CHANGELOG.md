@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0 Bumper To Bumper (in the works)
+- Rampage Run: a bonus street after every district, with no army and nothing to lose. Three shells and a street full of traffic. Every wreck sets off what stands bumper to bumper with it, big vehicles reach over a gap and into the next lane, and the red pickup with the gas tanks reaches furthest.
+- Every vehicle pays its number in the count: the first one little, the twentieth a lot. The count keeps going while things still blow up. Wreck the whole street for a Clean Sweep: a big bonus and the armour back in full.
+- The traffic is dealt new every time and checked by its own rules first: there is always a first shell worth finding, and never one that takes everything.
+- Taxis, ambulances, fire engines, tow trucks, garbage trucks, school buses and vans, there and in the normal streets, with real horns. Parked cars on the far side now face the way they drive.
+
 ## 0.17.0 What's Inside (in the works)
 - Rampage Run: some rooms have something in them, and a light in the window gives it away. The first shell opens the room, the next one gets what is in it. A shell that does also opens the next part of the building over, so it is never wasted.
 - A vault pays. Its door is blown out into the street and flattens the police car, tank or parked car it lands on.

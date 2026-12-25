@@ -91,6 +91,13 @@ export const DISTRICTS = [
   { name: 'Docks', news: ['Robot Asks For A Signature', 'Nobody stayed long enough to sign.'], end: ['Robot Shuts Down At The Docks', 'It never did get that signature.'] },
   { name: 'Downtown', news: ['Mayor Will Sign Anything', 'The robot cannot read the handwriting.'], end: ['Robot Shuts Down Downtown', 'It gets a parking ticket.'] },
   { name: 'Army Base', news: ['Army Sends A Complaint', 'It is being delivered by tank.'], end: ['Robot Shuts Down At Army Base', 'The army marks it Return To Sender.'] }];
+/* behind the traffic of the bonus street, one for each district. Seen from above, so nothing taller than six floors is needed */
+export const JAMS = [
+  { light: 'noon', row: [G('t', 5, 4, OLIVE, 0), G('p', 5, 4, WARM), G('r', 4, 5, GREY), G('p', 4, 4), G('t', 5, 4)] },
+  { light: 'morning', row: [G('r', 5, 6, GREY, 0), G('g', 4, 6), G('t', 5, 6, OLIVE), G('p', 4, 5, WARM), G('r', 5, 6, COOL)] },
+  { light: 'sunset', row: [G('f', 7, 4, W, 0), G('t', 4, 5, OLIVE), G('f', 6, 5, WARM), G('f', 6, 4, GREY)] },
+  { light: 'noon', row: [G('c', 5, 6, W, 0), G('i', 4, 6), G('b', 5, 6, COOL), G('a', 4, 6), G('e', 5, 6)] },
+  { light: 'night', row: [G('d', 5, 6, GREY, 0), G('j', 5, 6), G('c', 4, 6), G('g', 4, 6), G('d', 5, 6)] }];
 /* the second time round, and every time after that */
 export const LAPS = [['Wrong Planet, Robot Admits', 'It would like to finish the job anyway.'], ['Robot Starts Another Shift', 'Builders promise tougher walls.']];
 export const RAMPS = [

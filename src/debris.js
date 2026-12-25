@@ -12,7 +12,7 @@ export const flying = () => P.some(p => p.held || p.rest <= 0.35);
 export const DEBRIS = P;
 export function registerChunks(list) { /* list: [{key, parts:[{geo, mat}], c, r}] */
   const need = new Map(); for (const k of list) for (const p of k.parts) { const n = need.get(p.mat) || { v: 0, i: 0 }; n.v += p.geo.attributes.position.count; n.i += p.geo.index.count; need.set(p.mat, n) }
-  for (const [mat, n] of need) { const b = new THREE.BatchedMesh(CAP, n.v, n.i, mat); b.sortObjects = false; b.perObjectFrustumCulled = false; b.frustumCulled = false; b.castShadow = b.receiveShadow = true; bigOnly(b); S.add(b); BM.set(mat, { b, n: 0 }) }
+  for (const [mat, n] of need) { const b = new THREE.BatchedMesh(CAP, n.v, n.i, mat); b.sortObjects = false; b._availableInstanceIds.sort = function () { return this }; /* any free place will do: three.js sorts them all again for every single piece, and there are more of them after every street */ b.perObjectFrustumCulled = false; b.frustumCulled = false; b.castShadow = b.receiveShadow = true; bigOnly(b); S.add(b); BM.set(mat, { b, n: 0 }) }
   for (const k of list) GEO.set(k.key, { c: k.c, r: k.r, parts: k.parts.map(p => ({ B: BM.get(p.mat), id: BM.get(p.mat).b.addGeometry(p.geo) })) });
 }
 function kill(p) { for (const q of p.inst) q.B.b.deleteInstance(q.i), q.B.n--; p.dead = true }

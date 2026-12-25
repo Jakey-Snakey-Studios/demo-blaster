@@ -2,8 +2,12 @@
 
 ## 0.20.0 Wall To Wall (in the works)
 - Every Rampage street is a packed block now: eight or nine buildings instead of three to five, 125 on the fifteen streets where there were 69. Slim towers stand next to low houses, so every row has its own skyline and something to fall on, and every district has a face of its own.
-- A slim building takes three shells: bottom, middle and top.
-- The landing comes down over a full city block. Brick houses stand on both sides of the street and behind it, traffic fills the road from end to end, and there is a car park where the robot lands.
+- A slim building takes three shells, and four from the second time round the city. A low one with three floors takes two. A shell's hole stays in the house it hit, so what looks open is open.
+- A run starts milder: fewer police, and they hit less hard. A street takes longer now, and somebody slow would not have got past the first one.
+- Heavier Falls grows in even steps: falling buildings hit half again as hard, then twice as hard.
+- Every street has its own traffic, and gas hides in more buildings.
+- Small houses have a water tank or a cooling unit on the roof as well, and a gunner never stands inside one.
+- The landing comes down over a full city block. Brick houses stand at both ends of the street and in a second row behind it, traffic fills the road from end to end, and there is a car park where the robot lands.
 - The take-off leaves a full block behind as well.
 - Lamps, hydrants, bins and planters along the whole street. On a wet road every house and lamp is mirrored.
 - The story is Wrong Address.

@@ -6,6 +6,8 @@ set -e; cd "${1:?folder of the checkout on main}"; B=${2:?branch}
 [ -z "$(git status --porcelain)" ] || [ -n "$AGAIN" ] || { echo "that checkout is not clean"; git status --short | head; exit 1; }
 [ "$(git branch --show-current)" = main ] || { echo "not on main"; exit 1; }
 git fetch -q; git merge -q --ff-only origin/main
+# what is changed but not committed on the branch would be missing on the page
+W=$(git worktree list --porcelain | awk -v b="branch refs/heads/$B" '/^worktree /{w=substr($0,10)} $0==b{print w}'); [ -z "$W" ] || [ -z "$(git -C "$W" status --porcelain -uno)" ] || { echo "NOT COMMITTED on $B:"; git -C "$W" status --short -uno; exit 1; }
 # files that are new on the branch; a file that the public page already has is never changed
 NEW=$(git diff --name-status HEAD "$B" -- assets sfx fonts lib | awk '$1=="A"{print $2}'); CH=$(git diff --name-status HEAD "$B" -- assets sfx fonts lib | awk '$1=="M"{print $2}' | grep -v '^lib/jss-look.js$' || true)
 [ -z "$CH" ] || { echo "CHANGED ON THE BRANCH, needs a look:"; echo "$CH"; }

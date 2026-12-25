@@ -1,5 +1,5 @@
 /* The real src/main.js and everything it imports, on a pretend page, with the real unit models, a fake clock and no graphics: a whole run in a minute, on any machine.
-   GAME=folder tries another copy of the game, OLDSRC=folder with older src files shows that a check fails on the old code, Q='&fx=…' adds to the address, FILMS=1 leaves the films on */
+   GAME=folder tries another copy of the game, OLDSRC=folder with older src files shows that a check fails on the old code, Q='&sky=2' adds a switch to the address (not fx or light, they are in it already), FILMS=1 leaves the films on */
 import fs from 'node:fs'; import path from 'node:path'; import { registerHooks } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { page, fire, win, El } from './dom.mjs';
 process.env.GAME ||= path.resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 export const REPO = process.env.GAME.replaceAll('\\', '/'), url = p => pathToFileURL(REPO + '/' + p).href;

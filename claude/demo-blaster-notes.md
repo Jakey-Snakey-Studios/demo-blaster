@@ -1,6 +1,8 @@
 # Demo Blaster: Notes
 
-Stage: 0.6.0 is on the test page (23 Dec 2026). 0.5.0 is public at `/demo-blaster/` since 23 Dec 2026 (Jacob: "push the update"). The test page is `/demo-blaster/next/`. The public page is `index.html` with its code in `live/`; the test page is `next/index.html` with its code in `src/`. Work only in `src/` and `next/`; after his OK, `node tools/publish.mjs` copies them to the public page. Assets are shared: add new files, never change one that is live. Not in the Showcase.
+Stage (24 Dec 2026, late): 0.5.0 is public at `/demo-blaster/` (Jacob: "push the update", 23 Dec). Newer versions go to the hidden test page `/demo-blaster/next-look/` (0.12.0 since 24 Dec; CHANGELOG.md says what is newest). `/next/` keeps 0.10.1, the look before the new effects, to compare with. The line with everything is the branch `claude/area-three` (it contains `claude/look-fx`). Work only in `src/` and `next/` on that branch. Nothing newer than 0.5.0 goes public without Jacob's yes. Assets are shared: add new files, never change one that is live. Not in the Showcase.
+
+**Putting a version on the test page** (on `main`): take the files that are new under `assets sfx fonts lib` from the branch, write its `lib/jss-look.js` as `lib/jss-look-080.js`, copy its `src/` over `next-look/` and point `next-look/main.js` at `jss-look-080.js`, and make `next-look/index.html` from its `next/index.html` (script path, "Test Build" becomes "New Look Test"). Before the commit, check that nothing under `next/ src/ live/ index.html` changes.
 
 ## Brief (Jacob, 22 Dec 2026)
 "Another Lightgun game based around building/city demolition. Shots blast holes in buildings and roads, making craters and causing explosions."
@@ -11,6 +13,8 @@ Stage: 0.6.0 is on the test page (23 Dec 2026). 0.5.0 is public at `/demo-blaste
 **No enemies.** An army (tanks, gunships, rockets, armour) was built and removed the same day: "No no we are turning this into the defense game, back off the enemies" (Jacob, 23 Dec 2026). Bunker Zero is the defense game. Get the arcade feel from destruction.
 
 **A sandbox, not combat (Jacob, 23 Dec 2026, Review 1):** "This feels more like a sandbox game not a combat game, lets go with that." No power-ups, no explosives on the road ("just cars and other city objects that can be destroyed"), "multi-level demolition scenarios across various building types and other play modes", "some time spent on each level". He loved the topple into the neighbour. All background buildings must share one quality.
+
+**Rampage has an army again (Jacob, 24 Dec 2026):** "lets expand rampage mode even further, let it resemble the rampage video game. more buildings, unique animations, small police and military sprites attacking and being destroyed. blowing up a building from only the bottom feel cheap, it should take more blasts like in the arcade game. can we build the story and progression through the levels like rampage?" The army is only in Rampage Run; jobs, Chain Reaction and the free sandbox stay without enemies. New work there adds things to break, not more defence. The day before he had said to ignore earlier objections when ideas come up again.
 
 ## Pillars
 1. Everything you hit breaks where you hit it.
@@ -56,6 +60,25 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 - "Crack every big one, then push the end" solves most rows, so each street needs its own twist (gaps, too few shells, a landmark). Check that with solve.mjs.
 - `tools/qa/streets.mjs 0:0R 3:0R:1,2` plays streets for real, and PICS=1 takes the card pictures (`assets/ui/street<n>.webp`). Two streets a run at most, or the card reaches 85 C.
 - `src/tower.js` is the water tower (skin w): a one-piece landmark in `BLD` with no rooms. `fail()` hands it to `ON.tip`, and `knock()` is how it pushes what it lands on.
+- **Area three (0.14.0): a building that has to stay** (`keep`). Only shells that were paid for can hurt it, a neighbour's fall cracks it once, a second hit loses the street. Its windows are lit (`LAMP` shader, `aLit`, `douse`, `powerCut`), so it reads without a label. From here on `RULE.straight`: a big one cracked as often on its left as on its right drops straight down, touches nobody and pays three times (`b.hits`, `even()`, `b.plumb`). `need` on a building in `sites.js` sets its own number of cracks (The Tall One: four). Streets, plans and star limits: `claude/chain-reaction-areas.md`.
+- `node tools/qa/streetmath.mjs [street|all]` lists every winning plan from the rules alone in a second, and says whether the usual habit still works. Confirm the winners with `chain.mjs`.
+
+## Rampage Run (0.12.0, rebuilt in 0.13.0)
+- Streets are `RAMPS` in `sites.js`: five `DISTRICTS` of three, the third with a landmark. `src/run.js` holds the run (`newRun`, `district`, `round`, `offer`, `take`, `rules`): upgrades, armour, how tough a lap is.
+- **Damage grid** (`RULE.zones`, `building.js`): a building is a grid of parts, up to 4 by 4 (`zoneAt`, `parts`). A fresh part counts 1, an open one 0.25, and `need()` is about 62% of the grid plus one a lap. `goDown()` picks the way it goes: even hits drop it, one side topples it, an open middle row lets the top come down on the rest. `bare()`: with nothing left of the ground floor it comes down anyway. Shooting only low costs about two and a half times the shells.
+- **Army** (`src/army.js`): people, cars, rooftop gunners, helicopters, tanks. They come in from beyond the picture (`edge`), shoot from cover, and run for it when the last building goes (`fleeArmy`). They hurt through `hurt()` in `main.js`; armour carries over from street to street.
+- **Camera:** `walkIn()` and `travel()` bring the robot in out of the dust (it looks up at a landmark first), `lean()` follows the sight softly, `slump()` is the end. The step bob and shake follow the Screen Shake switch, and players whose system asks for less motion start with both off.
+- **Story** (draft, "Wrong Address", Jacob picks): `news()` shows a headline before each district over the player's own helicopter picture (`photo()`), `LAPS` has the later rounds, and each district's `end` is the last headline on the results. All words are in `DISTRICTS` and `LAPS`.
+- `node tools/qa/rampsim.mjs [tough 0-3] [skill 0-1] [low]` plays all fifteen streets without a graphics card and reports a building that counts as down but still stands. `armysim.mjs` does the same for the army.
+
+## Broad Buildings (0.13.0)
+More than four bays wide is too broad to lean over in one piece: the columns give way one after another from the low side (`wave` in `fall.js`), and the upper floors stop being held after that. Before this fix a landmark hit on one side counted as down and kept standing.
+
+## Collapse Film (0.14.0)
+`cine()` cuts to the road in front of the last building of a street and slows the moment down (`slowed()`); a new pull of the trigger ends it after half a second. Aim is never taken away while something can still be shot. `panTo()` turns the view a little along a chain. Setting: Collapse Camera.
+
+## Lighting (0.13.0)
+`lib/jss-look.js` 0.8.0 (softer glow) and `lib/jss-light.js` (patches of firelight on walls and rubble, `src/light.js`), both from the studio's lighting session. Jacob said yes to them for the test page only.
 
 ## Cannon (0.8.0)
 - `shoot()` in `main.js` is the main weapon (tool `cannon`, saved under `gun`). Two blasts per hit: r 2, then r 3.1 with heavy 1.5 after 0.07 s. RATE 0.62 s. Recoil is `REC` in `frame()`; Screen Shake Off cuts it to a third. Looks: `cannonMuzzle`, `shell`, `cannonHit` in `fx.js`. No rings, and the barrel flash stays small so the hit is the brightest thing.
@@ -84,3 +107,7 @@ Demo Blaster (Jacob, 23 Dec 2026). Working title was City Demolition. A quick we
 `node tools/qa/sim.mjs [easy] [job numbers]` plays every job with no graphics card in seconds: use it to tune pace and to check every job can be won. `film.mjs` makes filmstrips.
 `grav.mjs <site>` grabs and throws one of each thing and takes pictures; `TOOL=beam node tools/qa/run.mjs <job>` plays a job with the beam. COOL=1 runs either at 1280x720 and 30 fps, for a hot card (60 fps at full size reached 85 to 89 C on 23 Dec).
 All of them go through `tools/qa/gpu.mjs`: 60 fps cap, shared *-gpu.lock, stop at 85 C. `node tools/qa/run.mjs <street> [easy]` plays a street; `shot.mjs` takes stills; `clip.mjs` records.
+
+Since 0.13.0 (all through `card.mjs`: one browser on the laptop, 80 C, 10 minutes, never while Jacob is at the laptop):
+- `fullrun.mjs` plays a Rampage Run and films it (`ONLY=run,walk,units,rubble`), `cards.mjs` takes the card pictures, `menus.mjs` goes through every screen and prints the real download size for `LOAD_BYTES`, `homes.mjs` plays area three with a real pointer, `latespeed.mjs` measures a late street uncapped at 1080p.
+- `together.mjs` runs several of the film tests in one browser, which takes one turn in the laptop's test line instead of four. Start it alone in its message: the gate counts every test command, and a second one beside it can use up the turn.

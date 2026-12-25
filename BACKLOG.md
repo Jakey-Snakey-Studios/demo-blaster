@@ -7,6 +7,7 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 - [ ] Verdict on 0.6.0: falls, torn walls, building site
 - [ ] Verdict on 0.7.0: Gravity Beam, new star limits
 - [ ] Listen: explosions against music, Gravity Beam hum
+- [ ] 0.13.0 and 0.14.0: story and headline words, district and street names, the rule of area three
 ## Next
 - [ ] More tools (offered 23 Dec): Charges, Wrecking Ball, Freeze Ray, Quake Stomp, Black Hole
 - [x] Visual Editor Review 2: stiff falls, clean walls, building site (0.6.0)
@@ -18,6 +19,8 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 - [x] More building types: towers and factories (0.3.0)
 - [x] Own font pair (0.5.0)
 - [x] Menu, HUD, settings and results pass (0.5.0)
-- [ ] A big finish per street (crane, tower)
-- [ ] Controller; X-Gunner check when it arrives
-- [ ] Showcase attract mode, icons, Studio Shell, shrink 2K props
+- [x] A big finish per street: landmarks and the collapse film (0.13.0, 0.14.0)
+- [x] Controller (0.13.0); tested in code only, not with a real one
+- [ ] X-Gunner check when it arrives
+- [x] Shrink 2K props (0.13.0: 27 MB less to load)
+- [ ] Showcase attract mode, icons, Studio Shell

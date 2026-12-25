@@ -45,7 +45,7 @@ body.sand #m{visibility:hidden}
 /* sandbox buttons: shoot them */
 #tools{position:fixed;left:max(3rem,env(safe-area-inset-left));top:calc(max(2rem,env(safe-area-inset-top)) + 2.7rem);display:none;gap:.6rem}body.play #tools{display:flex}/* jobs and streets: only Menu, low on the left, so a light gun can pause too */body:not(.sand) #tools{top:auto;bottom:max(2rem,env(safe-area-inset-bottom))}body:not(.sand) #rebuild,body:not(.sand) #another{display:none}#tools .b{cursor:none;background:#171310c8;font-size:1.4rem;min-height:max(3.2rem,44px);padding:0 1.3rem}#tools .b:hover{background:var(--bone);color:var(--soot)}#tools.hot #rebuild,#tools.hot #another{background:var(--fire);color:var(--soot)}
 .tag{left:0;top:0;font-weight:800;font-size:1.6rem;line-height:1;color:#10240f;background:#7fe08a;padding:.5rem .9rem .55rem;text-shadow:none}.tag.bad{background:#ffb37f}
-#x{position:fixed;left:0;top:0;pointer-events:none;opacity:0}body.play #x{opacity:1}#x svg{width:4rem;height:4rem;margin:-2rem 0 0 -2rem;display:block;filter:drop-shadow(0 0 .15rem #000c)}
+#x{position:fixed;left:0;top:0;pointer-events:none;opacity:0}body.play #x,body.pad #x{opacity:1}body.pad{cursor:none}body.pad #x{z-index:60}body.pad .aimed{background:var(--bone);color:var(--soot);outline:.28rem solid var(--bone)}#x svg{width:4rem;height:4rem;margin:-2rem 0 0 -2rem;display:block;filter:drop-shadow(0 0 .15rem #000c)}
 #msg{position:fixed;left:0;right:0;top:15vh;text-align:center;font:400 4.2rem/1 Slab;opacity:0;pointer-events:none;text-shadow:0 .22rem 0 #7a2a0e,0 .5rem 1.6rem #000c}
 #msg.on{animation:m 2.2s both}
 /* warnings: hazard tape above and below, a hard blink, then gone */
@@ -53,7 +53,7 @@ body.sand #m{visibility:hidden}
 #wash{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(90% 80% at 60% 45%,#c2a78c,#9a8069 60%,#75604f)}
 #flash{position:fixed;inset:0;background:#ffb27a;opacity:0;pointer-events:none;mix-blend-mode:screen}
 
-body.run #stars{display:none}
+body.run #stars{display:none}#shots .arm{display:inline-block;width:calc(var(--n)*13rem);height:1.5rem;margin-left:.8rem;vertical-align:-.25em;background:#171310c8;box-shadow:inset 0 0 0 .13rem var(--bone);padding:.26rem}#shots .arm i{display:block;height:100%;background:#7fe08a;transition:width .15s linear}#shots .arm.low i{background:var(--fire)}#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;--x:50%;background:radial-gradient(ellipse 75% 80% at 50% 50%,#0000 55%,#d8230d8c 100%),radial-gradient(ellipse 34% 70% at var(--x) 50%,#ff3a1a40,#0000 80%)}body:not(.play) #hurt{display:none}
 /* ---- menus ---- */
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.5rem;padding:var(--my) var(--mx);background:linear-gradient(90deg,#120e0bf2,#120e0bd0 34%,#120e0b40 68%,#120e0b00 88%)}
 .panel{animation:pin .18s ease-out}.panel>*{animation:slide .24s cubic-bezier(.2,.8,.3,1)}@keyframes pin{from{opacity:0}}@keyframes slide{from{transform:translateX(-1.6rem)}}
@@ -110,7 +110,7 @@ body.run #stars{display:none}
 @media (orientation:portrait) and (max-width:900px){#turn{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:var(--soot);font-size:1.7rem;padding:2rem}}
 @media (prefers-reduced-motion:reduce){#rs b.on,#msg.on,.panel,.panel>*,#msg.warn.on span,#done.bad h2{animation-duration:.01s}#msg.on{animation:mm 2.2s both}@keyframes mm{0%,80%{opacity:1}100%{opacity:0}}}
 </style></head><body>
-<canvas id="c"></canvas><div id="wash"></div><div id="flash"></div>
+<canvas id="c"></canvas><div id="hurt"></div><div id="wash"></div><div id="flash"></div>
 <div class="h" id="l"><div id="where"></div><div id="pips"></div></div>
 <div class="h" id="m"><div id="stars"><b>★</b><b>★</b><b>★</b></div><div id="shots"></div></div>
 <div class="h" id="r"><div class="k">Rubble</div><div id="score">0 t</div></div>
@@ -122,14 +122,14 @@ body.run #stars{display:none}
   <img id="logo" src="assets/title.webp" width="1500" height="585" alt="Demo Blaster">
   <p class="say">You are the giant alien robot. The city is yours to take apart, one column at a time.</p>
   <div id="modes"><button class="st" id="gorun" data-first><img src="assets/ui/run.webp" alt="" width="640" height="360"><div>Rampage Run<em id="rnt"></em></div></button><button class="st" id="gochain"><img src="assets/ui/chain0.webp" alt="" width="640" height="360"><div>Chain Reaction<em id="ct"></em></div></button><button class="st" id="gosand"><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox<em>No Limits</em></div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
-  <div class="row foot"><span class="lab">Difficulty</span><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.12.0, Test Build</span></div>
+  <div class="row foot"><span class="lab">Difficulty</span><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.13.0, Test Build</span></div>
 </div>
 
 <div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a tool and a site, then break it however you like. <span class="how beam">Gravity Beam: shoot to grab, shoot again to throw.</span></p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
 
 <div class="panel" id="streets" hidden><h2>Chain Reaction</h2><p class="say" id="ctot"></p><div class="grid" id="clist"></div><div class="opts"><button class="b back">Back</button></div></div>
-<div class="panel" id="rungo" hidden><h2>Rampage Run</h2><p id="rg">Six streets, back to back. Shells you save come with you. Flatten a street to pick an upgrade. Run out with anything still standing and the run is over.</p><p class="say" id="runbest"></p><div class="row"><button class="b go" id="runbegin" data-first>Start</button><button class="b back">Back</button></div></div>
-<div class="panel" id="pick" hidden><h2>Street Flattened</h2><div class="stats" id="pn"></div><p id="pw" hidden></p><p class="lab">Shoot One Upgrade</p><div class="grid" id="plist"></div><div class="opts"><button class="b quit">Quit To Title</button></div></div>
+<div class="panel" id="rungo" hidden><h2>Rampage Run</h2><p id="rg">Flatten the city, one district at a time. Shells never run out, but the police and the army shoot back. Blow a building open high and low to bring it down. When your armour is gone, the run is over.</p><p class="say" id="runbest"></p><div class="row"><button class="b go" id="runbegin" data-first>Start</button><button class="b back">Back</button></div></div>
+<div class="panel" id="pick" hidden><h2 id="pt">Street Flattened</h2><div class="stats" id="pn"></div><p id="pw" hidden></p><p class="lab">Shoot One Upgrade</p><div class="grid" id="plist"></div><div class="opts"><button class="b quit">Quit To Title</button></div></div>
 <div class="panel" id="jobs" hidden><h2>Demolition Jobs</h2><div class="grid" id="jlist"></div><div class="opts"><button class="b back">Back</button></div></div>
 
 <div class="panel" id="brief" hidden><h2 id="bt"></h2><p id="bb"></p><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><p class="how laser">One heavy shell a shot. Aim for the columns.</p><p class="how beam">Shoot to grab a room, a car or rubble. Shoot again to throw it.</p><div id="bs"></div><p id="ff">Shells are free while anything is falling, so keep it going.</p><div class="row"><button class="b go" id="begin" data-first>Start</button><button class="b back">Back</button></div></div>

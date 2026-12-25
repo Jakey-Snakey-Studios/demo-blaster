@@ -1,6 +1,6 @@
 # Credits
 - Poly Haven (polyhaven.com), CC0: Modular Urban Apartments Facade, Modular Factory Facade, Street Lamp 01, Utility Box 01, Trashbag, Concrete Road Barrier, Industrial Sunset (Pure Sky) HDRI.
-- ambientCG (ambientcg.com), CC0: Asphalt031, Bricks105, PavingStones152, Concrete034, Ground031, Facade021B, Facade022B, Facade023A, Facade024B, Facade025A.
+- ambientCG (ambientcg.com), CC0: Asphalt031, Bricks105, PavingStones152, Concrete034, Ground031, Facade021B, Facade022B, Facade023A, Facade024B, Facade025A, Facade022A, Facade021A, Facade017.
 - Cars: Jakey Snakey Studios (Meshy). Explosion sheets: studio effects set; particles and scorch: Kenney Particle Pack, CC0.
 - Sounds: Sonniss GDC bundles, royalty free (Gravity Beam and cannon sounds from the Bunker Zero set).
 - three.js, MIT.
@@ -20,3 +20,8 @@
 - Fire, smoke and dust: Unity Labs VFX flipbooks, CC0 (through the studio's shared effects).
 - Firelight patch: "Light Masks" by Kenney, CC0: https://kenney.nl/assets/light-masks
 - Blue noise tile: Christoph Peters, CC0.
+- Police car: "Generic civil service vehicles pack" by Comrade1280, CC BY 4.0: https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465 (police sedan only, reduced)
+- Helicopter: "AH-1W Supercobra Attack Helicopter" by MirzaArrafiERV_45, CC BY 4.0: https://sketchfab.com/3d-models/a1cc6526ab3e4d159000f2962af30386 (reduced, rotors split)
+- Tank: "NextG Tank" by PusztaiAndras, CC BY 4.0: https://sketchfab.com/3d-models/ed25a5b622b14375b02040af7ab2ed41 (reduced)
+- Officers: Adobe Mixamo character and moves (mixamo.com, royalty-free for games). Soldiers: Jakey Snakey Studios, made with Meshy. Pistol: Ultimate Gun Pack by Quaternius, CC0.
+- Rifle, pistol, rotor, tank and armour sounds: Sonniss GDC bundles, royalty free (from the Major Invasion and Bunker Zero sets). Siren: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.

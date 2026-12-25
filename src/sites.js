@@ -35,8 +35,27 @@ export const CHAINS = [
   street('c4', 'Crane Day', 'morning', 2, [28e6, 12e6], 'Two big buildings, two shells. Shells are free while anything is falling, so crack the next one before it gets hit.', [thin('t', 8, OLIVE), B('b', 4, 7, COOL, { gap: 2 }), B('u', 4, 5, W, { gap: 3.5 }), thin('r', 7), thin('e', 8)]),
   street(10, 'The Long Street', 'sunset', 5, [55e6, 30e6], 'Eight buildings, five shells. Crack the big ones down low, then push from the end.', [thin('a', 9, W, 0), thin('r', 8, GREY), B('p', 4, 6, W, { gap: 2 }), B('u', 4, 5, W, { gap: 3.5 }), chimney(12), B('f', 4, 4, WARM, { gap: 2 }), thin('c', 8), thin('t', 7, OLIVE)], { shift: -1.5 }),
   street('c6', 'Water Tower', 'noon', 4, [52e6, 28e6], 'Only the water tower reaches across the empty lot. Shoot its legs and pick your side.', [thin('c', 9), B('d', 4, 7, W, { gap: 2 }), thin('e', 7), B('w', 3, 9, W, { gap: 3 }), B('a', 4, 8, W, { gap: 12 }), thin('t', 7), thin('r', 8, GREY)])];
+/* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
+const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
+export const DISTRICTS = [{ name: 'Suburbs' }, { name: 'Old Town' }, { name: 'Docks' }, { name: 'Downtown' }, { name: 'Army Base' }];
+export const RAMPS = [
+  ramp('morning', [G('p', 4, 3, W, 0), G('r', 5, 4, GREY, 3), G('t', 4, 3, OLIVE, 3), G('p', 5, 4, WARM, 3)]),
+  ramp('morning', [G('t', 4, 4, W, 0), G('r', 3, 5, COOL, 2.4), G('g', 5, 5, W, 2.4), G('p', 4, 4, W, 2.4), G('t', 3, 5, OLIVE, 2.4)]),
+  ramp('noon', [G('r', 5, 4, GREY, 0), B('w', 3, 9, W, { gap: 3 }), G('p', 5, 4, W, 4), G('t', 5, 5, OLIVE, 2.4)]),
+  ramp('noon', [G('r', 4, 6, GREY, 0), G('p', 4, 5), G('t', 5, 6, OLIVE), G('g', 4, 7), G('r', 4, 5, COOL)]),
+  ramp('sunset', [G('t', 5, 6, W, 0), G('p', 4, 7, WARM), G('k', 6, 4), G('r', 4, 6), G('j', 4, 7)]),
+  ramp('sunset', [G('p', 4, 6, W, 0), G('r', 4, 7, GREY), B('g', 7, [6, 10, 6], W, { gap: 2.4 }), G('t', 4, 7, OLIVE), G('p', 3, 6)]),
+  ramp('morning', [G('f', 6, 4, W, 0), chimney(12, 2.6), G('f', 5, 5, WARM, 2.6), G('u', 5, 5, W, 3.5), G('f', 4, 4, COOL)]),
+  ramp('noon', [G('k', 6, 5, W, 0), G('f', 6, 5, GREY), chimney(12, 2.6), chimney(10, 2.6), G('f', 6, 4, W, 2.6)]),
+  ramp('sunset', [G('f', 5, 5, COOL, 0), G('u', 6, 6, W, 3.5), B('w', 3, 9, W, { gap: 3 }), B('f', 9, [4, 7, 4], W, { gap: 4 })]),
+  ramp('noon', [G('a', 4, 8, W, 0), G('i', 5, 9), G('b', 4, 7, COOL), G('d', 5, 8), G('c', 4, 9)]),
+  ramp('sunset', [G('e', 5, 8, W, 0), G('j', 4, 9), B('b', 6, [7, 11], W, { gap: 1.6 }), G('g', 4, 8), G('i', 4, 9)]),
+  ramp('sunset', [G('c', 5, 9, W, 0), B('i', 9, [7, 13, 7], W, { gap: 2.4 }), G('e', 5, 9, W, 2.4), G('a', 4, 8)]),
+  ramp('morning', [G('k', 7, 4, W, 0), G('j', 5, 6), B('w', 3, 9, W, { gap: 3 }), G('d', 5, 6, GREY, 4), G('k', 5, 5)]),
+  ramp('noon', [G('j', 5, 7, GREY, 0), G('u', 5, 6, W, 3.5), G('d', 5, 8, GREY), chimney(12, 2.6), G('j', 5, 7, W, 2.6)]),
+  ramp('sunset', [G('d', 5, 8, GREY, 0), B('j', 10, [6, 9, 12, 9], W, { gap: 2.4 }), G('d', 5, 9, GREY, 2.4)], {})];
 const pick = a => a[Math.random() * a.length | 0];
 /* a new street every time */
-export function surprise() { const row = []; let w = 0, high = 0; while (w < 56) { const skin = pick(['p', 'r', 't', 'f', 'f', 'a', 'b', 'c', 'd', 'e', 'k', 'u', 'h']), tall = 'abcde'.includes(skin), nx = pick(skin === 'h' ? [1] : skin === 'k' ? [6, 7] : skin === 'u' ? [5, 6, 7] : [3, 4, 5, 6]), gap = !row.length ? 0 : skin === 'u' ? 4 : skin === 'h' ? 2.6 : pick([0, 0, 1, 1.5, 3]), step = tall && nx === 6 && Math.random() < 0.5, fl = step ? pick([[6, 10], [11, 7]]) : skin === 'h' ? pick([9, 10, 11]) : tall ? pick([7, 8, 9, 10]) : pick(skin === 'k' ? [4, 5] : [4, 5, 6, 7]); if (step || skin === 'u' || skin === 'h') high = 1; row.push(B(skin, nx, fl, pick([W, W, GREY, COOL, WARM, OLIVE]), { gap, ...(skin === 'h' ? { nz: 1 } : {}) })); w += nx * 3 + gap } return { row, high } }
+export function surprise() { const row = []; let w = 0, high = 0; while (w < 56) { const skin = pick(['p', 'r', 't', 'f', 'f', 'a', 'b', 'c', 'd', 'e', 'g', 'i', 'j', 'k', 'u', 'h']), tall = 'abcdegij'.includes(skin), nx = pick(skin === 'h' ? [1] : skin === 'k' ? [6, 7] : skin === 'u' ? [5, 6, 7] : [3, 4, 5, 6]), gap = !row.length ? 0 : skin === 'u' ? 4 : skin === 'h' ? 2.6 : pick([0, 0, 1, 1.5, 3]), step = tall && nx === 6 && Math.random() < 0.5, fl = step ? pick([[6, 10], [11, 7]]) : skin === 'h' ? pick([9, 10, 11]) : tall ? pick([7, 8, 9, 10]) : pick(skin === 'k' ? [4, 5] : [4, 5, 6, 7]); if (step || skin === 'u' || skin === 'h') high = 1; row.push(B(skin, nx, fl, pick([W, W, GREY, COOL, WARM, OLIVE]), { gap, ...(skin === 'h' ? { nz: 1 } : {}) })); w += nx * 3 + gap } return { row, high } }
 /* set a row out along the street, centred on what the player sees */
 export function place(row, shift = 0) { const all = row.reduce((n, b) => n + b.nx * 3 + (b.gap || 0), 0); let x = -all / 2 + 1 + shift; return row.map(b => { x += b.gap || 0; const o = { ...b, x }; x += b.nx * 3; return o }) }

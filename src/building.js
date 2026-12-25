@@ -110,10 +110,12 @@ function lean(b, L) { const gap = b.secs.filter(q => !L.includes(q)); let m = 0;
 /* Rampage: a building is a grid of parts, up to four wide and four high, and most of them have to be blown open before it goes. The ground floor alone is never enough. */
 const cols = b => b.nx < 3 ? 1 : b.nx < 5 ? 2 : b.nx < 7 ? 3 : 4, rows = b => b.fl < 4 ? 2 : b.fl < 9 || b.nx < 7 ? 3 : 4;
 export const zoneAt = (b, x, y) => Math.max(0, Math.min(cols(b) - 1, Math.floor((x - b.x) / (b.nx * 3) * cols(b)))) + 10 * Math.max(0, Math.min(rows(b) - 1, Math.floor((y - TOP) / (b.fl * 3) * rows(b))));
-export const need = b => RULE.zones ? b.kind === 'tower' ? 2 : Math.min(cols(b) * rows(b), Math.ceil(cols(b) * rows(b) * 0.62) + (RULE.tough || 0)) : (b.secs.length === 1 ? 1 : 2) + (RULE.tough || 0), loose = b => (b.cracks || 0) + (RULE.heavy ? 1 : 0) >= need(b) - 1, LOW = 7.5;
+/* the parts that are really there: a stepped tower has none above its lower wings */
+const parts = b => b.real ??= new Set(b.secs.flatMap(c => [...Array(c.n * c.fl).keys()].map(k => zoneAt(b, b.x + 1.5 + (c.a + k % c.n) * 3, TOP + (k / c.n | 0) * 3 + 1.5))));
+export const need = b => RULE.zones ? b.kind === 'tower' ? 2 : Math.min(parts(b).size, Math.ceil(cols(b) * rows(b) * 0.62) + (RULE.tough || 0)) : (b.secs.length === 1 ? 1 : 2) + (RULE.tough || 0), loose = b => (b.cracks || 0) + (RULE.heavy ? 1 : 0) >= need(b) - 1, LOW = 7.5;
 /* what a shell at p would add: a fresh part counts in full, one that is already open only a little */
 export const zoneGain = (b, x, y) => b.kind === 'tower' ? 1 : b.zones?.has(zoneAt(b, x, y)) ? 0.25 : RULE.power > 1 && openZones(b, zoneAt(b, x, y)).length ? 2 : 1;
-const openZones = (b, k) => { const L = []; for (let r = 0; r < rows(b); r++) for (let c = 0; c < cols(b); c++) { const q = c + 10 * r; if (q !== k && !b.zones?.has(q)) L.push([q, Math.abs(c - k % 10) + Math.abs(r - (k / 10 | 0))]) } return L.filter(q => q[1] === 1).map(q => q[0]) };
+const openZones = (b, k) => { const L = []; for (let r = 0; r < rows(b); r++) for (let c = 0; c < cols(b); c++) { const q = c + 10 * r; if (q !== k && !b.zones?.has(q) && parts(b).has(q)) L.push([q, Math.abs(c - k % 10) + Math.abs(r - (k / 10 | 0))]) } return L.filter(q => q[1] === 1).map(q => q[0]) };
 /* the middle of a part, on the front wall */
 const zoneMid = (b, k) => V(b.x + (k % 10 + 0.5) * b.nx * 3 / cols(b), TOP + ((k / 10 | 0) + 0.5) * b.fl * 3 / rows(b), b.z);
 export function smashZone(b, p) { if (b.down || b.going) return 0; b.zones ??= new Set(); const k = zoneAt(b, p.x, p.y), g = zoneGain(b, p.x, p.y), more = g > 1 && openZones(b, k); b.zones.add(k);
@@ -130,7 +132,7 @@ export function crack(b, x, wait = 0.35, n = RULE.power || 1) { if (b.down || b.
 const spare = (b, L, tip) => { const q = tip && beside(b, tip); if (!q || !q.n.keep) return false; const x0 = b.x + Math.min(...L.map(c => c.a)) * 3, x1 = b.x + Math.max(...L.map(c => c.a + c.n)) * 3; return (tip > 0 ? q.n.x - x1 : x0 - q.n.x - q.n.nx * 3) > 5 };
 const beside = (b, d) => { let best = null; for (const n of BLD) { if (n === b || !n.secs.some(up)) continue; const gap = d > 0 ? n.x - b.x - b.nx * 3 : b.x - n.x - n.nx * 3; if (gap > -1 && gap < 16 && (!best || gap < best.gap)) best = { n, gap } } return best };
 export function fail(b, L, f, dir = 0) { if (b.kind === 'tower') { for (const c of b.secs) c.cut = 0; b.going = true; ON.tip(b, +dir || 1); return } L = L.filter(c => c.cut > f && c.fl > f); if (!L.length) return; for (const c of L) { c.tall = Math.min(c.cut, c.fl); c.cut = f } const seen = b.secs.filter(c => !c.off), low = seen.filter(c => c.cut < 2).length, rest = b.secs.filter(c => c.cut >= 2);
-  const alone = f < 2 && !rest.length, tip = dir === 'down' ? 0 : f < 2 && Math.max(...L.map(c => c.fl)) - f > 3 && (dir || alone) ? dir || lean(b, L) : 0; part(b, L, f, spare(b, L, tip) ? 0 : tip);
+  const alone = f < 2 && !rest.length, tip = dir === 'down' ? 0 : f < 2 && Math.max(...L.map(c => RULE.zones ? c.tall : c.fl)) - f > 3 && (dir || alone) ? dir || lean(b, L) : 0; part(b, L, f, spare(b, L, tip) ? 0 : tip);
   if (f < 2 && rest.length && low >= seen.length * RULE.rest) later(1.5, () => { const r = b.secs.filter(c => c.cut >= 2); if (r.length) { ON.creak(r[0], 0); later(0.9, () => fail(b, b.secs.filter(c => c.cut >= 2), 0)) } });
   if (RULE.zones && f > 0 && !b.going) lostTop(b, L, f); for (const c of b.secs) if (up(c)) c.dirty = true; if (b.secs.every(c => c.cut === 0)) { b.down = true; ON.down(b) } }
 /* Rampage: floors that came off by themselves count as blown open */
@@ -158,7 +160,7 @@ function tear(b, L, f0, S) { const edge = (B, f, k) => 0.2 + 0.7 * Math.abs(Math
 function thin(P, c, k) { for (const o of c.bays) { const N = o.M.n, want = Math.min(N, Math.round(N * k)); if (o.gone >= want) continue; const face = o.role === 'front' || o.role === 'side', rate = (face ? 0.24 : o.sl ? 0.2 : o.M.col ? 0.35 : 0.07) * (P.f0 ? 1.25 : 1); let i = Math.random() * N | 0; for (let q = 0; q < N && o.gone < want; q++, i = (i + (N % 7 ? 7 : 5)) % N) drop(o, i, _p.set(rnd(-4, 4) + c.vx * 0.5, rnd(0, 6), rnd(1, 8) + (P.f0 ? 3 : 0)), Math.random() < rate, 6) } }
 /* the falling weight wrecks the floors it lands on, and a heavy one takes them with it */
 function crush(P) { for (const c of P.L) { for (let g = P.f0 - 1; g >= Math.max(0, P.f0 - 2); g--) for (const o of P.b.bays) if (!o.part && !o.wreck && o.s === c.s && o.f === g && o.role !== 'back') { const k = o.M.col ? 0.35 : 0.3; for (let i = 0; i < o.M.n; i++) if (Math.random() < k) drop(o, i, _p.set(rnd(-3, 3), rnd(-1, 3), rnd(1, 6)), Math.random() < 0.5, 5); touch(o) } c.weak = Math.min(c.weak, 0.7) }
-  if (P.m >= P.f0 * 1.4) later(0.35, () => fail(P.b, P.L, 0)) }
+  if (P.m >= P.f0 * 1.4) later(0.35, () => fail(P.b, P.L, 0, RULE.zones ? 'down' : 0)) }
 /* ---- the Gravity Beam pulls a whole room out: its front, floor, ceiling and one column, with whatever stands on them ---- */
 export function pull(o, p) { const b = o.b, L = []; const add = q => { if (q && !q.part && q.gone < q.M.n && !L.includes(q)) L.push(q) }, size = () => L.reduce((n, q) => n + q.M.n - q.gone, 0); let wreck = null;
   if (o.wreck) { wreck = o.wreck; wreck.dead = true; for (const q of wreck.bays) if (q.gone < q.M.n) L.push(q) }

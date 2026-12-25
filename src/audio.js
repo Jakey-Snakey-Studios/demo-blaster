@@ -23,5 +23,5 @@ export function ui(n, vol = 1) { if (!begun || !BUF[n] || ctx.state !== 'running
 export const started = () => begun;
 /* a sound that runs on until it is set to 0 */
 const LOOPS = {};
-export function loop(n, vol) { if (!begun || !BUF[n]) return; let l = LOOPS[n]; if (!l) { if (!vol) return; l = LOOPS[n] = { g: ctx.createGain() }; l.g.gain.value = 0; l.g.connect(out); const s = ctx.createBufferSource(); s.buffer = BUF[n]; s.loop = true; s.connect(l.g); s.start() } l.g.gain.setTargetAtTime(vol, ctx.currentTime, vol ? 0.09 : 0.05) }
+export function loop(n, vol, fade = 0.05) { if (!begun || !BUF[n]) return; let l = LOOPS[n]; if (!l) { if (!vol) return; l = LOOPS[n] = { g: ctx.createGain() }; l.g.gain.value = 0; l.g.connect(out); const s = ctx.createBufferSource(); s.buffer = BUF[n]; s.loop = true; s.connect(l.g); s.start() } l.g.gain.setTargetAtTime(vol, ctx.currentTime, vol ? 0.09 : fade) }
 export const blastSound = (x, z, v) => snd3('blast' + (1 + (Math.random() * 4 | 0)), x, 5, z, { vol: v });

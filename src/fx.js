@@ -157,8 +157,10 @@ export function molten(x, y, z, s, col = [1, 0.42, 0.12]) { FX.glow.add({ x, y: 
 export const FX = {};
 /* the shared studio effects (lib/jss-fx.js). ?fx=0 shows the old pictures, ?fx=1 the new. All four old sheets are swapped together: old and new don't sort against each other */
 export let FXS = null; const NEWFX = (new URLSearchParams(location.search).get('fx') ?? '1') !== '0';
+/* what dust and smoke are multiplied by: null by day, dark blue at night (night.js) */
+export const AIR = { k: null };
 /* the game's own recipes, drawn with the new pictures. pick chooses the sheet; k keeps the old brightness (measured from both sets of pictures) */
-const via = f => ({ add: o => { if (o.life <= 0.06) o.life *= FR.k; delete o.f0; delete o.f1; return FXS.sheets[f(o)].add(o) }, step() { }, clear() { } }), dye = (o, k) => { if (o.c) o.c = o.c.map(v => v * k) };
+const via = f => ({ add: o => { if (o.life <= 0.06) o.life *= FR.k; delete o.f0; delete o.f1; return FXS.sheets[f(o)].add(o) }, step() { }, clear() { } }), dye = (o, k) => { if (o.c) o.c = o.c.map((v, i) => v * k * (AIR.k ? AIR.k[i] : 1)) };
 function newSheets(R) {
   FXS = createFx({ S, lite: LITE, ground: (x, z) => GY(x, z), renderer: R, use: LITE ? ['boom_a', 'burst', 'smoke', 'fire', 'flame'] : ['boom_hd', 'boom_a', 'boom_b', 'burst', 'smoke', 'cloud', 'fire', 'flame'], caps: { boom_hd: 8, boom_a: 16, boom_b: 16, burst: 260, smoke: 140, cloud: 200, fire: 160 } });
   FX.boom = { step() { }, clear() { } }; FX.fire = via(o => { o.c = [1, 0.88, 0.7]; return 'fire' });

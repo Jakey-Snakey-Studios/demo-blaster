@@ -2,7 +2,9 @@
    Skins: p r t brick and plaster apartments; f factory; a b c d e office towers; k parking garage; u building site (a crane when the gap before it is 3.5 m or more); h brick smokestack (nx 1, nz 1).
    Extras: gap (metres of open ground before it), secs (parts it breaks into), keep (must be left standing), roof. */
 const W = 0xffffff, GREY = 0xc4bdb8, COOL = 0xc3ccd2, WARM = 0xe8d6cc, OLIVE = 0xd4d9c8, B = (skin, nx, fl, tint = W, o = {}) => ({ skin, nx, fl, tint, ...o });
-export const LIGHT = { morning: { name: 'Morning', sun: [0xffc892, 4.4, -62, 36, 25], sky: 0.9 }, noon: { name: 'Midday', sun: [0xffeedb, 4.3, 48, 48, 38], sky: 3.6 }, sunset: { name: 'Sunset', sun: [0xffa566, 4.8, -58, 24, 30], sky: 0.5 } };
+export const LIGHT = { morning: { name: 'Morning', sun: [0xffc892, 4.4, -62, 36, 25], sky: 0.9 }, noon: { name: 'Midday', sun: [0xffeedb, 4.3, 48, 48, 38], sky: 3.6 }, sunset: { name: 'Sunset', sun: [0xffa566, 4.8, -58, 24, 30], sky: 0.5 },
+  /* night: the sun is the moon. bg and env: how bright the sky is and how much light it gives. air: what dust and smoke are multiplied by. glow: how many windows are lit */
+  night: { name: 'Night', sun: [0xa9c2ff, 1.3, -40, 46, 34], sky: 2.2, night: 1, bg: 0.42, env: 0.55, fog: 0x1b2536, air: [0.34, 0.38, 0.5], glow: 0.42 } };
 const brown = [B('r', 5, 5, GREY), B('t', 6, 6), B('p', 4, 7), B('r', 6, 5, COOL)], brown2 = [B('t', 5, 6, OLIVE), B('p', 7, 5), B('r', 4, 8), B('t', 5, 6)];
 const works = [B('f', 7, 4), B('f', 4, 6, GREY, { gap: 1.5 }), B('f', 8, 4, WARM, { gap: 1.5 })], works2 = [B('f', 6, 5, COOL), B('k', 6, 4), B('f', 7, 5)], works3 = [B('f', 9, [4, 7, 4]), B('t', 4, 6, OLIVE, { gap: 1 }), B('f', 6, 5, GREY)];
 const park = [B('k', 8, 5), B('u', 6, 6, W, { gap: 4 }), B('t', 4, 5, W, { gap: 1.5 })], park2 = [B('u', 5, 6), B('k', 7, 6, W, { gap: 1.5 }), B('a', 5, 8, W, { gap: 1.5 })];
@@ -74,8 +76,8 @@ const four = [
   /* one side may lean on the big home, the other side needs a gap */
   street('g4', 'Pick A Side', 'noon', 3, [8e6, 5e6], 'The big home can take one hit. The other side needs a gap.', [stay(thin('r', 6, GREY, 0)), thin('j', 8), thin('g', 7), stay(B('p', 4, 6, W, { gap: 2 })), thin('i', 7), thin('c', 7), stay(thin('t', 6))]),
   /* two paid shells: the cracks have to be free ones, while the burnt one comes down */
-  street('g5', 'Long Fuse', 'sunset', 2, [11e6, 5e6], 'Two shells, but everything is free while a building comes down.', [stay(thin('t', 6, W, 0)), thin('a', 8), B('g', 4, 5, W, { gap: 2 }), B('j', 4, 5, W, { gap: 2 }), thin('i', 8), stay(thin('r', 6, GREY))]),
-  street('g6', 'Fire Line', 'sunset', 5, [27e6, 14e6], 'Three homes, two halves. Only the big one can take a hit, and only once.', [stay(thin('r', 6, W, 0)), thin('c', 8), B('g', 4, 5, W, { gap: 2 }), thin('j', 8), stay(B('p', 4, 6, W, { gap: 2 })), thin('i', 8), B('d', 4, 6, W, { gap: 2 }), thin('a', 8), stay(thin('t', 6, OLIVE))].map(b => ({ ...b, gap: Math.min(b.gap, 1.6) })))];
+  street('g5', 'Long Fuse', 'night', 2, [11e6, 5e6], 'Two shells, but everything is free while a building comes down.', [stay(thin('t', 6, W, 0)), thin('a', 8), B('g', 4, 5, W, { gap: 2 }), B('j', 4, 5, W, { gap: 2 }), thin('i', 8), stay(thin('r', 6, GREY))]),
+  street('g6', 'Fire Line', 'night', 5, [27e6, 14e6], 'Three homes, two halves. Only the big one can take a hit, and only once.', [stay(thin('r', 6, W, 0)), thin('c', 8), B('g', 4, 5, W, { gap: 2 }), thin('j', 8), stay(B('p', 4, 6, W, { gap: 2 })), thin('i', 8), B('d', 4, 6, W, { gap: 2 }), thin('a', 8), stay(thin('t', 6, OLIVE))].map(b => ({ ...b, gap: Math.min(b.gap, 1.6) })))];
 for (const s of [...three, ...four, ...DRAFTS]) s.straight = 1; for (const s of four) s.fuse = 1; CHAINS.push(...three, ...four);
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
 const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
@@ -101,9 +103,9 @@ export const RAMPS = [
   ramp('noon', [G('a', 4, 8, W, 0), G('i', 5, 9), G('b', 4, 7, COOL), G('d', 5, 8), G('c', 4, 9)]),
   ramp('sunset', [G('e', 5, 8, W, 0), G('j', 4, 9), B('b', 6, [7, 11], W, { gap: 1.6 }), G('g', 4, 8), G('i', 4, 9)]),
   ramp('sunset', [G('c', 5, 9, W, 0), B('i', 9, [7, 13, 7], W, { gap: 2.4 }), G('e', 5, 9, W, 2.4), G('a', 4, 8)], { zoom: 0.96 }),
-  ramp('morning', [G('k', 7, 4, W, 0), G('j', 5, 6), B('w', 3, 9, W, { gap: 3 }), G('d', 5, 6, GREY, 4), G('k', 5, 5)]),
-  ramp('noon', [G('j', 5, 7, GREY, 0), G('u', 5, 6, W, 3.5), G('d', 5, 8, GREY), chimney(12, 2.6), G('j', 5, 7, W, 2.6)]),
-  ramp('sunset', [G('d', 5, 8, GREY, 0), B('j', 10, [6, 9, 12, 9], W, { gap: 2.4 }), G('d', 5, 9, GREY, 2.4)], { zoom: 0.9 })];
+  ramp('night', [G('k', 7, 4, W, 0), G('j', 5, 6), B('w', 3, 9, W, { gap: 3 }), G('d', 5, 6, GREY, 4), G('k', 5, 5)]),
+  ramp('night', [G('j', 5, 7, GREY, 0), G('u', 5, 6, W, 3.5), G('d', 5, 8, GREY), chimney(12, 2.6), G('j', 5, 7, W, 2.6)]),
+  ramp('night', [G('d', 5, 8, GREY, 0), B('j', 10, [6, 9, 12, 9], W, { gap: 2.4 }), G('d', 5, 9, GREY, 2.4)], { zoom: 0.9 })];
 const pick = a => a[Math.random() * a.length | 0];
 /* a new street every time */
 export function surprise() { const row = []; let w = 0, high = 0; while (w < 56) { const skin = pick(['p', 'r', 't', 'f', 'f', 'a', 'b', 'c', 'd', 'e', 'g', 'i', 'j', 'k', 'u', 'h']), tall = 'abcdegij'.includes(skin), nx = pick(skin === 'h' ? [1] : skin === 'k' ? [6, 7] : skin === 'u' ? [5, 6, 7] : [3, 4, 5, 6]), gap = !row.length ? 0 : skin === 'u' ? 4 : skin === 'h' ? 2.6 : pick([0, 0, 1, 1.5, 3]), step = tall && nx === 6 && Math.random() < 0.5, fl = step ? pick([[6, 10], [11, 7]]) : skin === 'h' ? pick([9, 10, 11]) : tall ? pick([7, 8, 9, 10]) : pick(skin === 'k' ? [4, 5] : [4, 5, 6, 7]); if (step || skin === 'u' || skin === 'h') high = 1; row.push(B(skin, nx, fl, pick([W, W, GREY, COOL, WARM, OLIVE]), { gap, ...(skin === 'h' ? { nz: 1 } : {}) })); w += nx * 3 + gap } return { row, high } }

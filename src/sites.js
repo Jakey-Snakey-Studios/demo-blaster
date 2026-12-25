@@ -3,8 +3,8 @@
    Extras: gap (metres of open ground before it), secs (parts it breaks into), keep (must be left standing), roof. */
 const W = 0xffffff, GREY = 0xc4bdb8, COOL = 0xc3ccd2, WARM = 0xe8d6cc, OLIVE = 0xd4d9c8, B = (skin, nx, fl, tint = W, o = {}) => ({ skin, nx, fl, tint, ...o });
 export const LIGHT = { morning: { name: 'Morning', sun: [0xffc892, 4.4, -62, 36, 25], sky: 0.9 }, noon: { name: 'Midday', sun: [0xffeedb, 4.3, 48, 48, 38], sky: 3.6 }, sunset: { name: 'Sunset', sun: [0xffa566, 4.8, -58, 24, 30], sky: 0.5 },
-  /* night: the sun is the moon. bg and env: how bright the sky is and how much light it gives. air: what dust and smoke are multiplied by. glow: how many windows are lit */
-  night: { name: 'Night', sun: [0xa9c2ff, 1.3, -40, 46, 34], sky: 2.2, night: 1, bg: 0.42, env: 0.55, fog: 0x1b2536, air: [0.34, 0.38, 0.5], glow: 0.42 } };
+  /* night: the sun is the moon. bg and env: how bright the sky is and how much light it gives. sky: which part of it is behind the street, skyLight: which part lights it (the blue one). air: what dust and smoke are multiplied by. glow: how many windows are lit */
+  night: { name: 'Night', sun: [0xa9c2ff, 1.9, -40, 46, 34], sky: 5, skyLight: 2.2, night: 1, bg: 0.42, env: 0.78, fog: 0x1b2536, air: [0.38, 0.42, 0.54], glow: 0.42 } };
 const brown = [B('r', 5, 5, GREY), B('t', 6, 6), B('p', 4, 7), B('r', 6, 5, COOL)], brown2 = [B('t', 5, 6, OLIVE), B('p', 7, 5), B('r', 4, 8), B('t', 5, 6)];
 const works = [B('f', 7, 4), B('f', 4, 6, GREY, { gap: 1.5 }), B('f', 8, 4, WARM, { gap: 1.5 })], works2 = [B('f', 6, 5, COOL), B('k', 6, 4), B('f', 7, 5)], works3 = [B('f', 9, [4, 7, 4]), B('t', 4, 6, OLIVE, { gap: 1 }), B('f', 6, 5, GREY)];
 const park = [B('k', 8, 5), B('u', 6, 6, W, { gap: 4 }), B('t', 4, 5, W, { gap: 1.5 })], park2 = [B('u', 5, 6), B('k', 7, 6, W, { gap: 1.5 }), B('a', 5, 8, W, { gap: 1.5 })];

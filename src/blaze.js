@@ -58,6 +58,13 @@ export function stepBlaze(dt) { quiet -= dt; let sum = 0;
   firelight();
   if (quiet <= 0) for (const [b, H] of HOT) { if (H.n <= 0 || H.left <= 0) continue; const L = F.filter(f => f.b === b && f.heat > 0.55); if (!L.length) continue; if ((H.cook -= dt) > 0) continue; H.cook = H.quick ? rnd(0.2, 0.7) : rnd(4, 9) * BLAZE.pace; cook(L[Math.random() * L.length | 0]); break }
   if (Math.abs(sum - roar) > 0.05 || (!sum && roar)) { roar = sum < 0.05 ? 0 : sum; loop('ambfire', Math.min(0.55, roar * 0.16)) } }
+/* a burnt-out car: the same upright flames as in a building, standing on the wreck, lower as they die. f: { o: where the wreck is, t: seconds left, big } */
+export function wreckFire(f, dt) { const old = !FXS?.sheets.flame.add; f.t -= dt; f.age = (f.age || 0) + dt; if (f.t <= 0) return stopWreckFire(f); const h = Math.min(1, f.age * 1.6) * Math.min(1, 0.25 + f.t / 6), w = f.big ? 1.7 : 0.8, p = f.o;
+  if (!old) { f.L ||= (f.big ? [-1, 0.1, 1.05] : [-0.9, 0.7]).map((x, i) => { const s = FXS.flame(p.x, -50, p.z, 0.1); s.p.c = ORANGE; return { s, dx: x * w, dz: i % 2 ? 0.35 : 0.1, k: i ? rnd(0.6, 0.8) : 1 } }); for (const l of f.L) { const q = l.s.p; q.s0 = q.s1 = (f.big ? 3.6 : 2.7) * h * l.k; q.a0 = Math.min(1, 0.3 + h); l.s.move(p.x + l.dx, p.y - 0.15, p.z + l.dz) } }
+  if ((f.lick = (f.lick || 0) - dt) <= 0) { f.lick = rnd(0.14, 0.3) / h; lick({ x: p.x + rnd(-1, 1) * w, y: p.y + rnd(0.5, 1.4), z: p.z + rnd(0, 0.5), vx: rnd(-0.4, 0.4), vy: rnd(1.4, 3), vz: rnd(-0.2, 0.4), life: rnd(0.35, 0.6), s0: 0.5 * h + 0.3, s1: 1.2 * h + 0.3, a0: 0.55, a1: 0, drag: 1, vr: rnd(-1, 1) }) }
+  if ((f.smoke = (f.smoke || 0) - dt) <= 0) { f.smoke = rnd(0.28, 0.45); const g = rnd(0.3, 0.5); FX.smoke.add({ x: p.x + rnd(-0.6, 0.6), y: p.y + 2, z: p.z, vx: rnd(0.6, 1.6), vy: rnd(2.8, 4.4), vz: rnd(-0.3, 0.3), life: rnd(3, 4.6), s0: 1.5, s1: f.big ? 7 : 5.4, c: [g, g * 0.93, g * 0.88], a0: 0.42 * h, a1: 0, drag: 0.35, vr: rnd(-0.2, 0.2), fade: 0.18 }) }
+  return true }
+export function stopWreckFire(f) { for (const l of f.L || []) l.s.stop(); f.L = null; return false }
 /* a burning building that comes down gives one more blast from the heap */
 export function fallen(b) { const H = HOT.get(b); if (H && H.n > 0) H.left = Math.max(1, Math.min(2, H.left)), H.cook = rnd(1.5, 3) }
 export function clearBlaze() { for (const f of F) for (const l of f.L) l.s.stop(); F.length = 0; firelight(); HOT.clear(); quiet = 0; roar = 0; loop('ambfire', 0) }

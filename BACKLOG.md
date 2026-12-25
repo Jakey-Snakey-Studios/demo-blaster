@@ -25,5 +25,6 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 - [x] Controller (0.13.0); tested in code only, not with a real one
 - [ ] X-Gunner check when it arrives
 - [x] Shrink 2K props (0.13.0: 27 MB less to load)
-- [ ] Showcase attract mode, icons, Studio Shell
+- [x] The way back to the Showcase on the title screen (25 Dec 2026: in 0.5.0, and in the test page since 0.20.0; tools/publish.mjs stops when it is missing)
+- [ ] Showcase attract mode, icons
 - [ ] Very wide windows (32:9): both ends of the street are bare ground. 21:9 and narrower are fine

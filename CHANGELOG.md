@@ -1,12 +1,13 @@
 # Changelog
 
 ## 0.20.0 Wall To Wall (in the works)
-- Every Rampage street is a packed block now: seven to nine buildings instead of three to five, slim towers next to low houses, so every row has its own skyline and something to fall on.
+- Every Rampage street is a packed block now: eight or nine buildings instead of three to five, 125 on the fifteen streets where there were 69. Slim towers stand next to low houses, so every row has its own skyline and something to fall on, and every district has a face of its own.
 - A slim building takes three shells: bottom, middle and top.
 - The landing comes down over a full city block. Brick houses stand on both sides of the street and behind it, traffic fills the road from end to end, and there is a car park where the robot lands.
 - The take-off leaves a full block behind as well.
 - Lamps, hydrants, bins and planters along the whole street. On a wet road every house and lamp is mirrored.
 - The story is Wrong Address.
+- The title screen has the way back to the Showcase, like the public page.
 
 ## 0.19.0 Touchdown (in the works)
 - Rampage Run starts in the sky. The robot comes in glowing over a sea of clouds, drops through it towards the city and lands in the street so hard that the road breaks under its feet. The first time it is the long way, with something to read; after that a short one. Shoot to skip it.

@@ -28,6 +28,8 @@ try {
     seen[n] = (seen[n] || 0) + 1; const id = `s${n}${seen[n] > 1 ? '_' + seen[n] : ''}`, marks = [], t0 = Date.now(); await pg.evaluate(n => { __cd.brief(__cd.JOBS.length + n); __cd.show('') }, n); await pg.waitForTimeout(900); await look(id + '_start');
     /* everything from the last shell that has to wait for the street to settle, to the end */
     let last = plan.length - 1; while (last > 0 && plan[last].startsWith('+')) last--; const lit = plan.findIndex(s => s.endsWith('F')); if (lit >= 0) last = lit;
+    /* CARDS=1: only the pictures for the cards */
+    if (process.env.CARDS) { await fire(plan[0]); await pg.waitForTimeout(lit === 0 ? 4600 : 1700); await card('street' + n); console.log('picture of street', n + 1); continue }
     for (let k = 0; k < last; k++) { marks.push(await fire(plan[k])); if (!k) { await pg.waitForTimeout(1500); await card('street' + n) } else await pg.waitForTimeout(700); await rest(14000); await pg.waitForTimeout(250) }
     if (!last) { /* one shell only: the picture is taken once the first buildings go, on a second go */ await fire(plan[0]); await pg.waitForTimeout(lit === 0 ? 4600 : 1900); await card('street' + n); await pg.evaluate(n => { __cd.brief(__cd.JOBS.length + n); __cd.show('') }, n); await pg.waitForTimeout(900) }
     await film(id + '_end', async () => { marks.push(await fire(plan[last])); for (let k = last + 1; k < plan.length; k++) { if (plan[k][0] === '+' || plan[k] === 'W') await pg.waitForTimeout(640); else { await pg.waitForTimeout(700); await rest(14000); await pg.waitForTimeout(250) } marks.push(await fire(plan[k])) } for (let t = 0; t < 16000 && !(await over()); t += 150) await pg.waitForTimeout(150); await pg.waitForTimeout(700) }); await look(id + '_done');

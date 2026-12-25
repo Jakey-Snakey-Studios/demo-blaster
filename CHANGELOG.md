@@ -6,6 +6,7 @@
 - A power unit patches up the robot's armour, or pays when there is nothing to patch.
 - Gas tanks take a quarter of the building with them, and any other tanks close by.
 - They come in one at a time on the first three streets. After that one in four has no light, for a surprise. What is still shut in when its building goes is lost, but a vault in an open room rides down with it and can be taken in the street.
+- Whoever comes out of a street hardly scratched meets more units in the next one, and whoever comes out badly meets fewer. A good player's run gets hot too, and a beginner is left alone.
 
 ## 0.16.0 One More Street (in the works)
 - Endless Chain Reaction: one street after another, each a little harder, until the shells run out. Every street hands out exactly the shells it takes. What you save goes in the bag, and the bag pays for mistakes; dropping a building that has to stay costs two.

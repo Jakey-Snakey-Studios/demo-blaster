@@ -15,15 +15,20 @@ const DIRT = s => { PATCH(s); s.vertexShader = s.vertexShader.replace('#include 
 varying float vHurt; varying vec3 vAt; float dh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i),dh(i+vec2(1,0)),f.x),mix(dh(i+vec2(0,1)),dh(i+vec2(1,1)),f.x),f.y);}`)
     .replace('#include <map_fragment>', '#include <map_fragment>\n{ vec2 q=vAt.xy+vAt.zz*.7; float k=dn(q*1.3)*.55+dn(q*4.7)*.3+dn(q*13.)*.15; diffuseColor.rgb*=mix(1.,mix(.28,.92,smoothstep(.32,.68,k)),vHurt*.9); }') };
 const PATCH = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute uint aMask; attribute float aCh;').replace('#include <begin_vertex>', '#include <begin_vertex>\nif(((aMask>>uint(aCh+.5))&1u)==1u) transformed=vec3(0.,-60.,0.);') };
+/* something is hidden in the room behind this window (inside.js): the glass glows gold (5), blue (6) or red (7) and beats. The clock is one number for all of them, so nothing has to be sent to the card window by window */
+export const BEAT = { value: 0 }; const HID = `uniform float uBeat; vec3 hid(float v){ float b=.5+.5*sin(uBeat*3.4+fract(v)*6.283); return (v<6.?vec3(1.,.5,.05):v<7.?vec3(.07,.36,1.):vec3(1.,.09,.03))*(.7+2.1*b*b); }`;
 /* a lit window: warm light behind the glass, stronger near the ceiling. aLit is 0 for a dark one, and its size also picks how warm the lamp is */
-const LAMP = s => { DIRT(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit; varying float vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit=aLit;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-if(vLit>.01){ float w=fract(vLit*7.3),y=clamp((vAt.y-.57)/1.46,0.,1.); totalEmissiveRadiance+=vLit*mix(vec3(1.,.5,.18),vec3(1.,.74,.42),w)*(.55+.75*y*y)*1.9; diffuseColor.rgb*=.3; }`) };
+const LAMP = s => { DIRT(s); s.uniforms.uBeat = BEAT; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit; varying float vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit=aLit;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit;' + HID).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+if(vLit>4.5){ totalEmissiveRadiance+=hid(vLit); diffuseColor.rgb*=.2; }
+else if(vLit>.01){ float w=fract(vLit*7.3),y=clamp((vAt.y-.57)/1.46,0.,1.); totalEmissiveRadiance+=vLit*mix(vec3(1.,.5,.18),vec3(1.,.74,.42),w)*(.55+.75*y*y)*1.9; diffuseColor.rgb*=.3; }`) };
 /* the same on a photo wall, where only the picture knows the windows: glass is the smooth part of it, and GRID is how many windows it has across and up. The light is picked for each window, never for a bay, whose edges run through the glass of some pictures.
    aLit: 1 some windows lit, 2 the rooms in the picture have their own lights on, 3 most windows lit, 0 the wall is broken; what comes after the point is the building's own number */
-const GRID = { a: [16, 12], i: [16, 12], c: [16, 8], d: [8, 12] }, PLAMP = k => s => { s.uniforms.uGrid = { value: new THREE.Vector2(...(GRID[k] || [12, 12])) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit; varying float vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit=aLit;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit; uniform vec2 uGrid;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-if(vLit>.5){ float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)),g=1.-smoothstep(.1,.3,roughnessFactor); if(vLit>=2.&&vLit<3.) totalEmissiveRadiance+=g*diffuseColor.rgb*1.45;
+const GRID = { a: [16, 12], i: [16, 12], c: [16, 8], d: [8, 12] }, PLAMP = k => s => { s.uniforms.uBeat = BEAT; s.uniforms.uGrid = { value: new THREE.Vector2(...(GRID[k] || [12, 12])) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit; varying float vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit=aLit;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit; uniform vec2 uGrid;' + HID).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+/* a hidden thing lights its own room only: the light fades towards the walls on both sides, so a window that runs on into the next room is never cut off */
+if(vLit>4.5){ float g=(1.-smoothstep(.1,.3,roughnessFactor))*smoothstep(1.5,.75,abs(vAt.x)); totalEmissiveRadiance+=g*hid(vLit); diffuseColor.rgb*=1.-.8*g; }
+else if(vLit>.5){ float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)),g=1.-smoothstep(.1,.3,roughnessFactor); if(vLit>=2.&&vLit<3.) totalEmissiveRadiance+=g*diffuseColor.rgb*1.45;
 else { vec3 c=vec3(floor(vMapUv*uGrid),floor(fract(vLit)*64.+.5)); float home=step(3.,vLit),r=fract(sin(dot(c,vec3(12.99,78.23,37.72)))*43758.55),w=fract(r*41.3),q=fract(r*17.7); totalEmissiveRadiance+=g*step(r,mix(.42,.8,home))*mix(.36+.5*q,.6+.6*q,home)*mix(vec3(1.,.66,.32),vec3(.78,.9,1.),step(.62,w))*(.5+1.8*l)*1.5; } }
 /* below 0: the rooms in the picture had their lights on when it was taken, and here they are off */
 else if(vLit<-.5) diffuseColor.rgb*=1.-.86*(1.-smoothstep(.1,.3,roughnessFactor));`) };
@@ -84,15 +89,17 @@ export function finishBuildings() { for (const mod in INST) { const L = INST[mod
       const dm = had ? had.dm : new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); dm.onBeforeCompile = PATCH; tp.set(mat, { g, mm, dm }); me.customDepthMaterial = dm; me.renderOrder = mat.name === 'core' ? 2 : -1; /* fronts first, the rooms behind them late: what a wall hides is never painted (a fifth of the frame) */ S.add(me); LIVE.push(me) } MOD[mod].mask = mask; MOD[mod].im = im; MOD[mod].lit = lit } }
 /* a window goes dark for good: its wall is broken, or the power is out */
 function douse(o, to = 0) { if (!(o.lit > 0)) return; o.lit = to; const a = MOD[o.mod].lit; if (a && BAYS.includes(o)) { a.array[o.k] = to; a.needsUpdate = true } }
+/* the light of a hidden thing: on (5 to 8, see BEAT) or out again. It has its own power, and stays on until its room is open */
+export function glint(o, v) { if (!v && !(o.lit >= 5)) return; o.lit = Math.max(v, 0.001); douse(o, v) }
 /* on a photo wall half the windows go by changing what the whole building shows: single bays would cut windows in half */
-const powerCut = (b, part) => { for (const o of b.bays) if (o.lit > 3 && part < 1) later(0.35, () => { if (o.lit > 3) douse(o, o.lit - 2) }); else if (o.lit && Math.random() < part) later(rnd(0, 0.7), () => douse(o)) };
+const powerCut = (b, part) => { for (const o of b.bays) if (o.lit >= 5) continue; else if (o.lit > 3 && part < 1) later(0.35, () => { if (o.lit > 3) douse(o, o.lit - 2) }); else if (o.lit && Math.random() < part) later(rnd(0, 0.7), () => douse(o)) };
 const _p = V(), _c = V(), _o = V(), _d = V(), rx = new THREE.Matrix4(), T1 = new THREE.Matrix4(), T2 = new THREE.Matrix4(), PARTS = [];
 const seed = (o, i, out) => { const s = o.M.seeds[i]; return o.sl ? out.set(s[0], -0.14, -s[1]) : out.set(s[0], s[1], o.M.col ? 0 : -0.1) };
 export function rayBays(or, dir) { let best = null; for (const o of BAYS) { if (o.part || o.gone >= o.M.n) continue; _o.copy(or).applyMatrix4(o.inv); _d.copy(dir).transformDirection(o.inv); const sl = o.sl, den = sl ? _d.y : _d.z, num = sl ? -_o.y : -_o.z; if (Math.abs(den) < 1e-4) continue; const t = num / den; if (t < 0.5 || (best && t > best.t)) continue;
     const u = _o.x + _d.x * t, v = sl ? -(_o.z + _d.z * t) : _o.y + _d.y * t, M = o.M, live = o.role === 'col' && o.gone < RULE.dead, wide = live ? 0.8 : M.w; /* a column still carrying weight is easy to hit */ if (u < -wide || u > wide || v < 0 || v > M.h) continue; let bi = -1, bd = 1e9; for (let i = 0; i < M.n; i++) { const s = M.seeds[i], d = (s[0] - u) ** 2 + (s[1] - v) ** 2; if (d < bd) bd = d, bi = i } if (!live && o.mask >>> bi & 1) continue; best = { t, o, i: bi } }
   return best && { t: best.t, p: or.clone().addScaledVector(dir, best.t), o: best.o } }
 const sync = o => { const a = MOD[o.mod].mask; a.array[o.k] = o.mask; a.needsUpdate = true };
-function drop(o, i, v, fly, spin, m = o.m) { if (o.mask >>> i & 1) return false; o.mask = (o.mask | 1 << i) >>> 0; o.gone++; o.b.lost++; sync(o); if (o.lit) douse(o); if (fly) launch(o.mod + i, m, v, spin, o.col); return true }
+function drop(o, i, v, fly, spin, m = o.m) { if (o.mask >>> i & 1) return false; o.mask = (o.mask | 1 << i) >>> 0; o.gone++; o.b.lost++; sync(o); if (o.lit && o.lit < 5) douse(o); if (fly) launch(o.mod + i, m, v, spin, o.col); return true }
 const secOf = o => o.b.secs[o.s];
 /* a column stands between two parts of a building, so hurting it hurts both */
 const touch = o => { secOf(o).dirty = true; if (o.role === 'col') for (const c of o.b.secs) if (o.i >= c.a && o.i <= c.a + c.n) c.dirty = true };

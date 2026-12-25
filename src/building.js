@@ -154,6 +154,8 @@ const cols = b => b.nx < 3 ? 1 : b.nx < 5 ? 2 : b.nx < 7 ? 3 : 4, rows = b => b.
 export const zoneAt = (b, x, y) => Math.max(0, Math.min(cols(b) - 1, Math.floor((x - b.x) / (b.nx * 3) * cols(b)))) + 10 * Math.max(0, Math.min(rows(b) - 1, Math.floor((y - TOP) / (b.fl * 3) * rows(b))));
 /* the parts that are really there: a stepped tower has none above its lower wings */
 const parts = b => b.real ??= new Set(b.secs.flatMap(c => [...Array(c.n * c.fl).keys()].map(k => zoneAt(b, b.x + 1.5 + (c.a + k % c.n) * 3, TOP + (k / c.n | 0) * 3 + 1.5))));
+/* the heights worth shooting at, in metres */
+export const span = b => [0.6, Math.max(...[b.fl].flat()) * 3 - 0.4];
 export const need = b => RULE.zones ? b.kind === 'tower' ? 2 : Math.min(parts(b).size, Math.ceil(cols(b) * rows(b) * 0.62) + (RULE.tough || 0)) : (b.need ?? (b.secs.length === 1 ? 1 : 2)) + (RULE.tough || 0), loose = b => (b.cracks || 0) + (RULE.heavy || 0) >= need(b) - 1, LOW = 7.5;
 /* what a shell at p would add: a fresh part counts in full, one that is already open only a little */
 export const zoneGain = (b, x, y) => b.kind === 'tower' ? 1 : b.zones?.has(zoneAt(b, x, y)) ? 0.25 : RULE.power > 1 && openZones(b, zoneAt(b, x, y)).length ? 2 : 1;

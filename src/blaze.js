@@ -16,17 +16,20 @@ const alight = o => F.some(f => f.o === o);
 const ORANGE = [0.62, 0.36, 0.17], LICK = [0.5, 0.24, 0.08], lick = o => FXS?.sheets.fire.add ? FXS.sheets.fire.add({ ...o, c: LICK }) : FX.fire.add(o);
 /* where the fire sits: just inside the front of its room, wherever that room is now */
 function spot(f) { let o = f.o; if ((o.part || o.wreck) && o.gone >= o.M.n) { const c = o.cell || o.wreck, q = c?.bays?.find(q => q.role !== 'col' && q.gone < q.M.n); if (!q) return false; f.o = o = q } _v.set(f.dx, 0.35, -0.35).applyMatrix4(o.m); f.x = _v.x; f.y = Math.max(0.2, _v.y); f.z = _v.z; return true }
-export function ignite(o, wait = 0) {
-  if (F.length >= BLAZE.max || alight(o)) return null; const b = o.b, H = HOT.get(b) || HOT.set(b, { n: 0, cook: rnd(1, 3), left: BLAZE.blasts }).get(b); if (H.n >= (H.each || BLAZE.each)) return null;
+export function ignite(o, wait = 0, cap = BLAZE.max) {
+  if (F.length >= cap || alight(o)) return null; const b = o.b, H = HOT.get(b) || HOT.set(b, { n: 0, cook: rnd(1, 3), left: BLAZE.blasts }).get(b); if (H.n >= (H.each || BLAZE.each)) return null;
   H.n++; const f = { o, b, t: -wait, heat: 0, flare: 0, life: rnd(32, 46), spread: rnd(4, 7), dx: rnd(-0.6, 0.6), lick: 0, smoke: 0, glow: 0, x: 0, y: 0, z: 0, L: [] }; F.push(f); return f }
 /* the room nearest a hit catches */
 export function catchFire(p, r = 3.4, wait = 0.5) { let best = null, d = r * r; for (const o of BAYS) { if (o.role !== 'front' || o.part || !burns(o.b)) continue; const q = o.c.distanceToSquared(p); if (q < d) d = q, best = o } return best && ignite(best, wait) }
+/* every building that is set alight has to be seen to burn: fires in old heaps make room first, then one from whichever building has the most */
+const MANY = 14;
+function room() { let k = F.findIndex(f => f.o.part || f.o.wreck || f.b.down); if (k < 0) { const n = new Map(); for (const f of F) n.set(f.b, (n.get(f.b) || 0) + 1); const [b, m] = [...n].reduce((p, q) => q[1] > p[1] ? q : p); if (m < 4) return false; k = F.findLastIndex(f => f.b === b) } out(F[k]); F.splice(k, 1); return true }
 /* Chain Reaction, area four: a building set on fire for good. The fire runs through it from the room that was hit, room after room, and things go up inside until it comes down */
 export function torch(b, p) { const L = b.bays.filter(o => o.role === 'front' && !o.part && o.gone < o.M.n && o.f > 0); if (!L.length) return; const d = o => (o.c.x - p.x) ** 2 + (o.c.y - p.y) ** 2, got = []; L.sort((a, c) => d(a) - d(c));
   /* the first where the shell went in, the others well apart from each other, so the whole front is seen to burn */
   for (const o of L) { if (got.length >= 5) break; if (got.every(q => Math.hypot(q.c.x - o.c.x, q.c.y - o.c.y) > 3.6)) got.push(o) }
   const H = HOT.get(b) || HOT.set(b, { n: 0, cook: 0, left: BLAZE.blasts }).get(b); H.each = 5; H.left = 4; H.cook = 1.4; H.quick = 1;
-  got.forEach((o, i) => { const f = ignite(o, 0.3 + i * (FUSE - 3.4) / 5); if (f) f.fast = 1 }) }
+  while (F.length > MANY - got.length && room()); got.forEach((o, i) => { const f = ignite(o, 0.3 + i * (FUSE - 3.4) / 5, MANY); if (f) f.fast = 1 }) }
 function flames(f) { if (!FXS?.sheets.flame.add || f.L.length) return; for (let i = 0; i < 3; i++) { const s = FXS.flame(f.x, f.y, f.z, 0.1); s.p.c = ORANGE; f.L.push({ s, dx: [rnd(-0.3, 0.2), rnd(-1.1, -0.8), rnd(0.8, 1.1)][i], dz: [0.2, 0, 0.1][i], k: [1, rnd(0.55, 0.75), rnd(0.6, 0.8)][i] }) } }
 function out(f) { for (const l of f.L) l.s.stop(); f.L.length = 0; const H = HOT.get(f.b); if (H) H.n-- }
 function spread(f) { const o = f.o; if (o.part || o.wreck || f.b.going) return; const go = Math.random() < 0.55 ? [[1, 0], [0, 1], [0, -1]] : Math.random() < 0.5 ? [[0, 1], [0, -1], [1, 0]] : [[0, -1], [0, 1], [1, 0]];

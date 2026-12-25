@@ -25,7 +25,7 @@ function round(L) {
   B.ON.burn = b => log.push(id(b) + '~');
   while (shells > 0 || L?.[k]?.startsWith('+') || L?.[k] === 'W') {
     if (L?.[k] === 'W') { k++; for (let q = 0; q < 60 && !busy(); q++) sim(0.2); if (!L[k]?.startsWith('+')) { for (let q = 0; q < 40 && busy(); q++) sim(0.5); sim(1) } continue }
-    if (L?.[k]?.endsWith('F') && !L[k].startsWith('+')) { const b = B.BLD[parseInt(L[k++])]; if (b.down) continue; shells--; const p = V(b.x + b.nx * 1.5, Math.min(b.fl * 3 - 1.5, 11), b.z); B.blastBays(p, 2, V(0, .1, 1)); B.blastBays(p, 3.1, V(0, .1, 1), 1.35, 1.5); if (!B.kindle(b, p)) log.push('(does not burn)'); sim(0.6); continue }
+    if (L?.[k]?.endsWith('F')) { const free = L[k].startsWith('+') && busy(), b = B.BLD[parseInt(L[k++].replace('+', ''))]; if (b.down) continue; if (!free) { if (shells < 1) break; shells-- } const p = V(b.x + b.nx * 1.5, Math.min(b.fl * 3 - 1.5, 11), b.z); B.blastBays(p, 2, V(0, .1, 1)); B.blastBays(p, 3.1, V(0, .1, 1), 1.35, 1.5); if (free || !B.kindle(b, p)) log.push(free ? '(a free shell lights nothing)' : '(does not burn)'); sim(0.6); continue }
     if (B.BLD.some(b => b.keep && (b.down || b.going))) break; const up = B.BLD.filter(b => !b.down && !b.keep); if (!up.length) break; let b, side, free = false;
     if (!L) { b = up[Math.random() * up.length | 0]; side = Math.random() < .5 ? -1 : 1 } else { if (k >= L.length) break; const s = L[k++]; free = s.startsWith('+'); b = B.BLD[parseInt(s.replace('+', ''))]; side = s.endsWith('R') ? 1 : -1; if (b.down) continue; if (free && !busy()) log.push('(not free)'), free = false }
     if (!free) shells--; const mid = b.x + b.nx * 1.5;

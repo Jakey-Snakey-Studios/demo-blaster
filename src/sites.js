@@ -52,7 +52,15 @@ export const DRAFTS = [
   street('e6', 'Last Call', 'sunset', 5, [95e6, 45e6], 'Ten buildings, four in the way. The longest chain in the city.', [thin('i', 9, W, 0), B('g', 4, 6, W, { gap: 1.5 }), thin('j', 8, W, 1.5), thin('r', 8, GREY, 1.5), B('d', 4, 7, W, { gap: 1.5 }), chimney(12, 1.5), thin('g', 8, W, 1.5), B('p', 4, 5, WARM, { gap: 1.5 }), thin('t', 7, OLIVE, 1.5), thin('i', 7, W, 1.5)], { shift: -1.2 })];
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
 const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
-export const DISTRICTS = [{ name: 'Suburbs' }, { name: 'Old Town' }, { name: 'Docks' }, { name: 'Downtown' }, { name: 'Army Base' }];
+/* news: the headline and the line under it, shown before the first street of a district. DRAFT wording, for the story "Wrong Address" (a demolition worker sent to the wrong planet): Jacob picks the story and the words */
+export const DISTRICTS = [
+  { name: 'Suburbs', news: ['Giant Robot Lands In Suburbs', 'It says it is here about the demolition.'] },
+  { name: 'Old Town', news: ['Nobody Ordered A Demolition', 'City Hall is still looking for the paperwork.'] },
+  { name: 'Docks', news: ['Robot Asks For A Signature', 'Nobody stayed long enough to sign.'] },
+  { name: 'Downtown', news: ['Mayor Will Sign Anything', 'The robot cannot read the handwriting.'] },
+  { name: 'Army Base', news: ['Army Sends A Complaint', 'It is being delivered by tank.'] }];
+/* the second time round, and every time after that */
+export const LAPS = [['Wrong Planet, Robot Admits', 'It would like to finish the job anyway.'], ['Robot Starts Another Shift', 'Builders promise tougher walls.']];
 export const RAMPS = [
   ramp('morning', [G('p', 4, 3, W, 0), G('r', 5, 4, GREY, 3), G('t', 4, 3, OLIVE, 3), G('p', 5, 4, WARM, 3)]),
   ramp('morning', [G('t', 4, 4, W, 0), G('r', 3, 5, COOL, 2.4), G('g', 5, 5, W, 2.4), G('p', 4, 4, W, 2.4), G('t', 3, 5, OLIVE, 2.4)]),

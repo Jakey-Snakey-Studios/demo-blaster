@@ -7,7 +7,9 @@ process.env.COOL ??= '1'; await takeGpu(); const br = await chromium.launch({ ch
 try {
   const pg = await br.newPage({ viewport: { width: +(process.env.W || 1280), height: +(process.env.H || 720) } }), errs = []; pg.on('pageerror', e => errs.push(e.message + (e.stack || '').split('\n')[1])); pg.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()) }); await cap60(pg); await pg.addInitScript(() => { window.__still = true });
   await pg.goto(`http://localhost:${srv.address().port}/next/index.html`); await pg.waitForFunction(() => window.__ready, null, { timeout: 60000 }); await pg.waitForTimeout(600);
-  const on = () => pg.evaluate(() => [...document.querySelectorAll('.panel')].filter(p => !p.hidden).map(p => p.id).join() || 'play'), click = async s => { await pg.click(s); await pg.waitForTimeout(520) };
+  const on = () => pg.evaluate(() => [...document.querySelectorAll('.panel')].filter(p => !p.hidden).map(p => p.id).join() || 'play'), click = async s => { await pg.waitForTimeout(460); await pg.waitForFunction(() => !document.body.classList.contains('wait'), null, { timeout: 5000 }); await pg.click(s); await pg.waitForTimeout(520) };
+  /* one picture of a screen, and the way past a news flash */
+  const look = async n => { await pg.evaluate(() => { window.__still = false }); await pg.waitForTimeout(260); await pg.screenshot({ path: path.join(OUT, n + '.jpg'), type: 'jpeg', quality: 86 }); await pg.evaluate(() => { window.__still = true }) }; let flash = 0; const past = async () => { if (await on() !== 'news') return; await look('news' + flash++); console.log('news:', await pg.evaluate(() => document.querySelector('#nh').textContent + ' / ' + document.querySelector('#ns').textContent)); await click('#news') };
   /* draws and records for a while; the street keeps moving at its own speed */
   const film = async (n, ms, during) => {
     await pg.evaluate(() => { window.__still = false; const r = window.__rec = new MediaRecorder(document.querySelector('#c').captureStream(30), { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 12e6 }); window.__parts = []; r.ondataavailable = e => __parts.push(e.data); r.start() });
@@ -18,7 +20,7 @@ try {
     const b = __cd.BLD.filter(b => !b.down && !b.going).sort((a, b) => a.x - b.x)[0]; if (!b) return null; if (b.kind === 'tower') return px(__cd.V(b.x + 3, 9, b.z - 2)); let x, y; for (let i = 0; i < 30; i++) { x = b.x + 0.5 + Math.random() * (b.nx * 3 - 1); y = 0.8 + Math.random() * (b.fl * 3 - 1); if (__cd.zoneGain(b, x, y) >= 1) break } return px(__cd.V(x, y, b.z)) } });
   const fire = async units => { const p = await pg.evaluate(u => __aim(u), units); if (!p) return false; await pg.mouse.move(Math.max(4, Math.min(1275, p[0])), Math.max(4, Math.min(715, p[1])), { steps: 2 }); await pg.waitForTimeout(110); await pg.mouse.down(); await pg.mouse.up(); return true };
   if (!process.env.ONLY) {
-    await click('#gorun'); await click('#runbegin'); const T0 = Date.now(); let k = 0, end = '';
+    await click('#gorun'); await click('#runbegin'); await past(); const T0 = Date.now(); let k = 0, end = '';
     while (Date.now() - T0 < MAX && !end) {
       const t0 = Date.now(); let fired = 0, filmed = 0;
       for (;;) {
@@ -28,7 +30,7 @@ try {
         await pg.waitForTimeout(560) }
       const R = await pg.evaluate(() => { const r = __cd.run(); return r && { cleared: r.k, hp: Math.round(r.hp) + '/' + r.max, wrecked: r.wrecked, total: Math.round(r.total / 1e5) / 10, ups: Object.entries(r.ups).filter(u => u[1]).map(u => u.join('')).join(' '), shots: __cd.G.shots, debris: __cd.debrisCount(), fires: __cd.FIRESET.length, slow: (window.__slow || []).length, kids: __cd.S.children.length, geo: __cd.R.info.memory.geometries, tex: __cd.R.info.memory.textures, heap: Math.round(performance.memory.usedJSHeapSize / 1e6) } });
       console.log(`street ${++k} ${Math.round((Date.now() - t0) / 1000)} s, shells ${fired}`, JSON.stringify(R)); if (end) break;
-      await pg.click(`#plist button:nth-child(${1 + k % 3})`); await pg.waitForTimeout(520) }
+      if (k < 4) await look('pick' + k); await click(`#plist button:nth-child(${1 + k % 3})`); await past() }
     console.log('run over after', Math.round((Date.now() - T0) / 1000), 's:', end || 'time was up');
     await pg.evaluate(() => { window.__still = false }); await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(OUT, 'over.jpg'), type: 'jpeg', quality: 86 }); await pg.evaluate(() => { window.__still = true });
     console.log('ending', (await pg.evaluate(() => document.querySelector('.panel:not([hidden])')?.innerText.replace(/\s+/g, ' '))) || '');

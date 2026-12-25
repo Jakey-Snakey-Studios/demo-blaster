@@ -128,7 +128,9 @@ const zoneMid = (b, k) => V(b.x + (k % 10 + 0.5) * b.nx * 3 / cols(b), TOP + ((k
 export function smashZone(b, p) { if (b.down || b.going) return 0; b.zones ??= new Set(); const k = zoneAt(b, p.x, p.y), g = zoneGain(b, p.x, p.y), more = g > 1 && openZones(b, k); b.zones.add(k);
   /* Bigger Blast: the next part over goes too */
   if (more) { const q = more[Math.random() * more.length | 0], m = zoneMid(b, q); b.zones.add(q); later(0.16, () => { blastBays(m, 2.8, V(0, 0.15, 1), 1.2, 1); snd3('debris', m.x, m.y, m.z, { vol: 0.7 }) }) }
-  crack(b, p.x, 0.35, g); if (!b.going) groan(b); return g }
+  crack(b, p.x, 0.35, g); if (!b.going) { groan(b); later(0.25, () => { if (!b.going && !b.down && bare(b)) crack(b, b.x + b.nx * 1.5, 0.35, need(b) - (b.cracks || 0)) }) } return g }
+/* nothing left under it: with its ground floor open from end to end it comes down, however few of its other parts are open. Shells would only fly through from here on. */
+const bare = b => b.kind !== 'tower' && b.secs.every(c => { const l = load(c, 0); return l.wall > 0.97 && l.dead > 0.6 });
 /* half gone and worse: it groans, and loose wall drops off somewhere else on its face */
 function groan(b) { const k = b.cracks / need(b); if (k < 0.5 || b.kind === 'tower') return; const c = b.secs[Math.random() * b.secs.length | 0]; ON.creak(c, 1 + Math.random() * Math.max(1, c.fl - 2) | 0); for (let i = 0; i < (k > 0.75 ? 3 : 1); i++) later(rnd(0.3, 1.1), () => { if (b.going || b.down) return; const L = b.bays.filter(o => (o.role === 'front' || o.role === 'crown') && !o.part && !o.wreck && o.gone < 3); if (L.length) crumble(L[Math.random() * L.length | 0]) }) }
 /* how it goes: hit evenly it drops straight down, hit on one side it topples, and with its middle shot out the top comes down on the rest */

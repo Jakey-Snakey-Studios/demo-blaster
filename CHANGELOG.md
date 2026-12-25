@@ -4,7 +4,7 @@
 - Rampage Run: some rooms have something in them, and a light in the window gives it away. The first shell opens the room, the next one gets what is in it. A shell that does also opens the next part of the building over, so it is never wasted.
 - A vault pays. Its door is blown out into the street and flattens the police car, tank or parked car it lands on.
 - A power unit patches up the robot's armour, or pays when there is nothing to patch.
-- Gas tanks take a quarter of the building with them, and any other tanks close by.
+- Gas tanks take a good part of the building with them, and any other tanks close by.
 - They come in one at a time on the first three streets. After that one in four has no light, for a surprise. What is still shut in when its building goes is lost, but a vault in an open room rides down with it and can be taken in the street.
 - Whoever comes out of a street hardly scratched meets more units in the next one, and whoever comes out badly meets fewer. A good player's run gets hot too, and a beginner is left alone.
 

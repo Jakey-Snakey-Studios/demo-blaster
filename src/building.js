@@ -95,7 +95,7 @@ const secOf = o => o.b.secs[o.s];
 /* a column stands between two parts of a building, so hurting it hurts both */
 const touch = o => { secOf(o).dirty = true; if (o.role === 'col') for (const c of o.b.secs) if (o.i >= c.a && o.i <= c.a + c.n) c.dirty = true };
 /* blow a ragged hole of radius r at p; to = where the pieces are thrown (back out of the hole). Columns are tougher than walls. */
-export function blastBays(p, r, to, power = 1, heavy = 1, only = null) { let n = 0; const hit = []; for (const o of BAYS) { if (o.part || only && o.b !== only || o.gone >= o.M.n || o.c.distanceToSquared(p) > (r + 2.4) ** 2) continue; const N = o.M.n; let k = 0; if (o.M.col) { if (chip(o, p, r, to, power, heavy)) hit.push(o), touch(o), n++; continue }
+export function blastBays(p, r, to, power = 1, heavy = 1, only = null) { let n = 0; const hit = []; for (const o of BAYS) { if (o.part || o.holds /* a floor with something heavy on it */ || only && o.b !== only || o.gone >= o.M.n || o.c.distanceToSquared(p) > (r + 2.4) ** 2) continue; const N = o.M.n; let k = 0; if (o.M.col) { if (chip(o, p, r, to, power, heavy)) hit.push(o), touch(o), n++; continue }
     for (let i = 0; i < N; i++) { if (o.mask >>> i & 1) continue; seed(o, i, _c).applyMatrix4(o.m); const d = _c.distanceTo(p); if (d > r * rnd(0.82, 1.12)) continue; _p.copy(_c).sub(p).normalize().multiplyScalar(rnd(3, 9) * power).addScaledVector(to, rnd(4, 13) * power); _p.y += rnd(1, 6) * power; if (drop(o, i, _p, n < 90 || Math.random() < 0.3, 9)) n++, k++ } if (k) hit.push(o), touch(o) }
   for (const o of hit) if (o.role === 'front' && !o.open && o.gone > 7) { o.open = true; onOpen(o) }
   if (hit.length) later(0.28, () => settle(hit, 0)); return n }
@@ -137,6 +137,8 @@ export const zoneGain = (b, x, y) => b.kind === 'tower' ? 1 : b.zones?.has(zoneA
 const openZones = (b, k) => { const L = []; for (let r = 0; r < rows(b); r++) for (let c = 0; c < cols(b); c++) { const q = c + 10 * r; if (q !== k && !b.zones?.has(q) && parts(b).has(q)) L.push([q, Math.abs(c - k % 10) + Math.abs(r - (k / 10 | 0))]) } return L.filter(q => q[1] === 1).map(q => q[0]) };
 /* the middle of a part, on the front wall */
 const zoneMid = (b, k) => V(b.x + (k % 10 + 0.5) * b.nx * 3 / cols(b), TOP + ((k / 10 | 0) + 0.5) * b.fl * 3 / rows(b), b.z);
+/* the n parts nearest to p that are still whole, none further off than far */
+export const wholeNear = (b, p, n, far) => b.down || b.going || b.kind === 'tower' ? [] : [...parts(b)].filter(k => !b.zones?.has(k)).map(k => zoneMid(b, k)).filter(m => m.distanceTo(p) < far).sort((m, q) => m.distanceTo(p) - q.distanceTo(p)).slice(0, n);
 export function smashZone(b, p, most = 9) { if (b.down || b.going) return 0; b.zones ??= new Set(); const k = zoneAt(b, p.x, p.y), g = Math.min(most, zoneGain(b, p.x, p.y)), more = g > 1 && openZones(b, k); b.zones.add(k);
   /* Bigger Blast: the next part over goes too */
   if (more) { const q = more[Math.random() * more.length | 0], m = zoneMid(b, q); b.zones.add(q); later(0.16, () => { blastBays(m, 2.8, V(0, 0.15, 1), 1.2, 1); pound(b, m.x, m.y); snd3('debris', m.x, m.y, m.z, { vol: 0.7 }) }) }

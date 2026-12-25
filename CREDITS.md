@@ -25,3 +25,5 @@
 - Tank: "NextG Tank" by PusztaiAndras, CC BY 4.0: https://sketchfab.com/3d-models/ed25a5b622b14375b02040af7ab2ed41 (reduced)
 - Officers: Adobe Mixamo character and moves (mixamo.com, royalty-free for games). Soldiers: "RTS Mercenaries 1 (CC0)" by britdawgmasterfunk, https://sketchfab.com/3d-models/280b03056863466798bcd92dd012432f, CC0, rigged by us, moves from Adobe Mixamo. Pistol and rifle: Ultimate Gun Pack by Quaternius, CC0.
 - Rifle, pistol, rotor, tank and armour sounds: Sonniss GDC bundles, royalty free (from the Major Invasion and Bunker Zero sets). Siren: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.
+- Vault door: Jakey Snakey Studios (Meshy). Poly Haven, CC0: Portable Generator, Propane Tank (reduced). Coins: "Fantasy Coins" by Kigha, CC BY 4.0: https://sketchfab.com/models/71a3526b3403419f97717865afb27a41 (one coin, reduced)
+- Vault, gas and electric sounds: Sonniss GDC bundles, royalty free (Mechanical Wave, BluezoneCorp and Just Sound Effects, and from the Bunker Zero set). Coin sound: freesound.org/s/558909, CC0.

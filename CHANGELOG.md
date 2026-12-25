@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.0 What's Inside (in the works)
+- Rampage Run: some rooms have something in them, and a light in the window gives it away. The first shell opens the room, the next one gets what is in it. A shell that does also opens the next part of the building over, so it is never wasted.
+- A vault pays. Its door is blown out into the street and flattens the police car, tank or parked car it lands on.
+- A power unit patches up the robot's armour, or pays when there is nothing to patch.
+- Gas tanks take a quarter of the building with them, and any other tanks close by.
+- They come in one at a time on the first three streets. After that one in four has no light, for a surprise. What is still shut in when its building goes is lost, but a vault in an open room rides down with it and can be taken in the street.
+
 ## 0.16.0 One More Street (in the works)
 - Endless Chain Reaction: one street after another, each a little harder, until the shells run out. Every street hands out exactly the shells it takes. What you save goes in the bag, and the bag pays for mistakes; dropping a building that has to stay costs two.
 - 213 streets in five steps, put in a different order every run. They were made by a program, solved by the rules, and each best opening was played with the real physics until it worked every time.

@@ -53,14 +53,14 @@ export const RAMPS = [
   ramp('sunset', [G('t', 5, 6, W, 0), G('p', 4, 7, WARM), G('k', 6, 4), G('r', 4, 6), G('j', 4, 7)]),
   ramp('sunset', [G('p', 4, 6, W, 0), G('r', 4, 7, GREY), B('g', 7, [6, 10, 6], W, { gap: 2.4 }), G('t', 4, 7, OLIVE), G('p', 3, 6)]),
   ramp('morning', [G('f', 6, 4, W, 0), chimney(12, 2.6), G('f', 5, 5, WARM, 2.6), G('u', 5, 5, W, 3.5), G('f', 4, 4, COOL)]),
-  ramp('noon', [G('k', 6, 5, W, 0), G('f', 6, 5, GREY), chimney(12, 2.6), chimney(10, 2.6), G('f', 6, 4, W, 2.6)]),
+  ramp('noon', [G('k', 6, 5, W, 0), G('f', 6, 5, GREY), chimney(12, 2.6), chimney(10, 2.6), G('f', 6, 4, W, 2.6)], { zoom: 0.93 }),
   ramp('sunset', [G('f', 5, 5, COOL, 0), G('u', 6, 6, W, 3.5), B('w', 3, 9, W, { gap: 3 }), B('f', 9, [4, 7, 4], W, { gap: 4 })]),
   ramp('noon', [G('a', 4, 8, W, 0), G('i', 5, 9), G('b', 4, 7, COOL), G('d', 5, 8), G('c', 4, 9)]),
   ramp('sunset', [G('e', 5, 8, W, 0), G('j', 4, 9), B('b', 6, [7, 11], W, { gap: 1.6 }), G('g', 4, 8), G('i', 4, 9)]),
-  ramp('sunset', [G('c', 5, 9, W, 0), B('i', 9, [7, 13, 7], W, { gap: 2.4 }), G('e', 5, 9, W, 2.4), G('a', 4, 8)]),
+  ramp('sunset', [G('c', 5, 9, W, 0), B('i', 9, [7, 13, 7], W, { gap: 2.4 }), G('e', 5, 9, W, 2.4), G('a', 4, 8)], { zoom: 0.96 }),
   ramp('morning', [G('k', 7, 4, W, 0), G('j', 5, 6), B('w', 3, 9, W, { gap: 3 }), G('d', 5, 6, GREY, 4), G('k', 5, 5)]),
   ramp('noon', [G('j', 5, 7, GREY, 0), G('u', 5, 6, W, 3.5), G('d', 5, 8, GREY), chimney(12, 2.6), G('j', 5, 7, W, 2.6)]),
-  ramp('sunset', [G('d', 5, 8, GREY, 0), B('j', 10, [6, 9, 12, 9], W, { gap: 2.4 }), G('d', 5, 9, GREY, 2.4)], {})];
+  ramp('sunset', [G('d', 5, 8, GREY, 0), B('j', 10, [6, 9, 12, 9], W, { gap: 2.4 }), G('d', 5, 9, GREY, 2.4)], { zoom: 0.9 })];
 const pick = a => a[Math.random() * a.length | 0];
 /* a new street every time */
 export function surprise() { const row = []; let w = 0, high = 0; while (w < 56) { const skin = pick(['p', 'r', 't', 'f', 'f', 'a', 'b', 'c', 'd', 'e', 'g', 'i', 'j', 'k', 'u', 'h']), tall = 'abcdegij'.includes(skin), nx = pick(skin === 'h' ? [1] : skin === 'k' ? [6, 7] : skin === 'u' ? [5, 6, 7] : [3, 4, 5, 6]), gap = !row.length ? 0 : skin === 'u' ? 4 : skin === 'h' ? 2.6 : pick([0, 0, 1, 1.5, 3]), step = tall && nx === 6 && Math.random() < 0.5, fl = step ? pick([[6, 10], [11, 7]]) : skin === 'h' ? pick([9, 10, 11]) : tall ? pick([7, 8, 9, 10]) : pick(skin === 'k' ? [4, 5] : [4, 5, 6, 7]); if (step || skin === 'u' || skin === 'h') high = 1; row.push(B(skin, nx, fl, pick([W, W, GREY, COOL, WARM, OLIVE]), { gap, ...(skin === 'h' ? { nz: 1 } : {}) })); w += nx * 3 + gap } return { row, high } }

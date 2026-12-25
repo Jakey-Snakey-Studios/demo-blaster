@@ -26,5 +26,6 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 - [ ] X-Gunner check when it arrives
 - [x] Shrink 2K props (0.13.0: 27 MB less to load)
 - [x] The way back to the Showcase on the title screen (25 Dec 2026: in 0.5.0, and in the test page since 0.20.0; tools/publish.mjs stops when it is missing)
+- [ ] To be judged on the graphics card (review, 25 Dec 2026): shadows for desks and chairs that land in the street, and rubble that sinks into the road before its place is needed, instead of vanishing (at 2,000 pieces). Both fixes were tried in a copy
 - [ ] Showcase attract mode, icons
 - [ ] Very wide windows (32:9): both ends of the street are bare ground. 21:9 and narrower are fine

@@ -25,7 +25,7 @@ export function stepTowers(dt, ground, wall, slam, step) { for (const c of TW) {
   if (hit) smash(c, hit) } }
 function smash(c, hit) { c.st = 2; const { x, y, r } = hit, at = V(0, 27.5, 0); c.g.updateMatrixWorld(true); c.tank.localToWorld(at); shake(1);
   snd3('boomclose2', x, y, c.z, { vol: 1.1 }); snd3('scrap', x, y, c.z, { vol: 1.2, rate: 0.6 }); snd3('spray', at.x, at.y, c.z, { vol: 1.4, rate: 0.7 }); sparks(x, y, c.z + 4, 18, [1, 0.8, 0.5], 13, 0.7);
-  if (r) { blastBays(V(x, Math.min(y, r.y - 1), -5.4), 3, V(c.dir * 0.4, 0.3, 0.8), 1.1, 2); knock(r.b, c.dir) } else SPILL.land(at.x, c.z);
+  if (r) { blastBays(V(x, Math.min(y, r.y - 1), -5.4), 3, V(c.dir * 0.4, 0.3, 0.8), 1.1, 2); knock(r.b, c.dir, Math.min(y, r.y - 1)) } else SPILL.land(at.x, c.z);
   SPILL.burst(at.x, Math.max(1.5, at.y), c.z + 4.5, c.dir);
   const cut = (o, off, size, v, w) => { const p = new THREE.Group(), pos = V(), q = new THREE.Quaternion(), s = V(); o.matrixWorld.decompose(pos, q, s); const m = V(...off).multiplyScalar(s.x).applyQuaternion(q).add(pos); S.add(p); p.add(o); o.position.set(...off).multiplyScalar(-s.x); o.quaternion.identity(); o.scale.copy(s); p.position.copy(m); p.quaternion.copy(q); const b = toss(p, 0, size); b.v.copy(v); b.w.copy(w); return b };
   S.remove(c.g); c.body = [cut(c.legs, [0, 0, 0], [3, 11, 3], V(c.dir * 1.5, 0, rnd(0.5, 1.5)), V(0, 0, -c.dir * c.w * 0.6)), cut(c.tank, [0, 23.7, 0], [3.6, 3.1, 3.6], V(c.dir * rnd(4, 6), rnd(1, 3), rnd(3, 5)), V(rnd(0.2, 0.8), rnd(-0.3, 0.3), -c.dir * 1.2))];

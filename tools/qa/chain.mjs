@@ -5,10 +5,10 @@ import fs from 'node:fs'; import { register } from 'node:module';
 globalThis.location ??= { search: '' }; const ctx = new Proxy({}, { get: () => () => ({ addColorStop() { } }) }), el = () => ({ getContext: () => ctx, style: {}, addEventListener() { }, removeEventListener() { }, set src(v) { } });
 globalThis.document = { createElement: el, createElementNS: el, addEventListener() { } }; globalThis.window = globalThis; globalThis.self = globalThis; globalThis.addEventListener ??= () => { };
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){return n(s==='three'?${JSON.stringify(new URL('../../lib/three.module.min.js', import.meta.url).href)}:s,c)} export async function load(u,c,n){return n(u,{...c,format:u.startsWith('file:')&&u.endsWith('.js')?'module':c.format})}`));
-const { THREE } = await import('../../src/core.js'), B = await import('../../src/building.js'), F = await import('../../src/fx.js'), T = await import('../../src/tower.js'), { stepWreck } = await import('../../src/wreck.js'), { CHAINS, place } = await import('../../src/sites.js'), g = await import('../../src/ground.js');
+const { THREE } = await import('../../src/core.js'), B = await import('../../src/building.js'), F = await import('../../src/fx.js'), T = await import('../../src/tower.js'), { stepWreck } = await import('../../src/wreck.js'), { CHAINS, DRAFTS, place } = await import('../../src/sites.js'), g = await import('../../src/ground.js');
 g.buildGround(); for (const k of ['boom', 'fire', 'smoke', 'puff', 'flashS', 'glow', 'lines', 'beams', 'ebolts', 'pbeam', 'chunks', 'scorch', 'rings', 'blobs']) F.FX[k] = { add() { }, step() { }, clear() { } };
 const J = f => JSON.parse(fs.readFileSync(new URL('../../assets/' + f, import.meta.url))); B.bareModules({ ...J('apartment.json'), ...J('factory.json') });
-const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52), D = CHAINS[+process.env.STREET || 0]; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4 });
+const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52), D = [...CHAINS, ...DRAFTS][+process.env.STREET || 0] /* 12 and up: the drafts */; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4 });
 /* one round: L is a list like ['2R', '0L'], or null for wild shooting */
 function round(L) {
   B.clearBuildings(); T.clearTowers(); F.clearPops(); g.resetGround(); for (const b of place(D.s[0].row)) B.addBuilding({ z: -5, nz: 3, ...b }); B.indexBare(); T.raiseTowers();

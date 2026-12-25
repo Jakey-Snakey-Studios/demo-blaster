@@ -1,5 +1,5 @@
 /* One whole Rampage Run with the real pointer, start to finish, in one hidden window, then burning rubble looked at closely. Drawn only in short bursts, which are saved as video from the player's view.
-   OUT=folder [MAX=430 longest run, s] [ONLY=run, rubble or units] node tools/qa/fullrun.mjs */
+   OUT=folder [MAX=430 longest run, s] [ONLY=run, walk, rubble or units] node tools/qa/fullrun.mjs */
 import { chromium } from './card.mjs'; import { takeGpu, cap60 } from './gpu.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '../..'), OUT = process.env.OUT, MAX = +(process.env.MAX || 430) * 1000, M = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary' }; fs.mkdirSync(OUT, { recursive: true });
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); fs.readFile(path.join(ROOT, u), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': M[path.extname(u)] || 'application/octet-stream' }); r.end(d) }) }).listen(0);
@@ -37,6 +37,8 @@ try {
     console.log('slow frames', JSON.stringify(await pg.evaluate(() => (window.__slow || []).slice(0, 8)))) }
   /* rubble: light the street, let it burn, bring it down and watch the heap */
   const street = n => pg.evaluate(n => { __cd.runStart(); const r = __cd.run(); r.k = n; __cd.job(__cd.RAMP0 + n); __cd.show('') }, n);
+  /* the walk into a street, with and without a landmark, and the armour running out */
+  if (!only || only === 'walk') { for (const n of [1, 2, 11]) { await film('walk' + n, 2300, () => street(n)); await pg.waitForTimeout(300) } await film('dead', 1700, () => pg.evaluate(() => __cd.hurt(9999, 0, true))); await pg.waitForTimeout(900) }
   if (!only || only === 'rubble') {
     await street(3); await pg.waitForTimeout(600); await pg.evaluate(() => { __cd.ARMY.on = false; for (const b of __cd.BLD) for (const f of [0, 1, 2]) { const o = b.bays?.find(o => o.role === 'front' && o.f === f); if (o) __cd.catchFire(o.c, 3.4, 0) } }); await pg.waitForTimeout(3500); console.log('fires lit', await pg.evaluate(() => __cd.FIRESET.length)); await film('burning', 1200);
     for (let n = 0, k = 0; n < 45 && k < 4; n++) { if (await on() !== 'play' || !(await fire(0))) break; await pg.waitForTimeout(640); const h = await pg.evaluate(() => __cd.FIRESET.filter(f => f.heat > .3 && (f.o.part || f.o.wreck)).length); if (h && n % 5 === 4) { console.log('fires on rubble', h); await film('rubble' + k++, 1500) } } }

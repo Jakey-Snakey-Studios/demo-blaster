@@ -14,5 +14,5 @@ process.exit = c => { if (c === 5) { console.log("(one test's own clock: nothing
 for (const [i, p] of parts.entries()) {
   const [name, only] = p.split(':'); if (sec() > 420) { console.log(`=== ${name} NOT RUN, ${sec()} s have gone`); failed.push(name); continue }
   console.log(`=== ${name}${only ? ' ' + only : ''}, from ${sec()} s`); process.env.OUT = path.join(OUT, name); if (only) process.env.ONLY = only; else delete process.env.ONLY;
-  await import(`./${name}.mjs?${i}`).catch(e => { if (e !== DONE) { failed.push(name); console.log(`!!! ${name} failed: ${e?.stack?.split('\n').slice(0, 4).join(' | ') || e}`); /* if card.mjs is stopping the run, it ends here and the tests that never ran are not called failed */ await new Promise(r => setTimeout(r, 1500)) } }) }
+  await import(`./${name}.mjs?${i}`).catch(async e => { if (e !== DONE) { failed.push(name); console.log(`!!! ${name} failed: ${e?.stack?.split('\n').slice(0, 4).join(' | ') || e}`); /* if card.mjs is stopping the run, it ends here and the tests that never ran are not called failed */ await new Promise(r => setTimeout(r, 1500)) } }) }
 await br.close(); console.log(`=== all done after ${sec()} s${failed.length ? ', NOT DONE: ' + failed.join(', ') : ''}`); quit(failed.length ? 1 : 0);

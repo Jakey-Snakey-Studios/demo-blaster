@@ -23,5 +23,5 @@
 - Police car: "Generic civil service vehicles pack" by Comrade1280, CC BY 4.0: https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465 (police sedan only, reduced)
 - Helicopter: "AH-1W Supercobra Attack Helicopter" by MirzaArrafiERV_45, CC BY 4.0: https://sketchfab.com/3d-models/a1cc6526ab3e4d159000f2962af30386 (reduced, rotors split)
 - Tank: "NextG Tank" by PusztaiAndras, CC BY 4.0: https://sketchfab.com/3d-models/ed25a5b622b14375b02040af7ab2ed41 (reduced)
-- Officers: Adobe Mixamo character and moves (mixamo.com, royalty-free for games). Soldiers: Jakey Snakey Studios, made with Meshy. Pistol: Ultimate Gun Pack by Quaternius, CC0.
+- Officers: Adobe Mixamo character and moves (mixamo.com, royalty-free for games). Soldiers: "RTS Mercenaries 1 (CC0)" by britdawgmasterfunk, https://sketchfab.com/3d-models/280b03056863466798bcd92dd012432f, CC0, rigged by us, moves from Adobe Mixamo. Pistol and rifle: Ultimate Gun Pack by Quaternius, CC0.
 - Rifle, pistol, rotor, tank and armour sounds: Sonniss GDC bundles, royalty free (from the Major Invasion and Bunker Zero sets). Siren: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.

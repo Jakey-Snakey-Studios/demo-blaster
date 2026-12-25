@@ -1,5 +1,5 @@
 /* One whole Rampage Run with the real pointer, start to finish, in one hidden window, then burning rubble looked at closely. Drawn only in short bursts, which are saved as video from the player's view.
-   OUT=folder [MAX=430 longest run, s] [ONLY=rubble or units] node tools/qa/fullrun.mjs */
+   OUT=folder [MAX=430 longest run, s] [ONLY=run, rubble or units] node tools/qa/fullrun.mjs */
 import { chromium } from './card.mjs'; import { takeGpu, cap60 } from './gpu.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '../..'), OUT = process.env.OUT, MAX = +(process.env.MAX || 430) * 1000, M = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary' }; fs.mkdirSync(OUT, { recursive: true });
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); fs.readFile(path.join(ROOT, u), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': M[path.extname(u)] || 'application/octet-stream' }); r.end(d) }) }).listen(0);
@@ -19,7 +19,7 @@ try {
   await pg.evaluate(() => { window.__aim = (units = 0.6) => { const px = v => { const p = v.clone().project(__cd.cam); return [(p.x * .5 + .5) * innerWidth, (.5 - p.y * .5) * innerHeight] }, A = __cd.army(), U = [...A.HELI.filter(h => h.st === 'here').map(h => h.g.position), ...A.CARS2.filter(u => !u.c.dead && u.st === 'here').map(u => u.c.g.position.clone().setY(1)), ...A.PEOPLE.filter(P => P.st === 'aim').map(P => P.g.position.clone().setY(P.g.position.y + 1.1))]; if (U.length && Math.random() < units) return px(U[0]);
     const b = __cd.BLD.filter(b => !b.down && !b.going).sort((a, b) => a.x - b.x)[0]; if (!b) return null; if (b.kind === 'tower') return px(__cd.V(b.x + 3, 9, b.z - 2)); let x, y; for (let i = 0; i < 30; i++) { x = b.x + 0.5 + Math.random() * (b.nx * 3 - 1); y = 0.8 + Math.random() * (b.fl * 3 - 1); if (__cd.zoneGain(b, x, y) >= 1) break } return px(__cd.V(x, y, b.z)) } });
   const fire = async units => { const p = await pg.evaluate(u => __aim(u), units); if (!p) return false; await pg.mouse.move(Math.max(4, Math.min(1275, p[0])), Math.max(4, Math.min(715, p[1])), { steps: 2 }); await pg.waitForTimeout(110); await pg.mouse.down(); await pg.mouse.up(); return true };
-  if (!process.env.ONLY) {
+  const only = process.env.ONLY || ''; if (!only || only === 'run') {
     await click('#gorun'); await click('#runbegin'); await past(); const T0 = Date.now(); let k = 0, end = '';
     while (Date.now() - T0 < MAX && !end) {
       const t0 = Date.now(); let fired = 0, filmed = 0;
@@ -37,11 +37,12 @@ try {
     console.log('slow frames', JSON.stringify(await pg.evaluate(() => (window.__slow || []).slice(0, 8)))) }
   /* rubble: light the street, let it burn, bring it down and watch the heap */
   const street = n => pg.evaluate(n => { __cd.runStart(); const r = __cd.run(); r.k = n; __cd.job(__cd.RAMP0 + n); __cd.show('') }, n);
-  if (process.env.ONLY !== 'units') {
+  if (!only || only === 'rubble') {
     await street(3); await pg.waitForTimeout(600); await pg.evaluate(() => { __cd.ARMY.on = false; for (const b of __cd.BLD) for (const f of [0, 1, 2]) { const o = b.bays?.find(o => o.role === 'front' && o.f === f); if (o) __cd.catchFire(o.c, 3.4, 0) } }); await pg.waitForTimeout(3500); console.log('fires lit', await pg.evaluate(() => __cd.FIRESET.length)); await film('burning', 1200);
     for (let n = 0, k = 0; n < 45 && k < 4; n++) { if (await on() !== 'play' || !(await fire(0))) break; await pg.waitForTimeout(640); const h = await pg.evaluate(() => __cd.FIRESET.filter(f => f.heat > .3 && (f.o.part || f.o.wreck)).length); if (h && n % 5 === 4) { console.log('fires on rubble', h); await film('rubble' + k++, 1500) } } }
-  /* the units, one kind after another, with nobody shooting back */
-  if (process.env.ONLY !== 'rubble') for (const [n, wait] of [[0, 9000], [6, 11000], [10, 16000], [13, 16000]]) { await street(n); await pg.waitForTimeout(wait); await film('units' + n, 2500); console.log('units on street', n + 1, JSON.stringify(await pg.evaluate(() => { const a = __cd.army(); return { people: a.people, cars: a.cars, tanks: a.tanks, helis: a.helis, hp: Math.round(__cd.run().hp) } }))) }
+  /* the units, one kind after another: first nobody shoots back, then only at them */
+  const count = () => pg.evaluate(() => { const a = __cd.army(), r = __cd.run(); return { people: a.people, cars: a.cars, tanks: a.tanks, helis: a.helis, hp: Math.round(r.hp), wrecked: r.wrecked } });
+  if (!only || only === 'units') for (const [n, wait] of [[0, 9000], [6, 11000], [10, 15000], [13, 15000]]) { await street(n); await pg.waitForTimeout(wait); await film('units' + n, 2300); console.log('units on street', n + 1, JSON.stringify(await count())); await pg.waitForTimeout(700); await film('hits' + n, 1700, async () => { for (let i = 0; i < 6; i++) { await fire(1); await pg.waitForTimeout(660) } }); console.log('   after six shells at them', JSON.stringify(await count())) }
   console.log('after', await on(), JSON.stringify(await pg.evaluate(() => __cd.FIRESET.map(f => ({ rubble: !!(f.o.part || f.o.wreck), heat: +f.heat.toFixed(2), at: [f.x, f.y, f.z].map(v => +v.toFixed(1)) })))));
   console.log('errors', JSON.stringify([...new Set(errs)].slice(0, 6)));
 } finally { await br.close(); srv.close() } process.exit(0);

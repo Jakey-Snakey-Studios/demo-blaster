@@ -7,7 +7,7 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const { THREE } = await import('../../src/core.js'), B = await import('../../src/building.js'), F = await import('../../src/fx.js'), T = await import('../../src/tower.js'), { stepWreck } = await import('../../src/wreck.js'), { CHAINS, place } = await import('../../src/sites.js'), g = await import('../../src/ground.js');
 g.buildGround(); for (const k of ['boom', 'fire', 'smoke', 'puff', 'flashS', 'glow', 'lines', 'beams', 'ebolts', 'pbeam', 'chunks', 'scorch', 'rings', 'blobs']) F.FX[k] = { add() { }, step() { }, clear() { } };
 const J = f => JSON.parse(fs.readFileSync(new URL('../../assets/' + f, import.meta.url))); B.bareModules({ ...J('apartment.json'), ...J('factory.json') });
-const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52), D = CHAINS[+process.env.STREET || 0]; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4 });
+const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52), D = CHAINS[+process.env.STREET || 0]; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4, straight: !!D.straight });
 
 const [plan = '0R', every = '0.5', outFile = ''] = process.argv.slice(2), parts = [], frames = []; let T0 = 0, over = 0, worst = 0, overT = 0, tAll = 0, still = 0, climb = 0, slow = 0, lastBig = 0, calmT = 0;
 B.clearBuildings(); T.clearTowers(); F.clearPops(); g.resetGround(); for (const b of place(D.s[0].row, D.s[0].shift || 0)) B.addBuilding({ z: -5, nz: 3, ...b }); B.indexBare(); T.raiseTowers();

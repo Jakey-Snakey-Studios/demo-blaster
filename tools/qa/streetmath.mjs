@@ -28,6 +28,7 @@ if (process.argv[1]?.endsWith('streetmath.mjs')) {
   const ALL = [...CHAINS, ...DRAFTS], a = process.argv[2] ?? 'all', list = a === 'all' ? ALL.map((_, i) => i) : a.split(',').map(Number);
   for (const k of list) {
     const D = ALL[k], row = D.s[0].row, N = Math.min(4, D.shells); let n = 0; const win = [];
+    if (D.shells > N) console.log(`(it gives ${D.shells} shells and only plans of up to ${N} are tried here: no winner does not mean it cannot be won. chain.mjs plays a plan of any length)`);
     for (const p of plans(row, N)) { n++; const r = play(row, p, D.straight); if (r?.flat) win.push([p, r]) }
     const P0 = p => { const r = play(row, p, D.straight); return !r ? 'not possible' : r.lost ? 'LOSES IT' : r.flat ? 'wins' : r.down + ' down' }, big = row.map((b, i) => !b.keep && need(b) > 1 ? i : -1).filter(i => i >= 0), ends = row.map((b, i) => b.keep ? -1 : i).filter(i => i >= 0);
     const habit = (e, s) => P0([...big.filter(i => i !== e).map(i => [i, s]), ...(big.includes(e) ? [[e, s], [e, s]] : [[e, s]])].slice(0, D.shells));

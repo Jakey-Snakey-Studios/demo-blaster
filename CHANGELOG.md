@@ -11,16 +11,18 @@
 - A building that has to stay has lit windows. They go dark as its walls break, half of them when another building hits it, and all of them if it falls.
 - When the last building of a street goes, the view cuts to the road in front of it and everything slows for a moment. Aim is never taken away while something can still be shot. A shot ends it, and it can be turned off under Settings.
 - When one building hits the next, the view turns a little that way, so a long chain is one slow look along the street.
+- No luck in it: rubble sliding along the road no longer pushes the next building over, and the open lots on Two Towers and Smoke Signals are wide enough that the right opening works every time.
 
 ## 0.13.0 They Shoot Back (in the works)
 - Rampage Run is now a trip through the city: five districts of three streets each, the last with a landmark. Fifteen new streets and three new building fronts.
-- A building is a grid of parts, and most of them have to be blown open before it goes. Shooting only the ground floor takes more than twice as many shells. The label over it says how many hits are left.
+- A building is a grid of parts, and most of them have to be blown open before it goes. Shooting only the ground floor takes more than twice as many shells. The columns at street level show how much they have left, and the building stands on them until the last one goes. The label over it says how many hits are left.
 - How it goes depends on where you hit it: evenly and it drops straight down, on one side and it topples, through the middle and the top comes down on the rest.
 - Shells never run out. Police cars, officers, soldiers, rooftop gunners, helicopters and tanks shoot back, and a shell, a blast or a falling building wrecks them. The run is over when the robot's armour is gone. When the last building of a street goes, whoever is left runs for it.
 - The robot walks into every street out of the dust. Where a landmark stands it looks up at it first. When its armour is gone it sinks and its head drops.
 - A news flash before every new district tells the story so far (first draft of the words), over a helicopter picture of the street you just flattened. When the armour gives out, the results carry the last headline.
 - The view follows the sight softly, so a light gun jumping from side to side no longer throws the street about.
 - Two new upgrades: Quick Loader and Armour Plate. The best run is kept however it ends. The upgrade screen stamps the street as done.
+- Fixed: a slab of wall no longer hangs in the air after a stepped tower comes down.
 - Fixed: a broad landmark pushed over from one side could count as down and still stand there. It now goes over column by column and hits what is beside it.
 - Chain Reaction, area two: six new streets with the new fronts. Two water towers, three smokestacks and a nine-building finale.
 - New lighting: burning walls and rubble light up what is around them, and the glow is softer.

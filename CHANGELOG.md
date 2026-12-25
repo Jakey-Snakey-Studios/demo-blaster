@@ -1,11 +1,19 @@
 # Changelog
 
+## 0.20.0 Wall To Wall (in the works)
+- Every Rampage street is a packed block now: seven to nine buildings instead of three to five, slim towers next to low houses, so every row has its own skyline and something to fall on.
+- A slim building takes three shells: bottom, middle and top.
+- The landing comes down over a full city block. Brick houses stand on both sides of the street and behind it, traffic fills the road from end to end, and there is a car park where the robot lands.
+- The take-off leaves a full block behind as well.
+- Lamps, hydrants, bins and planters along the whole street. On a wet road every house and lamp is mirrored.
+- The story is Wrong Address.
+
 ## 0.19.0 Touchdown (in the works)
 - Rampage Run starts in the sky. The robot comes in glowing over a sea of clouds, drops through it towards the city and lands in the street so hard that the road breaks under its feet. The first time it is the long way, with something to read; after that a short one. Shoot to skip it.
 - With the last district flat it takes off again, up through the clouds, and then comes the news.
 - The first headline of a run is now a strip along the bottom after the landing, so there is no screen to click away before the first shot.
 - Storms: rain, a wet road that mirrors the houses and lamps for as long as they stand, and lightning behind the city with the thunder a moment later. The first trip through the city has one by day and one by night, every later one has them on other streets, and the sandbox has a Storm button.
-- Every word of the story is in one file. There are two drafts to choose from.
+- Every word of the story is in one file.
 - The slow view of the last building coming down no longer starts while a vault or a power unit lies open and can still be taken.
 - Settings: Collapse Camera is now called Film Camera. It switches the landing and the take-off too.
 

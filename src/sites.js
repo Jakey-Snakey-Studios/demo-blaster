@@ -100,26 +100,30 @@ export const JAMS = [
   { light: 'noon', row: [G('c', 5, 6, W, 0), G('i', 4, 6), G('b', 5, 6, COOL), G('a', 4, 6), G('e', 5, 6)] },
   { light: 'night', row: [G('d', 5, 6, GREY, 0), G('j', 5, 6), G('c', 4, 6), G('g', 4, 6), G('d', 5, 6)] }];
 export const RAMPS = [
-  ramp('morning', [G('p', 4, 3, W, 0), G('r', 5, 4, GREY, 3), G('t', 4, 3, OLIVE, 3), G('p', 5, 4, WARM, 3)]),
-  ramp('morning', [G('t', 4, 4, W, 0), G('r', 3, 5, COOL, 2.4), G('g', 5, 5, W, 2.4), G('p', 4, 4, W, 2.4), G('t', 3, 5, OLIVE, 2.4)]),
-  ramp('noon', [G('r', 5, 4, GREY, 0), B('w', 3, 9, W, { gap: 3 }), G('p', 5, 4, W, 4), G('t', 5, 5, OLIVE, 2.4)]),
-  ramp('noon', [G('r', 4, 6, GREY, 0), G('p', 4, 5), G('t', 5, 6, OLIVE), G('g', 4, 7), G('r', 4, 5, COOL)]),
-  ramp('sunset', [G('t', 5, 6, W, 0), G('p', 4, 7, WARM), G('k', 6, 4), G('r', 4, 6), G('j', 4, 7)]),
-  ramp('sunset', [G('p', 4, 6, W, 0), G('r', 4, 7, GREY), B('g', 7, [6, 10, 6], W, { gap: 2.4 }), G('t', 4, 7, OLIVE), G('p', 3, 6)]),
-  ramp('morning', [G('f', 6, 4, W, 0), chimney(12, 2.6), G('f', 5, 5, WARM, 2.6), G('u', 5, 5, W, 3.5), G('f', 4, 4, COOL)]),
-  ramp('storm', [G('k', 6, 5, W, 0), G('f', 6, 5, GREY), chimney(12, 2.6), chimney(10, 2.6), G('f', 6, 4, W, 2.6)], { zoom: 0.93 }),
-  ramp('sunset', [G('f', 5, 5, COOL, 0), G('u', 6, 6, W, 3.5), B('w', 3, 9, W, { gap: 3 }), B('f', 9, [4, 7, 4], W, { gap: 4 })]),
-  ramp('noon', [G('a', 4, 8, W, 0), G('i', 5, 9), G('b', 4, 7, COOL), G('d', 5, 8), G('c', 4, 9)]),
-  ramp('sunset', [G('e', 5, 8, W, 0), G('j', 4, 9), B('b', 6, [7, 11], W, { gap: 1.6 }), G('g', 4, 8), G('i', 4, 9)]),
-  ramp('sunset', [G('c', 5, 9, W, 0), B('i', 9, [7, 13, 7], W, { gap: 2.4 }), G('e', 5, 9, W, 2.4), G('a', 4, 8)], { zoom: 0.96 }),
-  ramp('night', [G('k', 7, 4, W, 0), G('j', 5, 6), B('w', 3, 9, W, { gap: 3 }), G('d', 5, 6, GREY, 4), G('k', 5, 5)]),
-  ramp('stormnight', [G('j', 5, 7, GREY, 0), G('u', 5, 6, W, 3.5), G('d', 5, 8, GREY), chimney(12, 2.6), G('j', 5, 7, W, 2.6)]),
-  ramp('night', [G('d', 5, 8, GREY, 0), B('j', 10, [6, 9, 12, 9], W, { gap: 2.4 }), G('d', 5, 9, GREY, 2.4)], { zoom: 0.9 })];
+  ramp('morning', [G('t', 3, 5, OLIVE, 0), G('r', 2, 7, GREY, 1.4), G('p', 5, 4, W, 1.6), G('g', 2, 6, W, 2.4), G('r', 3, 3, COOL, 2.4), G('t', 2, 7, W, 1.8), G('p', 4, 4, WARM, 1.4), G('j', 2, 6, W, 1.4)]),
+  ramp('morning', [G('r', 3, 7, GREY, 0), G('p', 2, 5, W, 1.4), G('t', 3, 4, OLIVE, 1.6), G('f', 6, 3, WARM, 2.2), G('g', 2, 4, W, 2.4), G('r', 3, 5, COOL, 1.8), G('t', 2, 6, W, 1.4), G('d', 2, 8, W, 1.4)]),
+  ramp('noon', [G('g', 2, 6, W, 0), G('r', 4, 4, GREY, 1.4), G('t', 2, 3, OLIVE, 1.6), B('w', 3, 9, W, { gap: 3 }), G('p', 4, 3, WARM, 3.2), G('j', 2, 5, W, 2), G('r', 3, 4, COOL, 1.6), G('t', 2, 6, W, 1.4)]),
+  ramp('noon', [G('p', 4, 3, W, 0), G('r', 2, 5, GREY, 1.4), G('t', 3, 6, OLIVE, 1.6), G('g', 2, 8, W, 2), G('p', 5, 4, WARM, 2.4), G('j', 2, 6, W, 2), G('r', 3, 7, COOL, 1.4), G('t', 2, 9, W, 1.4)]),
+  ramp('sunset', [G('t', 4, 5, OLIVE, 0), G('r', 2, 7, GREY, 1.4), G('p', 3, 6, W, 1.6), G('j', 2, 9, W, 2), G('k', 5, 3, W, 2.4), G('r', 3, 8, COOL, 2), G('g', 2, 5, W, 1.4), G('t', 2, 7, W, 1.4)]),
+  ramp('sunset', [G('p', 2, 7, W, 0), G('r', 3, 5, GREY, 1.2), G('t', 2, 4, OLIVE, 1.6), B('g', 6, [6, 10, 6], W, { gap: 2.4 }), G('r', 3, 4, COOL, 2.4), G('j', 2, 7, W, 1.8), G('t', 3, 5, W, 1.4), G('p', 2, 8, WARM, 1.4)]),
+  ramp('morning', [G('f', 4, 4, W, 0), G('t', 2, 6, OLIVE, 1.4), chimney(12, 2.4), G('f', 3, 3, WARM, 2.4), G('u', 5, 6, W, 3.5), G('r', 2, 7, GREY, 2.2), G('f', 4, 4, COOL, 1.4), G('e', 2, 6, W, 1.4)]),
+  ramp('storm', [G('f', 3, 5, W, 0), G('t', 2, 7, OLIVE, 1.4), chimney(12, 2.4), G('f', 5, 3, WARM, 2.6), chimney(10, 2.6), G('k', 5, 4, W, 2.4), G('j', 2, 7, W, 1.4), G('f', 3, 5, COOL, 1.4)]),
+  ramp('sunset', [G('t', 2, 6, OLIVE, 0), B('f', 9, [4, 7, 4], W, { gap: 1.6 }), G('e', 2, 5, W, 2), G('f', 3, 3, COOL, 2), B('w', 3, 9, W, { gap: 3 }), G('t', 2, 4, W, 3), G('r', 2, 7, GREY, 1.2)]),
+  ramp('noon', [G('b', 3, 6, W, 0), G('j', 2, 8, W, 1.4), G('a', 3, 7, W, 1.6), G('d', 3, 9, W, 1.8), G('e', 2, 11, W, 2.2), G('p', 2, 3, W, 2.4), G('c', 5, 10, W, 2), G('i', 2, 8, W, 1.4)]),
+  ramp('sunset', [G('j', 3, 7, W, 0), G('e', 2, 5, W, 1.4), B('g', 4, [7, 11], W, { gap: 1.6 }), G('r', 4, 4, GREY, 2.4), B('d', 4, [11, 7], W, { gap: 2.4 }), G('a', 2, 9, W, 1.6), G('t', 2, 6, OLIVE, 1.4), G('c', 2, 8, W, 1.4)]),
+  ramp('sunset', [G('d', 3, 8, W, 0), G('j', 2, 6, W, 1.4), G('c', 2, 9, W, 1.6), B('i', 9, [7, 13, 7], W, { gap: 2.6 }), G('t', 2, 5, OLIVE, 2.6), G('g', 3, 9, W, 1.6), G('e', 2, 6, W, 1.4)]),
+  ramp('night', [G('k', 5, 5, W, 0), G('d', 2, 10, GREY, 1.6), G('f', 4, 5, W, 2), G('j', 2, 10, W, 2.4), G('k', 5, 5, W, 2.4), G('d', 2, 10, GREY, 2), G('e', 3, 5, W, 1.6)]),
+  ramp('stormnight', [G('j', 2, 8, W, 0), G('u', 5, 6, W, 3.5), G('f', 3, 4, COOL, 2), chimney(12, 2.4), G('k', 5, 5, W, 2.4), G('d', 2, 9, GREY, 1.6), G('e', 2, 6, W, 1.4), G('j', 2, 8, GREY, 1.4)]),
+  ramp('night', [G('d', 2, 8, GREY, 0), G('f', 4, 4, COOL, 1.4), G('c', 2, 7, W, 1.6), B('j', 8, [6, 9, 12, 9], W, { gap: 2.4 }), G('d', 3, 5, GREY, 2.4), G('e', 2, 8, W, 1.6), G('i', 2, 6, W, 1.4)])];
 const pick = a => a[Math.random() * a.length | 0];
 /* a new street every time */
 export function surprise() { const row = []; let w = 0, high = 0; while (w < 56) { const skin = pick(['p', 'r', 't', 'f', 'f', 'a', 'b', 'c', 'd', 'e', 'g', 'i', 'j', 'k', 'u', 'h']), tall = 'abcdegij'.includes(skin), nx = pick(skin === 'h' ? [1] : skin === 'k' ? [6, 7] : skin === 'u' ? [5, 6, 7] : [3, 4, 5, 6]), gap = !row.length ? 0 : skin === 'u' ? 4 : skin === 'h' ? 2.6 : pick([0, 0, 1, 1.5, 3]), step = tall && nx === 6 && Math.random() < 0.5, fl = step ? pick([[6, 10], [11, 7]]) : skin === 'h' ? pick([9, 10, 11]) : tall ? pick([7, 8, 9, 10]) : pick(skin === 'k' ? [4, 5] : [4, 5, 6, 7]); if (step || skin === 'u' || skin === 'h') high = 1; row.push(B(skin, nx, fl, pick([W, W, GREY, COOL, WARM, OLIVE]), { gap, ...(skin === 'h' ? { nz: 1 } : {}) })); w += nx * 3 + gap } return { row, high } }
 /* set a row out along the street, centred on what the player sees */
 export function place(row, shift = 0) { const all = row.reduce((n, b) => n + b.nx * 3 + (b.gap || 0), 0); let x = -all / 2 + 1 + shift; return row.map(b => { x += b.gap || 0; const o = { ...b, x }; x += b.nx * 3; return o }) }
+/* the rest of the block round a row that place() has set out, for the landing: brick houses on both sides of it and a second row behind the yards, out to `out` metres. The same every time */
+export function block(row, out = 104) { let n = 3; const rn = () => { const v = Math.sin(++n * 37.71) * 43758.5453; return v - Math.floor(v) }, any = a => a[rn() * a.length | 0], houses = [], last = row.at(-1);
+  const go = (x, to, z) => { const s = Math.sign(to - x); let skin = ''; while ((to - x) * s > 0) { const nx = 3 + (rn() * 3 | 0), was = skin; skin = any([...'prtprtprtg'].filter(k => k !== was)); houses.push({ skin, nx, nz: 3, fl: 3 + (rn() * 3.4 | 0), tint: any([W, W, GREY, COOL, WARM, OLIVE]), x: s > 0 ? x : x - nx * 3, z }); x += s * (nx * 3 + any([0.3, 1.2, 1.6, 2.4])) } return x };
+  return { x0: go(row[0].x - 1.6, -out, row[0].z ?? -5), x1: go(last.x + last.nx * 3 + 1.6, out, row[0].z ?? -5), back: go(-out, out, -24), houses } }
 /* where the camera stands when a whole street has to be in the picture: far enough back for both ends, closer for a short one. In Rampage it also tips down, so that the police and the army stand well inside the picture and not along its bottom edge: as far as the roofs allow, always far enough to show the road out to ROAD metres, and it steps back when a tall roof would not fit. The game and tools/qa/layout.mjs both use these sums */
 export const ROAD = 16;
 export function view(D, ramp, aspect = 16 / 9) { const w = D.row.reduce((n, b) => n + b.nx * 3 + (b.gap || 0), 0), far = 1.777 / aspect, half = 25 * Math.PI / 180, tall = Math.max(...D.row.map(b => b.skin === 'w' ? 27 : Math.max(...[b.fl].flat()) * 3)); let q = Math.min(1.18, Math.max(D.zoom || 0.74, (w + 6) / 94));

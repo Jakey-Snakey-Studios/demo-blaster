@@ -1,7 +1,7 @@
 /* Rain: streaks in the air, drops on the road, wet asphalt that mirrors the street (ground.js reads WET), and now and then lightning with its thunder behind it.
    LIGHT in sites.js says where it rains: rain is how hard, 0 to 1. One draw call each for the streaks and the drops, and the graphics card moves them by itself. */
 import { THREE, S, cam } from './core.js';
-import { WET } from './ground.js';
+import { WET, POSTS } from './ground.js';
 import { arc, FX } from './fx.js';
 import { BLD } from './building.js';
 import { LAMPS } from './night.js';
@@ -28,7 +28,7 @@ function standing(b) { let l = 1e9, r = -1e9, t = 0; if (!b.going) for (const c 
 function mirror(dt) { const H = WET.house.value, e = Math.min(1, dt * 1.8);
   for (let i = 0; i < H.length; i++) { const b = BLD[i], h = H[i]; if (!b || b.kind === 'tower') { h.z = -9; HAD[i] = null; continue } standing(b);
     if (HAD[i] !== b) { HAD[i] = b; WET.left.value[i] = b.x; h.set(...UP,'uhk'.includes(b.skin) ? 0 : now.glow || 0); WET.paint.value[i].setRGB(...(PAINT[b.skin] || DULL)).multiplyScalar(now.night ? 0.2 : 0.8); /* wet asphalt takes most of the colour out: red brick in a puddle must not look like blood */ const q = WET.paint.value[i], g = q.r * 0.3 + q.g * 0.55 + q.b * 0.15; q.setRGB(q.r * 0.5 + g * 0.5, q.g * 0.5 + g * 0.51, q.b * 0.5 + g * 0.53) } h.z += (UP[2] - h.z) * e; /* it only gets wider again once it is as low as a heap: a gap must not fill with wall */ const low = h.z < 3; if (low || UP[0] > h.x) h.x += (UP[0] - h.x) * e; if (low || UP[1] < h.y) h.y += (UP[1] - h.y) * e }
-  for (let i = 0; i < 6; i++) { const l = LAMPS[i]; WET.lamp.value[i].set(l ? l.x : 0, l?.pool ? 5 : 0) } }
+  for (let i = 0; i < POSTS; i++) { const l = LAMPS[i]; WET.lamp.value[i].set(l ? l.x : 0, l?.pool ? 5 : 0) } }
 /* a new street: lt is its line in LIGHT. Called after mood(), which sets the sky */
 export function rain(lt) { now = lt; RAIN.on = lt.rain || 0; WET.wet.value = RAIN.on ? 1 : 0; HAD.length = 0; WET.pane.value = lt.night ? 1.5 : 0.7; if (lt.night) WET.far.value.setRGB(0.03, 0.042, 0.07); else WET.far.value.setRGB(0.15, 0.18, 0.21); BOLTS.length = CLAPS.length = 0; glow = 0; next = 4 + Math.random() * 5; U.uK.value = RAIN.on; if (lt.drops) U.uC.value.setRGB(...lt.drops); if (air) air.visible = road.visible = RAIN.on > 0; loop('ambrain', RAIN.on * 0.55) }
 /* behind the loading screen both are drawn once, so nothing compiles in play */

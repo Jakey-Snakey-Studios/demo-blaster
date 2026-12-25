@@ -31,7 +31,7 @@ if(vLit>4.5){ float g=(1.-smoothstep(.1,.3,roughnessFactor))*smoothstep(1.5,.75,
 else if(vLit>.5){ float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)),g=1.-smoothstep(.1,.3,roughnessFactor); if(vLit>=2.&&vLit<3.) totalEmissiveRadiance+=g*diffuseColor.rgb*1.45;
 else { vec3 c=vec3(floor(vMapUv*uGrid),floor(fract(vLit)*64.+.5)); float home=step(3.,vLit),r=fract(sin(dot(c,vec3(12.99,78.23,37.72)))*43758.55),w=fract(r*41.3),q=fract(r*17.7); totalEmissiveRadiance+=g*step(r,mix(.42,.8,home))*mix(.36+.5*q,.6+.6*q,home)*mix(vec3(1.,.66,.32),vec3(.78,.9,1.),step(.62,w))*(.5+1.8*l)*1.5; } }
 /* below 0: the rooms in the picture had their lights on when it was taken, and here they are off */
-else if(vLit<-.5) diffuseColor.rgb*=1.-.86*(1.-smoothstep(.1,.3,roughnessFactor));`) };
+else if(vLit<-.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.007,.009)+dot(diffuseColor.rgb,vec3(.3,.6,.1))*.022,1.-smoothstep(.1,.3,roughnessFactor));`) };
 /* photo walls: one 12-storey picture runs across the whole front, so each bay shows its own windows (36 m a tile, 12 bays by 12 floors) */
 const PUV = off => s => { s.vertexShader = (off ? s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aBay;') : s.vertexShader).replace('#include <uv_vertex>', `#include <uv_vertex>\n{ vec2 u=(position.xy+vec2(1.5,0.)${off ? '+aBay*3.' : ''})/36.; vMapUv=u; vNormalMapUv=u; vRoughnessMapUv=u; vMetalnessMapUv=u; }`) };
 /* Which skins each kit comes in, and what a building of each kind is made of. front(i, f): the piece at bay i on floor f. */

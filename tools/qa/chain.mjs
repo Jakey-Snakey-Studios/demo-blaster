@@ -10,8 +10,8 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const { THREE } = await import('../../src/core.js'), B = await import('../../src/building.js'), F = await import('../../src/fx.js'), T = await import('../../src/tower.js'), { stepWreck } = await import('../../src/wreck.js'), { CHAINS, DRAFTS, place } = await import('../../src/sites.js'), g = await import('../../src/ground.js');
 g.buildGround(); for (const k of ['boom', 'fire', 'smoke', 'puff', 'flashS', 'glow', 'lines', 'beams', 'ebolts', 'pbeam', 'chunks', 'scorch', 'rings', 'blobs']) F.FX[k] = { add() { }, step() { }, clear() { } };
 const J = f => JSON.parse(fs.readFileSync(new URL('../../assets/' + f, import.meta.url))); B.bareModules({ ...J('apartment.json'), ...J('factory.json') });
-const DT = 1 / (+process.env.HZ || 30), LOOSE = !!process.env.LOOSE, stray = m => LOOSE ? (Math.random() * 2 - 1) * m : 0;
-const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52), D = [...CHAINS, ...DRAFTS][+process.env.STREET || 0] /* 12 and up: the drafts */; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4, straight: !!D.straight, fuse: !!D.fuse });
+let DT = 1 / (+process.env.HZ || 30); const LOOSE = !!process.env.LOOSE, stray = m => LOOSE ? (Math.random() * 2 - 1) * m : 0;
+const V = (x, y, z) => new THREE.Vector3(x, y, z), eye = V(0, 13, 52); let D = [...CHAINS, ...DRAFTS][+process.env.STREET || 0] /* 12 and up: the drafts */; Object.assign(B.RULE, { chain: true, chip: 3, dead: 4, straight: !!D.straight, fuse: !!D.fuse });
 /* one round: L is a list like ['2R', '0L'], or null for wild shooting */
 function round(L) {
   B.clearBuildings(); T.clearTowers(); F.clearPops(); g.resetGround(); for (const b of place(D.s[0].row)) B.addBuilding({ z: -5, nz: 3, ...b }); B.indexBare(); T.raiseTowers();
@@ -39,6 +39,11 @@ function round(L) {
 }
 const [mode = 'random', a = '', n = '3'] = process.argv.slice(2);
 if (mode === 'plan') for (let i = 0; i < +n; i++) { const r = round(a.replaceAll('+', ',+').split(',')); console.log(`${a}: ${r.lost ? 'LOST' : r.flat ? 'FLAT' : r.down + ' of ' + r.of}, $${r.bill}M, chain ${r.best}, left ${r.shells}, air ${r.air}${r.air ? ` (${r.who})` : ''} | ${r.log}`) }
+/* streets from streetmaker.mjs: prove IN.jsonl OUT.jsonl part/parts. Each best opening is played twice at 60 and twice at 144 steps a second, with loose aim when LOOSE=1. "bad" says what went wrong; run it again to go on where it stopped */
+if (mode === 'prove') {
+  const { rowOf } = await import('../../src/sites.js'), [q, of] = (process.argv[5] || '0/1').split('/').map(Number), rd = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [], had = new Set(rd(n).map(s => s.t)), L = rd(a).filter((s, i) => i % of === q && !had.has(s.t)), t0 = Date.now(); let k = 0, ok = 0; Object.assign(B.RULE, { straight: true, fuse: false });
+  for (const s of L) { if (Date.now() - t0 > 1e3 * (process.env.SECS || 50)) break; D = { s: [{ row: rowOf(s.t) }], shells: s.n }; let bad = ''; for (const hz of [60, 144, 60, 144]) { DT = 1 / hz; const r = round(s.plan.split(',')); if (!r.flat) { bad = (r.lost ? 'LOST ' : r.down + ' of ' + r.of + ' ') + r.log; break } } k++; if (!bad) ok++; fs.appendFileSync(n, JSON.stringify({ ...s, bad }) + '\n') }
+  console.log(`part ${q}: ${k} streets played, ${ok} work every time, ${L.length - k} left`) }
 if (mode === 'tally') { const t0 = Date.now(), T = {}; let k = 0, odd = ''; for (; k < +n && Date.now() - t0 < 1e3 * (process.env.SECS || 50); k++) { const r = round(a.replaceAll('+', ',+').split(',')), w = r.lost ? 'LOST' : r.flat ? 'FLAT' : r.down + ' of ' + r.of; T[w] = (T[w] || 0) + 1; if (w !== 'FLAT' && !odd) odd = `${w}: ${r.log}` } console.log(`street ${process.env.STREET || 0} ${a} at ${Math.round(1 / DT)} Hz${LOOSE ? ', loose aim' : ''}: ${k} rounds ${JSON.stringify(T)} ${odd}`) }
 if (mode === 'random') { const R = [...Array(+(a || 10))].map(() => round(null)).sort((p, q) => p.bill - q.bill); console.log('random bills', R.map(r => r.bill).join(' '), '| flat', R.filter(r => r.flat).length, 'of', R.length, '| chains', R.map(r => r.best).join(' ')) }
 if (mode === 'search') {

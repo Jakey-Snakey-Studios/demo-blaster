@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0 One More Street (in the works)
+- Endless Chain Reaction: one street after another, each a little harder, until the shells run out. Every street hands out exactly the shells it takes. What you save goes in the bag, and the bag pays for mistakes; dropping a building that has to stay costs two.
+- 213 streets in five steps, put in a different order every run. They were made by a program, solved by the rules, and each best opening was played with the real physics until it worked every time.
+- The best run is kept, however it ends. Working title: the name is still open.
+
 ## 0.15.0 Slow Burn (in the works)
 - Night: the last Rampage district and two of the new streets play after dark. Windows are lit and go out as their walls break, street lamps light the pavement until they are knocked over, police lights sweep the road and helicopters search it with a beam. Also a choice in the sandbox.
 - Chain Reaction, area four: six streets where fire is a tool. A shell above the ground floors sets a building alight. Any push takes it along from then on, and seven seconds later it drops straight down and touches nobody.

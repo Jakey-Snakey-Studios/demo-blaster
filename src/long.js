@@ -2,7 +2,7 @@
    Only rules in here, no pictures. */
 import { rowOf } from './sites.js';
 /* spare shells at the start, the most the bag holds, and what it costs to flatten one that had to stay */
-export const BAG = 3, MOST = 6, FINE = 2;
+export const BAG = 4, MOST = 8, FINE = 2;
 /* five steps, each a little harder, and easiest first within a step: shells, then the row as text (see rowOf in sites.js).
    Made at random and solved with the rules of tools/qa/streetmath.mjs; no gap is a close call, and the best opening of every street was played with the real physics at 60 and 144 steps a second without one miss. */
 const STREETS = [

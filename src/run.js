@@ -5,11 +5,13 @@ export const ARMOUR = 100, REPAIR = 30, PER = 3;
 export const UPS = [
   { id: 'blast', name: 'Bigger Blast', max: 2, text: ['Every shell blows open two parts of a building.', 'Shells also shake the buildings next door.'] },
   { id: 'fire', name: 'Hotter Fires', max: 2, text: ['When a fire sets something off, the building cracks.', 'Fires set things off twice as fast.'] },
-  { id: 'fall', name: 'Heavier Falls', max: 1, text: ['Falling buildings hit twice as hard.'] },
+  { id: 'fall', name: 'Heavier Falls', max: 2, text: ['Falling buildings hit twice as hard.', 'Falling buildings hit three times as hard.'] },
+  { id: 'scrap', name: 'Flying Scrap', max: 2, text: ['A wrecked car or tank cracks the building behind it.', 'It cracks the building in two places.'] },
   { id: 'quick', name: 'Quick Loader', max: 2, text: ['The cannon loads a quarter faster.', 'And a quarter faster again.'] },
   { id: 'plate', name: 'Armour Plate', max: 0, text: ['25 more armour, and repaired in full.'] },
+  { id: 'patch', name: 'Field Repairs', max: 0, text: ['15 more armour patched up after every street.'] },
   { id: 'pay', name: 'Bigger Bill', max: 0, text: ['Every street from now on pays a quarter more.'] }];
-export const newRun = () => ({ k: 0, hp: ARMOUR, max: ARMOUR, ups: { blast: 0, fire: 0, fall: 0, quick: 0, plate: 0, pay: 0 }, total: 0, chain: 0, wrecked: 0 });
+export const newRun = () => ({ k: 0, hp: ARMOUR, max: ARMOUR, ups: { blast: 0, fire: 0, fall: 0, scrap: 0, quick: 0, plate: 0, patch: 0, pay: 0 }, total: 0, chain: 0, wrecked: 0 });
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
 /* the street the run is on, its district, and how many times round. n: how many streets there are in all */
 export const street = (R, n) => R.k % n, district = (R, n) => R.k % n / PER | 0, round = (R, n) => R.k / n | 0;
@@ -17,9 +19,9 @@ export const pay = (R, v) => v * (1 + 0.25 * R.ups.pay);
 /* seconds between shells, as a share of the usual */
 export const loader = R => 0.75 ** (R ? R.ups.quick : 0);
 /* the street is flat: count it, patch the armour up a little and move on. Returns what was repaired */
-export function onward(R, bill, chain) { R.total += pay(R, bill); R.chain = Math.max(R.chain, chain); R.k++; const was = R.hp; R.hp = Math.min(R.max, R.hp + REPAIR); return R.hp - was }
-/* three cards, never one that is used up */
+export function onward(R, bill, chain) { R.total += pay(R, bill); R.chain = Math.max(R.chain, chain); R.k++; const was = R.hp; R.hp = Math.min(R.max, R.hp + REPAIR + 15 * R.ups.patch); return R.hp - was }
+/* three cards, never one that is used up. Three of them can be taken for ever, so there are always three to choose from */
 export function offer(R) { return shuffle(UPS.filter(u => !u.max || R.ups[u.id] < u.max)).slice(0, 3) }
 export function take(R, id) { R.ups[id]++; if (id === 'plate') R.max += 25, R.hp = R.max }
 /* the upgrades as rules the buildings understand; no run, no upgrades. tough: every time round, each building has one more part to blow open */
-export function rules(RULE, R, n = 15) { const u = R ? R.ups : {}; RULE.zones = !!R; RULE.power = u.blast ? 2 : 1; RULE.wide = u.blast > 1; RULE.hot = u.fire > 0; RULE.heavy = u.fall > 0; RULE.tough = R ? round(R, n) : 0 }
+export function rules(RULE, R, n = 15) { const u = R ? R.ups : {}; RULE.zones = !!R; RULE.power = u.blast ? 2 : 1; RULE.wide = u.blast > 1; RULE.hot = u.fire > 0; RULE.heavy = u.fall || 0; RULE.scrap = u.scrap || 0; RULE.tough = R ? round(R, n) : 0 }

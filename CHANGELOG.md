@@ -26,7 +26,7 @@
 - The robot walks into every street out of the dust. Where a landmark stands it looks up at it first. When its armour is gone it sinks and its head drops.
 - A news flash before every new district tells the story so far (first draft of the words), over a helicopter picture of the street you just flattened. When the armour gives out, the results carry the last headline.
 - The view follows the sight softly, so a light gun jumping from side to side no longer throws the street about.
-- Two new upgrades: Quick Loader and Armour Plate. The best run is kept however it ends. The upgrade screen stamps the street as done.
+- Four new upgrades: Quick Loader, Armour Plate, Field Repairs and Flying Scrap, which sends every wrecked car and tank into the building behind it. There are always three to choose from, however long the run. The best run is kept however it ends. The upgrade screen stamps the street as done.
 - The street carries on past both ends of the picture. Glass and concrete fronts break open to concrete, brick ones to brick.
 - Officers and soldiers go round the vehicles on the road, and somebody new is always on the way.
 - Fixed: a slab of wall no longer hangs in the air after a stepped tower comes down.

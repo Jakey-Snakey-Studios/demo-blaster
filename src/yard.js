@@ -52,3 +52,5 @@ function smash(c, hits) { c.st = 2; shake(0.9); const seen = new Set(); snd3('bo
   c.g.updateMatrixWorld(true); const cut = (G, off, size) => { const p = new THREE.Group(), pos = V(), q = new THREE.Quaternion(), s = V(); G.matrixWorld.decompose(pos, q, s); const w = V(off.x, off.y, off.z).applyQuaternion(q).add(pos); S.add(p); p.add(G); G.position.set(-off.x, -off.y, -off.z); G.quaternion.identity(); G.scale.copy(s); p.position.copy(w); p.quaternion.copy(q); const b = toss(p, 0, size); b.v.set(c.dir * rnd(1, 3), rnd(-2, 1), rnd(4, 6.5)); b.w.set(rnd(0, 0.35), rnd(-0.15, 0.15), -c.dir * c.w * 0.5); return b };
   S.remove(c.g); c.body = [cut(c.M, V(0, 0, 0), [0.75, MASTH / 2, 0.75]), cut(c.T, V(6.6, 24.3, 0), [14.2, 1, 0.8])]; const [m, t] = c.body; c.M = m.g; c.T = t.g }
 export const dropAll = d => { for (const c of CR) drop(c, d) };
+/* a crane on its way over: the street is not finished yet */
+export const craning = () => CR.some(c => c.st === 1);

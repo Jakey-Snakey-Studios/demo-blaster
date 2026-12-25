@@ -50,13 +50,13 @@ const three = [
   /* the usual habit, cracking the big one first, loses: left alone it stops the chain, and then it goes the other way */
   street('e2', 'Backstop', 'noon', 3, [18e6, 9e6], 'A big building stops a chain once. Let it do its job before you shoot it.', [thin('j', 8, W, 0), thin('r', 7, GREY), thin('i', 9), B('g', 4, 6, W, { gap: 8 }), stay(thin('t', 7, OLIVE)), thin('c', 8), thin('p', 6)]),
   /* the only way through runs into the one to keep, which can take it, once */
-  street('e3', 'One Hit Only', 'sunset', 2, [15e6, 8e6], 'This one is big enough to take a hit. Just the one.', [chimney(12), thin('g', 8, W, 14), thin('r', 7, GREY), stay(B('d', 4, 7, W, { gap: 2 })), thin('i', 8), thin('j', 9)]),
+  street('e3', 'One Hit Only', 'sunset', 2, [15e6, 8e6], 'This one is big enough to take a hit. Just the one.', [chimney(12), thin('c', 8, W, 14), thin('g', 7), stay(B('r', 4, 6, W, { gap: 2 })), thin('i', 8), thin('j', 9)]),
   /* a short building may fall towards the one to keep, a smokestack may not */
-  street('e4', 'Short And Tall', 'morning', 3, [16e6, 8e6], 'A short building falls short. A smokestack does not.', [chimney(12), thin('c', 8, W, 14), thin('t', 5, OLIVE), stay(thin('a', 7, W, 12)), chimney(12, 12), B('p', 4, 5, WARM, { gap: 3 }), thin('j', 8)]),
+  street('e4', 'Short And Tall', 'morning', 3, [16e6, 8e6], 'A short building falls short. A smokestack does not.', [chimney(12), thin('c', 8, W, 14), thin('t', 5, OLIVE), stay(thin('r', 7, W, 12)), chimney(12, 12), B('p', 4, 5, WARM, { gap: 3 }), thin('j', 8)]),
   /* one paid shell, the rest while things fall, to both sides */
   street('e5', 'Both At Once', 'noon', 1, [38e6, 16e6], 'One shell. The rest are free while something is falling, so work both sides at once.', [thin('i', 8, W, 0), B('j', 4, 6, W, { gap: 2 }), thin('g', 8), stay(thin('t', 6)), thin('r', 8, GREY), B('d', 4, 6, W, { gap: 2 }), thin('a', 9)]),
   /* two to keep: the slim one behind a big neighbour on either side, the big one at the end of the long chain */
-  street('e6', 'Last Call', 'sunset', 4, [21e6, 11e6], 'Two to keep. The big one can take a hit, the slim one cannot.', [thin('i', 9, W, 0), B('g', 4, 6, W, { gap: 2 }), stay(thin('t', 6, OLIVE)), B('p', 4, 5, WARM, { gap: 2 }), chimney(10), thin('r', 7, GREY, 12), thin('j', 8), stay(B('d', 4, 7, W, { gap: 2 }))])];
+  street('e6', 'Last Call', 'sunset', 4, [21e6, 11e6], 'Two to keep. The big one can take a hit, the slim one cannot.', [thin('i', 9, W, 0), B('g', 4, 6, W, { gap: 2 }), stay(thin('t', 6, OLIVE)), B('d', 4, 5, W, { gap: 2 }), chimney(10), thin('r', 7, GREY, 12), thin('j', 8), stay(B('p', 4, 6, WARM, { gap: 2 }))])];
 CHAINS.push(...three);
 export const DRAFTS = []; /* streets that are solved but in no menu yet go here; the tests count them after the others */
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */

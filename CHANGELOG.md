@@ -13,6 +13,7 @@
 - Chain Reaction, area two: six new streets with the new fronts. Two water towers, three smokestacks and a nine-building finale.
 - New lighting: burning walls and rubble light up what is around them, and the glow is softer.
 - Controller: left stick aims, right trigger or A fires, Start pauses.
+- Loads about a quarter less: street props and furniture use pictures that fit their size on screen.
 
 ## 0.12.0 Rampage Run (in the works)
 - A new way to play, first on the title screen: the six streets back to back. Shells you save come with you, and every flat street brings a few more.

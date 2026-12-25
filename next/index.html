@@ -94,7 +94,7 @@ img{pointer-events:none;-webkit-user-drag:none}.st img{display:block;width:100%;
 /* the news between districts: the picture fills the screen, the words sit along the bottom */
 #news{justify-content:flex-end;gap:1rem;cursor:pointer}#news::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#120e0bf5 6%,#120e0bc8 30%,#120e0b00 64%)}#nimg,#nshot{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}#news>#nimg,#news>#nshot{animation:drift 8s ease-out both}#nimg[hidden],#nshot[hidden]{display:none}@keyframes drift{from{transform:scale(1.07)}to{transform:none}}#nt{font:400 1.7rem/1 Slab;color:#171310;background:#ffc21a;padding:.75rem 1.1rem .7rem}#news h2{font-size:5.6rem;margin:.4rem 0 0;max-width:80rem;text-wrap:balance}#ns{font-size:2.1rem;color:var(--bone);margin-bottom:.8rem}body.wait #news .go{opacity:.4}
 #rn,.stats{display:flex;gap:3.4rem}#rn div,.stats div{font-weight:800;font-size:3.1rem;line-height:1.1;font-variant-numeric:tabular-nums}#rn span,.stats span{display:block;font-weight:600;font-size:1.35rem;color:var(--dust)}
-#rb{font-size:1.5rem}#rb.new{color:#ffb37f;font-weight:800}
+#rq{font-size:1.9rem;color:var(--bone);margin:0;text-align:center}#rq:empty{display:none}#rq b{display:block;font:400 2.6rem/1.15 Slab;color:#ffc21a;margin-bottom:.3rem}#rb{font-size:1.5rem}#rb.new{color:#ffb37f;font-weight:800}
 
 .opt{display:grid;grid-template-columns:13rem auto;align-items:center;gap:1rem 1.6rem}.opt>span{font-weight:800;font-size:1.6rem}
 .vol{display:flex;align-items:center;gap:.7rem}.vol .b{width:max(3.6rem,46px);padding:0;font-size:2.2rem}.vol u{display:flex;gap:.3rem;text-decoration:none}.vol u i{width:1.15rem;height:2rem;background:#f2ece12e}.vol u i.on{background:var(--fire)}
@@ -140,7 +140,7 @@ img{pointer-events:none;-webkit-user-drag:none}.st img{display:block;width:100%;
 
 <div class="panel" id="pause" hidden><h2>Paused</h2><div class="col"><button class="b go" id="resume" data-first>Resume</button><button class="b" id="restart">Start Over</button><button class="b" data-open="set">Settings</button><button class="b quit">Quit To Title</button></div></div>
 
-<div class="panel" id="done" hidden><h2 id="rt"></h2><div id="rs"></div><div id="rn"></div><p id="rb"></p><div class="row"><button class="b go" id="next" data-first>Next Job</button><button class="b" id="again">Play Again</button><button class="b" id="all">All Jobs</button><button class="b quit">Quit To Title</button></div></div>
+<div class="panel" id="done" hidden><h2 id="rt"></h2><p id="rq"></p><div id="rs"></div><div id="rn"></div><p id="rb"></p><div class="row"><button class="b go" id="next" data-first>Next Job</button><button class="b" id="again">Play Again</button><button class="b" id="all">All Jobs</button><button class="b quit">Quit To Title</button></div></div>
 
 <div class="panel" id="set" hidden><h2>Settings</h2><div class="opt">
   <span>Sound</span><div class="vol" data-k="snd"><button class="b" aria-label="Sound Down">−</button><u></u><button class="b" aria-label="Sound Up">+</button></div>

@@ -52,13 +52,13 @@ export const DRAFTS = [
   street('e6', 'Last Call', 'sunset', 5, [95e6, 45e6], 'Ten buildings, four in the way. The longest chain in the city.', [thin('i', 9, W, 0), B('g', 4, 6, W, { gap: 1.5 }), thin('j', 8, W, 1.5), thin('r', 8, GREY, 1.5), B('d', 4, 7, W, { gap: 1.5 }), chimney(12, 1.5), thin('g', 8, W, 1.5), B('p', 4, 5, WARM, { gap: 1.5 }), thin('t', 7, OLIVE, 1.5), thin('i', 7, W, 1.5)], { shift: -1.2 })];
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
 const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
-/* news: the headline and the line under it, shown before the first street of a district. DRAFT wording, for the story "Wrong Address" (a demolition worker sent to the wrong planet): Jacob picks the story and the words */
+/* news: the headline and the line under it, shown before the first street of a district. end: the same for a run that ends there. DRAFT wording, for the story "Wrong Address" (a demolition worker sent to the wrong planet): Jacob picks the story and the words */
 export const DISTRICTS = [
-  { name: 'Suburbs', news: ['Giant Robot Lands In Suburbs', 'It says it is here about the demolition.'] },
-  { name: 'Old Town', news: ['Nobody Ordered A Demolition', 'City Hall is still looking for the paperwork.'] },
-  { name: 'Docks', news: ['Robot Asks For A Signature', 'Nobody stayed long enough to sign.'] },
-  { name: 'Downtown', news: ['Mayor Will Sign Anything', 'The robot cannot read the handwriting.'] },
-  { name: 'Army Base', news: ['Army Sends A Complaint', 'It is being delivered by tank.'] }];
+  { name: 'Suburbs', news: ['Giant Robot Lands In Suburbs', 'It says it is here about the demolition.'], end: ['Robot Shuts Down On Front Lawn', 'The neighbours ask who will collect it.'] },
+  { name: 'Old Town', news: ['Nobody Ordered A Demolition', 'City Hall is still looking for the paperwork.'], end: ['Robot Shuts Down In Old Town', 'City Hall has no form for this.'] },
+  { name: 'Docks', news: ['Robot Asks For A Signature', 'Nobody stayed long enough to sign.'], end: ['Robot Shuts Down At The Docks', 'It never did get that signature.'] },
+  { name: 'Downtown', news: ['Mayor Will Sign Anything', 'The robot cannot read the handwriting.'], end: ['Robot Shuts Down Downtown', 'It gets a parking ticket.'] },
+  { name: 'Army Base', news: ['Army Sends A Complaint', 'It is being delivered by tank.'], end: ['Robot Shuts Down At Army Base', 'The army marks it Return To Sender.'] }];
 /* the second time round, and every time after that */
 export const LAPS = [['Wrong Planet, Robot Admits', 'It would like to finish the job anyway.'], ['Robot Starts Another Shift', 'Builders promise tougher walls.']];
 export const RAMPS = [

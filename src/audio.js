@@ -23,7 +23,7 @@ export function snd3(n, x, y, z, { vol = 1, rate = 1, ref = 60, drift = 0.14, at
 /* menu clicks and warnings: flat, not placed in the street */
 export function ui(n, vol = 1) { if (!begun || !BUF[n] || ctx.state !== 'running') return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF[n]; g.gain.value = vol; s.connect(g).connect(out); s.start() }
 export const started = () => begun;
-/* a sound that runs on until it is set to 0. Asked for before the first click, it starts with that click */
-const LOOPS = {}, LATER = {};
-export function loop(n, vol) { if (!begun) { LATER[n] = vol; return } if (!BUF[n]) return; let l = LOOPS[n]; if (!l) { if (!vol) return; l = LOOPS[n] = { g: ctx.createGain() }; l.g.gain.value = 0; l.g.connect(out); const s = ctx.createBufferSource(); s.buffer = BUF[n]; s.loop = true; s.connect(l.g); s.start() } l.g.gain.setTargetAtTime(vol, ctx.currentTime, vol ? 0.09 : 0.05) }
+/* a sound that runs on until it is set to 0. Asked for before the first click, it starts with that click. SEAM: the stretch of a recording that goes round without a join, in seconds; there is a little more of the same on both sides of it, because an mp3 never starts exactly at its start */
+const LOOPS = {}, LATER = {}, SEAM = { ambrain: [0.3, 18.59] };
+export function loop(n, vol) { if (!begun) { LATER[n] = vol; return } if (!BUF[n]) return; let l = LOOPS[n]; if (!l) { if (!vol) return; l = LOOPS[n] = { g: ctx.createGain() }; l.g.gain.value = 0; l.g.connect(out); const s = ctx.createBufferSource(); s.buffer = BUF[n]; s.loop = true; if (SEAM[n]) [s.loopStart, s.loopEnd] = SEAM[n]; s.connect(l.g); s.start() } l.g.gain.setTargetAtTime(vol, ctx.currentTime, vol ? 0.09 : 0.05) }
 export const blastSound = (x, z, v) => snd3('blast' + (1 + (Math.random() * 4 | 0)), x, 5, z, { vol: v });

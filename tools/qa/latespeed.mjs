@@ -8,7 +8,7 @@ const ROOT = path.resolve(import.meta.dirname, '../..'), K = +(process.argv[2] |
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); fs.readFile(path.join(ROOT, u), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': M[path.extname(u)] || 'application/octet-stream' }); r.end(d) }) }).listen(0);
 await takeGpu(); const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-frame-rate-limit', '--disable-gpu-vsync'] }); setTimeout(() => { console.log('TIME LIMIT'); process.exit(5) }, 420000).unref();
 try {
-  const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.addInitScript(() => { window.__still = true; window.__paused = false;
+  const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.addInitScript(() => { window.__nofilm = window.__still = true; window.__paused = false;
     /* while resting the page ticks at 30 a second, so only the measured stretches run free */
     const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => window.__still ? setTimeout(() => f(performance.now()), 32) : r(f) });
   await pg.goto(`http://localhost:${srv.address().port}/next/index.html`); await pg.waitForFunction(() => window.__ready, null, { timeout: 60000 }); await pg.waitForTimeout(600);

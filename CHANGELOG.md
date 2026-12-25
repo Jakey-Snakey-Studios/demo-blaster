@@ -1,11 +1,12 @@
 # Changelog
 
 ## 0.19.0 Touchdown (in the works)
-- Rampage Run starts in the sky. The robot drops through the clouds towards the city and lands in the street so hard that the road breaks under its feet. The first time it is the long way, with something to read; after that a short one. The trigger skips it.
+- Rampage Run starts in the sky. The robot comes in glowing over a sea of clouds, drops through it towards the city and lands in the street so hard that the road breaks under its feet. The first time it is the long way, with something to read; after that a short one. Shoot to skip it.
 - With the last district flat it takes off again, up through the clouds, and then comes the news.
 - The first headline of a run is now a strip along the bottom after the landing, so there is no screen to click away before the first shot.
-- Storms: rain, wet asphalt, puddles that mirror the sky, and lightning behind the city with the thunder a moment later. The first trip through the city has one by day and one by night, every later one has them on other streets, and the sandbox has a Storm button.
+- Storms: rain, a wet road that mirrors the houses and lamps for as long as they stand, and lightning behind the city with the thunder a moment later. The first trip through the city has one by day and one by night, every later one has them on other streets, and the sandbox has a Storm button.
 - Every word of the story is in one file. There are two drafts to choose from.
+- The slow view of the last building coming down no longer starts while a vault or a power unit lies open and can still be taken.
 - Settings: Collapse Camera is now called Film Camera. It switches the landing and the take-off too.
 
 ## 0.18.0 Bumper To Bumper (in the works)

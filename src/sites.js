@@ -5,9 +5,9 @@ const W = 0xffffff, GREY = 0xc4bdb8, COOL = 0xc3ccd2, WARM = 0xe8d6cc, OLIVE = 0
 export const LIGHT = { morning: { name: 'Morning', sun: [0xffc892, 4.4, -62, 36, 25], sky: 0.9 }, noon: { name: 'Midday', sun: [0xffeedb, 4.3, 48, 48, 38], sky: 3.6 }, sunset: { name: 'Sunset', sun: [0xffa566, 4.8, -58, 24, 30], sky: 0.5 },
   /* night: the sun is the moon. bg and env: how bright the sky is and how much light it gives. sky: which part of it is behind the street, skyLight: which part lights it (the blue one). air: what dust and smoke are multiplied by. glow: how many windows are lit */
   night: { name: 'Night', sun: [0xa9c2ff, 1.9, -40, 46, 34], sky: 5, skyLight: 2.2, night: 1, bg: 0.42, env: 0.78, fog: 0x1b2536, air: [0.38, 0.42, 0.54], glow: 0.42 },
-  /* rain: how hard it comes down (rain.js). over: clouds from end to end. drops: the colour of the rain in this light */
-  storm: { name: 'Storm', sun: [0xc6d3e0, 1.25, -44, 58, 36], sky: 4.6, over: 1, rain: 1, bg: 0.4, env: 0.92, fog: 0x7b848c, air: [0.6, 0.64, 0.7], glow: 0.3, drops: [0.6, 0.68, 0.76] },
-  stormnight: { name: 'Night Storm', sun: [0xa9c2ff, 1.35, -40, 46, 34], sky: 5, skyLight: 2.2, night: 1, rain: 1, bg: 0.3, env: 0.68, fog: 0x18202e, air: [0.34, 0.38, 0.5], glow: 0.5, drops: [0.3, 0.37, 0.48] } };
+  /* rain: how hard it comes down (rain.js). over: clouds from end to end. drops: the colour of the rain in this light. near, far: how far one can see through it (60 and 260 on a dry day) */
+  storm: { name: 'Storm', sun: [0xc6d3e0, 1.25, -44, 58, 36], sky: 4.6, over: 1, rain: 1, bg: 0.36, env: 0.86, fog: 0x78828b, near: 46, far: 190, air: [0.6, 0.64, 0.7], glow: 0.34, drops: [0.62, 0.7, 0.78] },
+  stormnight: { name: 'Night Storm', sun: [0xa9c2ff, 1.35, -40, 46, 34], sky: 4.6, over: 1, night: 1, rain: 1, bg: 0.085, env: 0.3, fog: 0x1a212d, near: 46, far: 200, air: [0.34, 0.38, 0.5], glow: 0.5, drops: [0.36, 0.43, 0.54] } };
 /* a run that goes round again meets other weather: every lap moves each street one step along this ring */
 const RING = ['noon', 'storm', 'morning', 'sunset', 'night', 'stormnight'];
 export const lapLight = (light, lap) => lap ? RING[(RING.indexOf(light) + lap) % RING.length] : light;

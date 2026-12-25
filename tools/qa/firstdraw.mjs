@@ -5,7 +5,7 @@ const ROOT = path.resolve(import.meta.dirname, '../..'), M = { '.html': 'text/ht
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); fs.readFile(path.join(ROOT, u), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': M[path.extname(u)] || 'application/octet-stream' }); r.end(d) }) }).listen(0);
 await takeGpu(); const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] }); setTimeout(() => { console.log('TIME LIMIT'); process.exit(5) }, 240000).unref();
 try {
-  const pg = await br.newPage({ viewport: { width: 1280, height: 720 } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.addInitScript(() => { window.__still = true });
+  const pg = await br.newPage({ viewport: { width: 1280, height: 720 } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.addInitScript(() => { window.__nofilm = window.__still = true });
   await pg.goto(`http://localhost:${srv.address().port}/next/index.html`); await pg.waitForFunction(() => window.__ready, null, { timeout: 60000 }); await pg.waitForTimeout(500); await pg.evaluate(() => { window.__paused = true });
   const N = await pg.evaluate(() => ({ jobs: __cd.JOBS.length, chains: __cd.CHAINS.length, ramps: __cd.RAMPS.length, ramp0: __cd.RAMP0 })), range = (a, n) => Array.from({ length: n }, (_, i) => a + i), order = [...range(N.ramp0, N.ramps), ...range(N.jobs, N.chains), ...range(0, N.jobs)];
   const one = n => pg.evaluate(n => { const { R, comp, S } = __cd, g = R.getContext(), px = new Uint8Array(4), P = () => R.info.programs, was = new Set(P()), tex = R.info.memory.textures, geo = R.info.memory.geometries;

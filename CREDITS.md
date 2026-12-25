@@ -18,3 +18,5 @@
 - "Construction Site Asset Pack" by vmatthew, CC BY 4.0: https://sketchfab.com/3d-models/a6cccf5af6514f2f9289beeead38fe1b (reduced)
 - "Generic Water Tower [Free Asset Pack]" by LunarEclips3, CC BY 4.0: https://sketchfab.com/3d-models/2a3963db4c1a41b2be7efccccdb0e597 (one tower, legs and tank split)
 - Fire, smoke and dust: Unity Labs VFX flipbooks, CC0 (through the studio's shared effects).
+- Firelight patch: "Light Masks" by Kenney, CC0: https://kenney.nl/assets/light-masks
+- Blue noise tile: Christoph Peters, CC0.

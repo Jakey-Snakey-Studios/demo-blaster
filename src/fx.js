@@ -2,7 +2,7 @@
 // Effects, all batched: billboard sprite sheets, tracers and sparks, ground decals, blob shadows, debris.
 // Each batch is one draw call however many are alive.
 import { NIGHT, STAGE } from './stage.js';
-import { THREE, S, cam, TOUCH, LITE, rnd, fxTex, glowTex, shake, hitStop, CLOCK, FR } from './core.js';
+import { THREE, S, cam, TOUCH, LITE, rnd, fxTex, glowTex, haloTex, shake, hitStop, CLOCK, FR } from './core.js';
 import { blastSound, snd3 } from './audio.js';
 import { scraps } from './debris.js';
 import { createFx } from '../lib/jss-fx.js';
@@ -174,7 +174,7 @@ export function initFX(R) { let ready;
   FX.smoke = sheet('assets/fx/smoke.png', 3, 3, false, LITE ? 300 : 520);
   FX.puff = sheet('assets/fx/puff.png', 3, 3, false, LITE ? 420 : 700); }
   FX.flashS = sheet('assets/fx/flash.png', 3, 3, true, 80);
-  FX.glow = new Sheet(glowTex, 1, 1, true, 400);
+  FX.glow = new Sheet(haloTex, 1, 1, true, 400);
   FX.lines = new Lines(LITE ? 260 : 420);
   FX.beams = new Lines(220);
   FX.ebolts = new Lines(220, false);

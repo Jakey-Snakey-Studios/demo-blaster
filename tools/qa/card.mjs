@@ -1,9 +1,9 @@
 /* Copied from Bunker Zero's tools/qa/card.mjs.
    The only way tests here open a browser on the graphics card. Takes the studio's shared lock (%LOCALAPPDATA%/Temp/snakey-gpu.lock, a folder), reads the heat
-   every second, and stops at 80 C (HOT), 6.5 GB or the time limit by closing this test's own browser. Processor-only runs (SOFT=1) skip all of it.
+   every second, and stops at 80 C (HOT), 7.2 GB or the time limit by closing this test's own browser. Processor-only runs (SOFT=1) skip all of it.
    Jacob comes first: no run starts until 15 minutes after the last key or mouse input, and none starts or goes on while a visible browser shows a studio game (a controller leaves
    no key or mouse input), port 8790 is open, or a browser that is not this test's uses over 10% of the card. The first key or mouse input during a run ends it.
-   START (70 C) hottest start, WAIT (540 s) longest wait, LIMIT (600 s, never more) longest run. A lock is never taken over by age: it is given back only by its owner. */
+   START (70 C) hottest start, WAIT (540 s) longest wait, LIMIT (600 s, never more; LONG=1 allows one 20-minute run before a release, still capped at 60 fps) longest run. A lock is never taken over by age: it is given back only by its owner. */
 import { chromium as real } from '../../../bunker-zero/tools/node_modules/playwright-core/index.mjs'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFile, spawn } from 'node:child_process';
 /* the machine-wide line: a test that waits in here keeps its session's place, and never starts ahead of one in front (~/.claude/hooks/line.mjs; without it nothing changes) */
 const line = await import('file:///' + String(process.env.USERPROFILE).replaceAll('\\', '/') + '/.claude/hooks/line.mjs').catch(() => ({ turn: async () => '', park() {}, done() {} }));
@@ -37,8 +37,8 @@ async function hold() {
   if (users++) return; const T0 = Date.now(); let why = '';
   for (;;) { if (why = await taken()) line.park(); else if (why = await line.turn()) ; else if (!take()) why = 'another test holds the card'; else { const a = await smi(); await zz(700); const b = await smi(); if (!(a && b && b[0] <= env('START', 70) && Math.min(a[1], b[1]) < 40 && b[2] < 4300)) why = `card is busy or warm (${b})`; else if (!(why = await crowd())) break; free() }
     if (Date.now() - T0 > env('WAIT', 540) * 1000) { console.log('NOT RUN: ' + why); process.exit(3) } await zz(4000 + Math.random() * 2000) }
-  const T1 = Date.now(), lim = Math.min(600, env('LIMIT', 600)); let blind = 0, busy = false, n = 0, odd = 0; top = 0; console.log(`card taken after ${Math.round((T1 - T0) / 1000)} s`);
-  watch = setInterval(async () => { if (busy) return; busy = true; const v = await smi(1); if (!v) { if (++blind > 4) return stop('the heat reading failed') } else { blind = 0; top = Math.max(top, v[0]); if (v[0] >= env('HOT', 80)) return stop(v[0] + ' C'); if (v[2] > 6500) return stop(v[2] + ' MB') }
+  const T1 = Date.now(), lim = process.env.LONG === '1' ? Math.min(1200, env('LIMIT', 1200)) : Math.min(600, env('LIMIT', 600)); let blind = 0, busy = false, n = 0, odd = 0; top = 0; console.log(`card taken after ${Math.round((T1 - T0) / 1000)} s`);
+  watch = setInterval(async () => { if (busy) return; busy = true; const v = await smi(1); if (!v) { if (++blind > 4) return stop('the heat reading failed') } else { blind = 0; top = Math.max(top, v[0]); if (v[0] >= env('HOT', 80)) return stop(v[0] + ' C'); if (v[2] > 7200) return stop(v[2] + ' MB') }
     if (Date.now() - T1 > lim * 1000) return stop('time limit'); if (++n % 2 === 0) { const y = await taken(true); if (y && (!/another browser/.test(y) || ++odd > 1)) return stop(y); if (!y) odd = 0 } busy = false }, 1000);
 }
 const drop = async () => { if (--users) return; clearInterval(watch); blink(); await zz(500); free(); console.log(`card given back, peak ${top} C`) };

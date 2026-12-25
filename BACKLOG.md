@@ -15,7 +15,7 @@ PC first: 1920x1080, mouse and light gun, 100+ fps.
 - [ ] More play modes and scenarios (Jacob: "we can get more creative as we go")
 - [ ] More building types: church, warehouse with a big door, bridge (smokestack done in 0.6.0); street trees (the Poly Haven tree is far too heavy, find a lighter one)
 - [x] Streets were short: now three blocks each (0.2.0)
-- [ ] Trace the slow frames (60 to 110 ms; up to 715 ms in one pass on 23 Dec, maybe a busy machine) on an idle laptop
+- [ ] Trace the slow frames: 20 to 33 ms, single ones, while buildings come down (0.19.0 at full speed, 1080p, 25 Dec 2026; it was 60 to 110 ms on 23 Dec). About 120 fps on a burning storm street, 98 to 110 while the whole row falls
 - [x] More building types: towers and factories (0.3.0)
 - [x] Own font pair (0.5.0)
 - [x] Menu, HUD, settings and results pass (0.5.0)

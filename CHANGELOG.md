@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 Slow Burn (in the works)
+- Chain Reaction, area four: six streets where fire is a tool. A shell above the ground floors sets a building alight. Any push takes it along from then on, and seven seconds later it drops straight down and touches nobody.
+- The label over a building says what a shell up there would do, and Burning while the clock runs. Shells are free while it comes down.
+
 ## 0.14.0 Leave That One (in the works)
 - Chain Reaction, area three: six streets where a building has to stay standing. Each one asks for something else: push away from it, let a big building stop the chain, let it take one hit, use what is short and what is tall.
 - New there: crack a big building as often on its left as on its right and it drops straight down. It touches nobody and pays three times. The finale is The Tall One, thirteen floors between two homes.

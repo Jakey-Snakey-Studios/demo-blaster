@@ -54,7 +54,7 @@ const three = [
   /* a short building may fall towards the one to keep, a smokestack may not */
   street('e4', 'Short And Tall', 'morning', 3, [16e6, 8e6], 'A short building falls short. A smokestack does not.', [chimney(12), thin('c', 8, W, 14), thin('t', 5, OLIVE), stay(thin('r', 7, W, 12)), chimney(12, 12), B('p', 4, 5, WARM, { gap: 3 }), thin('j', 8)]),
   /* no room on either side: once from the left, once from the right */
-  street('e5', 'Straight Down', 'noon', 4, [9e6, 5e6], 'Crack a big one once on each side and it drops straight down.', [thin('i', 9, W, 0), thin('g', 8), stay(thin('t', 6)), B('d', 4, 7, W, { gap: 2 }), stay(thin('r', 6, GREY)), thin('j', 8), thin('c', 9)]),
+  street('e5', 'Straight Down', 'noon', 4, [18e6, 9e6], 'Crack a big one once on each side and it drops straight down.', [thin('i', 9, W, 0), thin('g', 8), stay(thin('t', 6)), B('d', 4, 7, W, { gap: 2 }), stay(thin('r', 6, GREY)), thin('j', 8), thin('c', 9)]),
   /* the biggest one of all between two homes: four shells, two from each side */
   street('e6', 'The Tall One', 'sunset', 7, [32e6, 15e6], 'Four cracks, two on each side. One too many on either side and it takes a home with it.', [thin('c', 9, W, 0), B('g', 4, 5, W, { gap: 2 }), stay(thin('t', 6, OLIVE)), B('i', 9, [7, 13, 7], W, { gap: 2, need: 4 }), stay(thin('r', 6)), thin('j', 8), chimney(12)])];
 /* streets that are solved but in no menu yet; the tests count them after the others */

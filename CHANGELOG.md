@@ -2,10 +2,11 @@
 
 ## 0.13.0 They Shoot Back (in the works)
 - Rampage Run is now a trip through the city: five districts of three streets each, the last with a landmark. Fifteen new streets and three new building fronts.
-- A building is a grid of parts, and most of them have to be blown open before it goes. Shooting only the ground floor never brings one down. The label over it says how many hits are left.
+- A building is a grid of parts, and most of them have to be blown open before it goes. Shooting only the ground floor takes more than twice as many shells. The label over it says how many hits are left.
 - How it goes depends on where you hit it: evenly and it drops straight down, on one side and it topples, through the middle and the top comes down on the rest.
 - Shells never run out. Police cars, officers, soldiers, rooftop gunners, helicopters and tanks shoot back, and a shell, a blast or a falling building wrecks them. The run is over when the robot's armour is gone.
-- Two new upgrades: Quick Loader and Armour Plate.
+- A news flash before every new district tells the story so far (first draft of the words).
+- Two new upgrades: Quick Loader and Armour Plate. The best run is kept however it ends.
 - Chain Reaction, area two: six new streets with the new fronts. Two water towers, three smokestacks and a nine-building finale.
 - New lighting: burning walls and rubble light up what is around them, and the glow is softer.
 - Controller: left stick aims, right trigger or A fires, Start pauses.

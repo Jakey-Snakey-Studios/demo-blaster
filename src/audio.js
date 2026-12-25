@@ -14,14 +14,16 @@ export function volume(snd, m) { VOL.snd = snd; VOL.mus = m; if (out) out.gain.v
 export function music(on) { musOn = on; if (!begun) return; if (!mus) { mus = { g: ctx.createGain() }; mus.g.gain.value = 0; mus.g.connect(ctx.destination); const s = ctx.createBufferSource(); s.buffer = MUS; s.loop = true; s.connect(mus.g); s.start() } mus.g.gain.setTargetAtTime((on ? 0.34 : 0.1) * VOL.mus, ctx.currentTime, 0.4) }
 export const hush = on => { if (begun) on ? ctx.suspend() : ctx.resume() };
 document.addEventListener('visibilitychange', () => { if (begun) document.hidden ? ctx.suspend() : (window.__paused || ctx.resume()) });
-export function snd3(n, x, y, z, { vol = 1, rate = 1, ref = 60, drift = 0.14 } = {}) {
+/* at: seconds into the recording to start from. Returns the sound's volume, for the few that have to be stopped early with fade() */
+export const fade = (g, t = 0.15) => { g?.gain.setTargetAtTime(0, ctx.currentTime, t) };
+export function snd3(n, x, y, z, { vol = 1, rate = 1, ref = 60, drift = 0.14, at = 0 } = {}) {
   if (!begun || !BUF[n] || ctx.currentTime - (LAST[n] || -1) < 0.05) return; LAST[n] = ctx.currentTime;
   const d = Math.hypot(x - cam.position.x, y - cam.position.y, z - cam.position.z), s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
-  s.buffer = BUF[n]; s.playbackRate.value = rate * (1 + (Math.random() - 0.5) * drift); g.gain.value = vol * ref / (ref + d); p.pan.value = Math.max(-0.8, Math.min(0.8, (x - cam.position.x) / 45)); s.connect(g).connect(p).connect(out); s.start() }
+  s.buffer = BUF[n]; s.playbackRate.value = rate * (1 + (Math.random() - 0.5) * drift); g.gain.value = vol * ref / (ref + d); p.pan.value = Math.max(-0.8, Math.min(0.8, (x - cam.position.x) / 45)); s.connect(g).connect(p).connect(out); s.start(0, at); return g }
 /* menu clicks and warnings: flat, not placed in the street */
 export function ui(n, vol = 1) { if (!begun || !BUF[n] || ctx.state !== 'running') return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF[n]; g.gain.value = vol; s.connect(g).connect(out); s.start() }
 export const started = () => begun;
 /* a sound that runs on until it is set to 0 */
 const LOOPS = {};
-export function loop(n, vol, fade = 0.05) { if (!begun || !BUF[n]) return; let l = LOOPS[n]; if (!l) { if (!vol) return; l = LOOPS[n] = { g: ctx.createGain() }; l.g.gain.value = 0; l.g.connect(out); const s = ctx.createBufferSource(); s.buffer = BUF[n]; s.loop = true; s.connect(l.g); s.start() } l.g.gain.setTargetAtTime(vol, ctx.currentTime, vol ? 0.09 : fade) }
+export function loop(n, vol) { if (!begun || !BUF[n]) return; let l = LOOPS[n]; if (!l) { if (!vol) return; l = LOOPS[n] = { g: ctx.createGain() }; l.g.gain.value = 0; l.g.connect(out); const s = ctx.createBufferSource(); s.buffer = BUF[n]; s.loop = true; s.connect(l.g); s.start() } l.g.gain.setTargetAtTime(vol, ctx.currentTime, vol ? 0.09 : 0.05) }
 export const blastSound = (x, z, v) => snd3('blast' + (1 + (Math.random() * 4 | 0)), x, 5, z, { vol: v });

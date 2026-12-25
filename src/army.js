@@ -4,7 +4,7 @@
 import { THREE, S, cam, rnd, shake, CLOCK, FR } from './core.js';
 import { clone as copyBody } from '../lib/jsm/utils/SkeletonUtils.js';
 import { FX, FXS, later, sparks, bolt, bigBlast, explosion } from './fx.js';
-import { snd3, loop } from './audio.js';
+import { snd3, loop, fade } from './audio.js';
 import { BLD } from './building.js';
 import { groundY } from './ground.js';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
@@ -19,7 +19,7 @@ export const FORCE = [
   { car: 1, officer: 2, roof: 2, soldier: 4, heli: 1, tank: 0, gap: 5 },
   { car: 1, officer: 2, roof: 3, soldier: 4, heli: 1, tank: 1, gap: 4.6 },
   { car: 0, officer: 0, roof: 3, soldier: 6, heli: 1, tank: 2, gap: 4 }];
-const FRONT = 13; /* nobody walks further out than this: the picture ends a little beyond */
+const FRONT = 12; /* nobody walks further out than this: the picture ends a little beyond */
 export const PAY = { person: 1e5, car: 5e5, tank: 3e6, heli: 4e6 };
 /* on: units are coming. hurt(n, x): the robot is hit. paid(kind, x, y, z): something was wrecked */
 export const ARMY = { on: false, level: 0, lap: 0, t: 0, next: 0, n: 0, wrecked: 0, hurt() { }, paid() { }, warn() { }, car: null, cars: null, playing: () => true };
@@ -56,21 +56,24 @@ const facing = (g, x, z, k) => { const a = Math.atan2(x - g.position.x, z - g.po
 /* ---- coming in ---- */
 function person(kind, x, y, z, tx, tz, on = null) { const P = FREE[kind].pop(); if (!P) return null; P.dodge = null; P.g.visible = true; P.g.position.set(x, y, z); P.g.rotation.set(0, 0, 0); P.melt.value = 0; P.v.set(0, 0, 0); P.on = on; P.tx = tx; P.tz = tz; P.t = 0; P.cd = rnd(0.8, 1.8); P.shots = 0; P.st = on ? 'aim' : 'run'; act(P, on ? P.K.aim : P.K.run, 0); P.mix.update(rnd(0, 1)); if (!on) facing(P.g, tx, tz, 1); return P }
 const alive = k => PEOPLE.filter(P => P.kind === k && !P.on && (P.st === 'run' || P.st === 'aim')).length, roofs = () => PEOPLE.filter(P => P.on && P.st === 'aim').length, rolling = k => CARS2.filter(u => u.kind === k && !u.c.dead).length;
+/* how far to the side something on the road can stand and still be well inside the picture */
+const wide = () => Math.min(19, (cam.position.z - 12) * Math.tan(cam.fov * Math.PI / 360) * Math.min(cam.aspect, 16 / 9) * 0.84);
 /* somewhere nobody is standing */
 const spot = (r = 20) => { for (let i = 0; i < 8; i++) { const x = rnd(-r, r); if (!PEOPLE.some(P => P.st !== 'off' && Math.abs(P.tx - x) < 2) && !CARS2.some(u => !u.gone && Math.abs(u.tx - x) < 5)) return x } return rnd(-r, r) };
 /* nothing parked, burnt out or still driving in between that side of the street and tx */
 const clear = (s, tx, z) => !CARS2.some(u => Math.abs(u.c.g.position.z - z) < 3.2 && Math.max(u.c.g.position.x * s, u.tx * s) > tx * s - 6);
 /* people on the road get out of the way of whatever is driving in */
 function dodge(u) { const p = u.c.g.position; for (const P of PEOPLE) { if (P.on || P.dodge === u || P.st !== 'aim' && P.st !== 'run') continue; const q = P.g.position, a = (p.x - q.x) * u.s; if (a < -2 || a > 5 + u.v * 0.6 || (q.x - u.tx) * u.s < -4 || Math.abs(q.z - p.z) > 2.6) continue; let e = q.z >= p.z ? 1 : -1; if (p.z + e * 3 > FRONT + 0.6) e = -1; P.dodge = u; P.tx = q.x + rnd(-0.6, 0.6); P.tz = p.z + e * 3; P.st = 'run'; P.t = 0; act(P, P.K.run, 0.1) } }
-function drive(kind) { const tank = kind === 'tank', z = tank ? 13 : rnd(10.8, 12.2), tx = spot(tank ? 15 : 19); let s = Math.random() < 0.5 ? -1 : 1; if (!clear(s, tx, z)) s = -s; if (!clear(s, tx, z)) return false; const g = ARMY.make(KIT[tank ? 'tank' : 'police'], tank ? 6.4 : 5.3); g.position.set(s * 46, 0, z); g.rotation.y = s > 0 ? Math.PI : 0;
+function drive(kind) { const tank = kind === 'tank', z = tank ? 12.2 : rnd(10, 11.4), tx = spot(Math.min(tank ? 15 : 19, wide() - 2)); let s = Math.random() < 0.5 ? -1 : 1; if (!clear(s, tx, z)) s = -s; if (!clear(s, tx, z)) return false; const g = ARMY.make(KIT[tank ? 'tank' : 'police'], tank ? 6.4 : 5.3); g.position.set(s * 46, 0, z); g.rotation.y = s > 0 ? Math.PI : 0;
   const c = { g, dead: false, r: tank ? 2.7 : 2.3, b: tank ? 4 : 3.2, k: tank ? 1.5 : 1.05, size: tank ? [3.1, 1.2, 1.7] : [2.5, 0.8, 1], bus: tank ? 1 : 0, hp: tank ? 2 + Math.min(1, ARMY.lap) : 1, army: 1 }, u = { kind, c, tx, z, s, v: tank ? 8 : 20, st: 'in', t: 0, cd: tank ? 1.2 : 0 }; ARMY.cars.push(c); CARS2.push(u);
-  if (tank && !SAY.tank) SAY.tank = 1, ARMY.warn('Tank'); return true }
+  /* the siren starts just before its loudest part, and stops when the car has parked or is gone */
+  if (!tank) u.snd = snd3('siren', s * 24, 2, z, { vol: 0.5, drift: 0.05, at: 2.4 }); else if (!SAY.tank) SAY.tank = 1, ARMY.warn('Tank'); return true }
 function climb() { const L = BLD.filter(b => !b.down && !b.going && !b.out && b.kind !== 'tower' && b.kind !== 'stack' && b.secs.every(c => c.cut > 90) && !PEOPLE.some(P => P.on === b && P.st === 'aim')); if (!L.length) return false; const b = L[Math.random() * L.length | 0], i = Math.random() * b.nx | 0, c = b.secs.find(c => i >= c.a && i < c.a + c.n), y = 0.2 + c.fl * 3; return !!person(Math.random() < 0.5 && ARMY.level > 1 ? 'soldier' : 'officer', b.x + 1.5 + i * 3, y, b.z - 0.75, 0, 0, b) }
 function fly() { const s = Math.random() < 0.5 ? -1 : 1, g = KIT.heli.clone(); g.scale.setScalar(0.72); g.position.set(s * 50, 24, 6); g.rotation.y = -s * Math.PI / 2; S.add(g); HELI.push({ g, a: g.getObjectByName('spinMain'), b: g.getObjectByName('spinTail'), s, t: 0, st: 'in', cd: 3, n: 0, tx: rnd(-12, 12), y: rnd(15, 19), v: V(), hp: 1 }); if (!SAY.heli) SAY.heli = 1, ARMY.warn('Helicopter') }
 /* who comes next: whatever there is room for, the dangerous ones a little less often */
 function send() { const F = FORCE[ARMY.level], up = Math.min(2, ARMY.lap), L = []; if (rolling('car') < F.car + (F.car ? up : 0) && alive('officer') < F.officer + up * 2 && FREE.officer.length > 1) L.push('car', 'car'); if (alive('soldier') < F.soldier + (F.soldier ? up : 0) && FREE.soldier.length > 1) L.push('soldier', 'soldier'); if (roofs() < F.roof) L.push('roof'); if (HELI.filter(h => h.st !== 'down').length < F.heli + (F.heli && up > 1 ? 1 : 0)) L.push('heli'); if (rolling('tank') < F.tank) L.push('tank');
   /* a road that is blocked, or no roof to climb: something else comes instead */
-  while (L.length) { const k = L[Math.random() * L.length | 0]; let ok = true; if (k === 'car' || k === 'tank') ok = drive(k); else if (k === 'heli') fly(); else if (k === 'roof') ok = climb(); else { const s = Math.random() < 0.5 ? -1 : 1; for (let i = 0; i < 2; i++) { const x = spot(18); person('soldier', s * (38 + i * 2.5), 0, rnd(8.6, 12.5), x, rnd(9, 12)) } } if (ok !== false) return; for (let i = L.length - 1; i >= 0; i--) if (L[i] === k) L.splice(i, 1) } }
+  while (L.length) { const k = L[Math.random() * L.length | 0]; let ok = true; if (k === 'car' || k === 'tank') ok = drive(k); else if (k === 'heli') fly(); else if (k === 'roof') ok = climb(); else { const s = Math.random() < 0.5 ? -1 : 1; for (let i = 0; i < 2; i++) { const x = spot(wide()); person('soldier', s * (38 + i * 2.5), 0, rnd(8.6, 11.5), x, rnd(8.8, 11.2)) } } if (ok !== false) return; for (let i = L.length - 1; i >= 0; i--) if (L[i] === k) L.splice(i, 1) } }
 
 /* ---- shooting at the robot ---- */
 const EYE = V(), atRobot = (spread = 2.4) => { cam.getWorldPosition(EYE); return V(EYE.x + rnd(-spread, spread), EYE.y + rnd(-1.8, 0.4), EYE.z - 2.5) };
@@ -93,9 +96,10 @@ export function rayArmy(o, d, far) { let best = null; const near = (c, r, kind, 
 /* a new run: the first tank and the first helicopter are announced again */
 export const freshArmy = () => { SAY.tank = SAY.heli = 0 };
 export function startArmy(level, lap) { clearArmy(); ARMY.on = true; ARMY.level = level; ARMY.lap = lap; ARMY.t = 0; ARMY.next = 2.2 }
-export function clearArmy() { ARMY.on = false; for (const P of PEOPLE) if (P.st !== 'off') give(P); for (const h of HELI) S.remove(h.g); for (const u of CARS2) S.remove(u.c.g); HELI.length = CARS2.length = 0; quiet() }
+export function clearArmy() { ARMY.on = false; quiet(); for (const P of PEOPLE) if (P.st !== 'off') give(P); for (const h of HELI) S.remove(h.g); for (const u of CARS2) S.remove(u.c.g); HELI.length = CARS2.length = 0 }
 /* engines, rotors and sirens stop at once: a menu is open, or the street is over */
-export const quiet = () => { for (const n of ['rotor', 'tankloop', 'siren']) loop(n, 0) };
+export const quiet = () => { loop('rotor', 0); loop('tankloop', 0); for (const u of CARS2) hush(u) };
+const hush = u => { if (u.snd) fade(u.snd); u.snd = null };
 export const army = () => ({ people: PEOPLE.filter(P => P.st === 'run' || P.st === 'aim').length, cars: rolling('car'), tanks: rolling('tank'), helis: HELI.filter(h => h.st !== 'down').length, PEOPLE, CARS2, HELI });
 
 export function stepArmy(dt, live) { if (!ARMY.on && !PEOPLE.some(P => P.st !== 'off') && !CARS2.length && !HELI.length) return; ARMY.t += dt; const now = CLOCK.t;
@@ -107,15 +111,15 @@ export function stepArmy(dt, live) { if (!ARMY.on && !PEOPLE.some(P => P.st !== 
     else if (P.st === 'fall') { P.v.y -= 20 * dt; p.addScaledVector(P.v, dt); const y = groundY(p.x, p.z); if (p.y <= y) { p.y = y; P.v.x *= Math.exp(-7 * dt); P.v.z *= Math.exp(-7 * dt); P.v.y = 0; if (P.t > P.down) P.st = 'melt', P.t = 0 } if (p.z < -4 && p.y < 3) p.z = -4; if (P.t > 6) P.st = 'melt', P.t = 0 }
     else if (P.st === 'melt') { const k = P.t / 1.7; P.melt.value = Math.min(1, k * 1.05); p.y -= dt * 0.22; if (k >= 1) { give(P); continue } }
     P.mix.update(dt); if (P.st === 'aim' && P.K.arm) reach(P) }
-  let tanks = 0, wail = 0; const blip = 3.5 * dt / FR.k; /* a light that is put up again every frame lasts three frames, whatever the frame rate */
-  for (let i = CARS2.length - 1; i >= 0; i--) { const u = CARS2[i], c = u.c, g = c.g, p = g.position; u.t += dt;
+  let tanks = 0; const blip = 3.5 * dt / FR.k; /* a light that is put up again every frame lasts three frames, whatever the frame rate */
+  for (let i = CARS2.length - 1; i >= 0; i--) { const u = CARS2[i], c = u.c, g = c.g, p = g.position; u.t += dt; if (u.snd && (c.dead || c.held || !live || u.st === 'here' && u.t > 0.8)) hush(u);
     if (c.dead) { if (!u.paid) { u.paid = 1; u.t = 0; ARMY.wrecked++; ARMY.paid(u.kind, p.x, 2, p.z) } /* the wreck sinks into the street, so the next one has room */ if (u.t > 9) { c.held = true; p.y -= dt * 0.55; if (u.t > 13) { S.remove(g); const k = ARMY.cars.indexOf(c); if (k >= 0) ARMY.cars.splice(k, 1); CARS2.splice(i, 1) } } continue }
     if (c.held) continue;
-    if (u.st === 'in') { if (u.kind === 'car') wail = 1; dodge(u); const d = (u.tx - p.x) * -u.s, v = Math.min(u.v, Math.max(1.2, d * 1.9)); p.x -= u.s * v * dt; if (d < 0.25) { u.st = 'here'; u.t = 0; if (u.kind === 'car') { g.rotation.y += -u.s * 0.35; for (const k of [-1, 1]) later(0.25 + 0.3 * (k + 1) / 2, () => { if (!c.dead && ARMY.on) person('officer', p.x + k * 1.2, 0, p.z - 1.4, p.x + k * rnd(2.6, 4.4), p.z + rnd(-1.6, 1.8)) }) } } }
+    if (u.st === 'in') { dodge(u); const d = (u.tx - p.x) * -u.s, v = Math.min(u.v, Math.max(1.2, d * 1.9)); p.x -= u.s * v * dt; if (d < 0.25) { u.st = 'here'; u.t = 0; if (u.kind === 'car') { g.rotation.y += -u.s * 0.35; for (const k of [-1, 1]) later(0.25 + 0.3 * (k + 1) / 2, () => { if (!c.dead && ARMY.on) person('officer', p.x + k * 1.2, 0, p.z - 1.4, p.x + k * rnd(2.6, 4.4), p.z + rnd(-1.6, 1.2)) }) } } }
     if (!c.hop) p.y = groundY(p.x, p.z);
     if (u.kind === 'car') { const f = Math.floor(now * 7 + i) % 2; FX.glow.add({ x: p.x + (f ? 0.45 : -0.45), y: p.y + 2, z: p.z + 0.2, life: blip, s0: 2.6, s1: 2.6, c: f ? [1, 0.12, 0.08] : [0.12, 0.3, 1], a0: 0.8, a1: 0.5 }) }
     else { tanks++; if (u.st === 'here') { let d = -Math.PI / 2 - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += Math.sign(d) * Math.min(Math.abs(d), dt * 1.3); if (Math.abs(d) < 0.05 && live) { u.cd -= dt; const x = p.x, y = p.y + 1.55, z = p.z + 3.3; if (u.cd < 1.3) FX.glow.add({ x, y, z: z + 0.2, life: blip, s0: 0.8 + (1.3 - u.cd) * 2.6, s1: 0.8, c: [1, 0.28, 0.1], a0: 0.55, a1: 0.4 }); if (u.cd <= 0) { u.cd = rnd(4.6, 6); round(x, y, z, true); explosion(x, y - 0.3, z, 0.35, { loud: false }); snd3('howitzer', x, y, z, { vol: 0.7, rate: 1.25 }); later(0.36, () => ARMY.hurt(10, x, true)) } } } } }
-  loop('tankloop', tanks && live ? 0.3 : 0); loop('siren', wail && live ? 0.3 : 0, 0.3);
+  loop('tankloop', tanks && live ? 0.3 : 0);
   let up = 0; for (let i = HELI.length - 1; i >= 0; i--) { const h = HELI[i], g = h.g, p = g.position; h.t += dt; if (h.a) h.a.rotation.y += dt * (h.st === 'down' ? 9 : 34); if (h.b) h.b.rotation.x += dt * 40;
     if (h.st === 'down') { h.v.y -= 11 * dt; p.addScaledVector(h.v, dt); g.rotation.y += dt * 5.5; g.rotation.z = Math.min(0.7, h.t * 0.6); if ((h.sm = (h.sm || 0) - dt) < 0) { h.sm = 0.035; FX.smoke.add({ x: p.x, y: p.y, z: p.z, vx: rnd(-1, 1), vy: rnd(1, 3), vz: rnd(-1, 1), life: rnd(1, 1.9), s0: 1.6, s1: 5, c: [0.2, 0.18, 0.17], a0: 0.6, drag: 0.5 }); FX.fire.add({ x: p.x, y: p.y, z: p.z, vy: 1, life: 0.4, s0: 2.2, s1: 0.8, a0: 0.8 }) }
       const b = p.z < -2.5 && BLD.find(b => !b.down && !b.going && p.x > b.x - 1 && p.x < b.x + b.nx * 3 + 1 && p.y < b.fl * 3 + 1); if (b || p.y < groundY(p.x, p.z) + 0.8) { bigBlast(p.x, Math.max(0.8, p.y), p.z, 1.7); shake(0.8); snd3('carboom', p.x, p.y, p.z, { vol: 1 }); snd3('scrap', p.x, p.y, p.z, { vol: 1, rate: 0.7 }); sparks(p.x, p.y + 1, p.z + 1, 18, [1, 0.8, 0.5], 13, 0.7); S.remove(g); HELI.splice(i, 1); ARMY.crash(p.clone(), b || null) } continue }

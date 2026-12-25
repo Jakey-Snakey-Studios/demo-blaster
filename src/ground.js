@@ -3,7 +3,7 @@ import { THREE, S, tex, rnd } from './core.js';
 const X0 = -62, X1 = 62, Z0 = -26, Z1 = 34, ST = 0.4, NX = Math.round((X1 - X0) / ST), NZ = Math.round((Z1 - Z0) / ST), W = NX + 1;
 export const KERB = -1.2; /* pavement edge nearest the buildings; the road is z > KERB */
 const base = z => z < KERB ? 0.16 : z > 19 ? 0.16 : 0, H = new Float32Array(W * (NZ + 1)), D = new Float32Array(W * (NZ + 1)); let geo;
-export function groundY(x, z) { const fx = (x - X0) / ST, fz = (z - Z0) / ST; if (fx < 0 || fz < 0 || fx >= NX || fz >= NZ) return 0; const i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, k = j * W + i;
+export function groundY(x, z) { const fx = (x - X0) / ST, fz = (z - Z0) / ST; if (fz < 0) return 0; if (fz >= NZ || fx < 0 || fx >= NX) return base(z); const i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, k = j * W + i;
   return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + W] * (1 - a) + H[k + W + 1] * a) * b }
 export function buildGround() {
   geo = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, NX, NZ).rotateX(-Math.PI / 2).translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
@@ -23,7 +23,13 @@ vec3 P=texture2D(pC,vW*.21).rgb; P=vec3(dot(P,vec3(.33)))*vec3(1.02,.97,.9)*.78;
 vec3 G=texture2D(dC,vW*.33).rgb*mix(vec3(.6,.52,.46),vec3(.26,.225,.2),smoothstep(.55,1.,vD)); vec3 col=mix(A,P,gP); float lip=smoothstep(.12,.36,vD+(nn-.5)*.35)*(1.-gK); col*=1.-.55*lip; diffuseColor.rgb*=mix(col,G,gK);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(texture2D(roughnessMap,vW*.22).g*.9,.92,gP),1.,gK);')
       .replace('#include <normal_fragment_maps>', `{ vec3 t=mix(mix(texture2D(normalMap,vW*.22).xyz,texture2D(pN,vW*.3).xyz,gP),texture2D(dN,vW*.33).xyz,gK)*2.-1.; t.xy*=mix(.8,1.6,gK); vec3 X=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),Zz=normalize((viewMatrix*vec4(0.,0.,-1.,0.)).xyz); normal=normalize(normal*t.z+X*t.x+Zz*t.y); }`) };
-  const me = new THREE.Mesh(geo, m); me.receiveShadow = true; me.castShadow = false; me.renderOrder = 3; /* last, under everything */ S.add(me); return me }
+  const me = new THREE.Mesh(geo, m); me.receiveShadow = true; me.castShadow = false; me.renderOrder = 3; /* last, under everything */ S.add(me);
+  /* The street runs on past both ends of the sheet, and the pavement on this side runs on under the camera. Nothing is dug up out there, so plain strips with the same paint are enough. Without them the collapse film and very wide screens look straight into the sky. */
+  const far = new THREE.PlaneGeometry(1, 1, 3, NZ + 1), q = far.attributes.position, X = [-400, X0, X1, 400], ix = [];
+  for (let i = 0; i < q.count; i++) { const j = i >> 2, z = j > NZ ? 120 : p.getZ(j * W); q.setXYZ(i, X[i & 3], base(z), z) }
+  for (let j = 0; j <= NZ; j++) for (const c of j < NZ ? [0, 2] : [0, 1, 2]) { const k = j * 4 + c; ix.push(k, k + 4, k + 1, k + 4, k + 5, k + 1) }
+  far.setIndex(ix); far.setAttribute('dmg', new THREE.BufferAttribute(new Float32Array(q.count), 1)); far.computeVertexNormals();
+  const ends = new THREE.Mesh(far, m); ends.receiveShadow = true; ends.renderOrder = 3; S.add(ends); return me }
 export function crater(x, z, r, depth) {
   const p = geo.attributes.position, R = r * 1.75, i0 = Math.max(0, ((x - R - X0) / ST) | 0), i1 = Math.min(NX, Math.ceil((x + R - X0) / ST)), j0 = Math.max(0, ((z - R - Z0) / ST) | 0), j1 = Math.min(NZ, Math.ceil((z + R - Z0) / ST)), ph = rnd(0, 6.28);
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * W + i, dx = X0 + i * ST - x, dz = Z0 + j * ST - z, a = Math.atan2(dz, dx), rr = r * (1 + 0.13 * Math.sin(a * 3 + ph) + 0.09 * Math.sin(a * 7 + ph * 2)), d = Math.hypot(dx, dz) / rr; if (d > 1.75) continue;

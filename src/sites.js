@@ -76,7 +76,7 @@ const four = [
   /* one side may lean on the big home, the other side needs a gap */
   street('g4', 'Pick A Side', 'noon', 3, [8e6, 5e6], 'The big home can take one hit. The other side needs a gap.', [stay(thin('r', 6, GREY, 0)), thin('j', 8), thin('g', 7), stay(B('p', 4, 6, W, { gap: 2 })), thin('i', 7), thin('c', 7), stay(thin('t', 6))]),
   /* two paid shells: the cracks have to be free ones, while the burnt one comes down */
-  street('g5', 'Long Fuse', 'night', 2, [11e6, 5e6], 'Two shells, but everything is free while a building comes down.', [stay(thin('t', 6, W, 0)), thin('a', 8), B('g', 4, 5, W, { gap: 2 }), B('j', 4, 5, W, { gap: 2 }), thin('i', 8), stay(thin('r', 6, GREY))]),
+  street('g5', 'Long Fuse', 'night', 2, [11e6, 5e6], 'Two shells. While a building comes down more are free, but a free one lights nothing.', [stay(thin('t', 6, W, 0)), thin('a', 8), B('g', 4, 5, W, { gap: 2 }), B('j', 4, 5, W, { gap: 2 }), thin('i', 8), stay(thin('r', 6, GREY))]),
   street('g6', 'Fire Line', 'night', 5, [27e6, 14e6], 'Three homes, two halves. Only the big one can take a hit, and only once.', [stay(thin('r', 6, W, 0)), thin('c', 8), B('g', 4, 5, W, { gap: 2 }), thin('j', 8), stay(B('p', 4, 6, W, { gap: 2 })), thin('i', 8), B('d', 4, 6, W, { gap: 2 }), thin('a', 8), stay(thin('t', 6, OLIVE))].map(b => ({ ...b, gap: Math.min(b.gap, 1.6) })))];
 for (const s of [...three, ...four, ...DRAFTS]) s.straight = 1; for (const s of four) s.fuse = 1; CHAINS.push(...three, ...four);
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */

@@ -34,7 +34,7 @@ function cook(f) { f.flare = 1.6; quiet = 2.4; snd3('whoosh', f.x, f.y, f.z, { v
 /* firelight: one soft uneven patch per fire. It lights the wall around a burning room; once the building is down it lies on the ground around the heap.
    The patches are made once and reused, so a new fire costs nothing to set up */
 let lit = null;
-const patches = () => lit ||= Array.from({ length: BLAZE.max }, (_, i) => { const p = LT.pool(0, -50, 0, { size: 10, color: 0xff8a3a, power: 0, turn: i * 2.4 }); p.mesh.visible = false; return p });
+export const patches = () => lit ||= Array.from({ length: BLAZE.max }, (_, i) => { const p = LT.pool(0, -50, 0, { size: 10, color: 0xff8a3a, power: 0, turn: i * 2.4 }); p.mesh.visible = false; return p });
 function firelight() { if (!LT.on) return; const P = patches(), t = performance.now() / 1000;
   for (let i = 0; i < P.length; i++) { const f = F[i], p = P[i], h = f && f.t > 0 ? f.heat * (1 + f.flare * 0.6) : 0; p.mesh.visible = h > 0.02; if (h <= 0.02) continue;
     const down = f.o.part || f.o.wreck, k = 0.86 + 0.09 * Math.sin(t * 11 + i * 2.1) + 0.05 * Math.sin(t * 23 + i * 5.3);

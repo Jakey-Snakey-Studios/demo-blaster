@@ -1,0 +1,34 @@
+/* Speed on a late, burning street of a Rampage Run at 1080p, two ways.
+   1. LIVE: real frame times, uncapped, during three short stretches (burning, falling, burning heap), with rests between. This is the one uncapped run the rules allow: start it at 70 C or below.
+   2. FROZEN: the same busy moment drawn over and over with and without the firelight, turn about, for the firelight's own cost.
+   START=66 node tools/qa/latespeed.mjs [street of the run, from 0] */
+import { chromium } from './card.mjs'; import { takeGpu } from './gpu.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const ROOT = path.resolve(import.meta.dirname, '../..'), K = +(process.argv[2] || 13), M = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary' };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); fs.readFile(path.join(ROOT, u), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': M[path.extname(u)] || 'application/octet-stream' }); r.end(d) }) }).listen(0);
+await takeGpu(); const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-frame-rate-limit', '--disable-gpu-vsync'] }); setTimeout(() => { console.log('TIME LIMIT'); process.exit(5) }, 200000).unref();
+try {
+  const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.addInitScript(() => { window.__still = true; window.__paused = false;
+    /* while resting the page ticks at 30 a second, so only the measured stretches run free */
+    const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => window.__still ? setTimeout(() => f(performance.now()), 32) : r(f) });
+  await pg.goto(`http://localhost:${srv.address().port}/next/index.html`); await pg.waitForFunction(() => window.__ready, null, { timeout: 60000 }); await pg.waitForTimeout(600);
+  console.log('card', await pg.evaluate(() => { const g = __cd.R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e.UNMASKED_RENDERER_WEBGL) }));
+  await pg.evaluate(k => { __cd.runStart(); const r = __cd.run(); r.k = k; Object.assign(r.ups, { blast: 2, fire: 2, fall: 1 }); r.bank = 20; __cd.job(__cd.JOBS.length + r.order[k % 6]); __cd.show('');
+    window.__log = null; const c = __cd.comp, draw = c.render.bind(c), g = __cd.R.getContext(), px = new Uint8Array(4); let last = 0; c.render = d => { draw(d); if (!window.__log) return; g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); __cd.R.resetState(); const t = performance.now(); if (last) __log.push(t - last); last = t };
+    window.__go = () => { window.__still = false; last = 0; window.__log = [] }; window.__rest = () => { window.__still = true; const L = __log.slice(5).sort((a, b) => a - b); window.__log = null; const q = p => +L[Math.min(L.length - 1, Math.floor(L.length * p))].toFixed(1); return { frames: L.length, middle: q(.5), worst5: q(.95), worst1: q(.99), worst: q(1), fps: Math.round(1000 * L.length / L.reduce((a, b) => a + b, 0)), fires: __cd.FIRESET.length, debris: __cd.debrisCount(), down: __cd.BLD.filter(b => b.down).length + ' of ' + __cd.BLD.length } } }, K); await pg.waitForTimeout(700);
+  const light = () => pg.evaluate(() => { for (const b of __cd.BLD) for (const f of [1, 3, 2]) { const o = b.bays?.find(o => o.role === 'front' && o.f === f && !o.part); if (o) __cd.catchFire(o.c, 3.4, 0) } });
+  await light(); await pg.waitForTimeout(3600); const live = async (n, ms) => { await pg.evaluate(() => __go()); await pg.waitForTimeout(ms); console.log('LIVE', n, JSON.stringify(await pg.evaluate(() => __rest()))) };
+  await live('burning', 4000); await pg.waitForTimeout(3000); await light();
+  /* crack everything ready, then push the end one so the whole street goes */
+  await pg.evaluate(() => { for (const b of __cd.BLD) if (b.kind !== 'tower') b.cracks = Math.max(b.cracks || 0, __cd.need(b) - 1) }); const p = await pg.evaluate(() => { const b = __cd.BLD.slice().sort((a, b) => a.x - b.x)[0], t = b.kind === 'tower', p = __cd.V(b.x + b.nx * 1.5 + (t ? 1.8 : b.nx * 0.8), 2.2, b.z - (t ? 2.4 : 0)).project(__cd.cam); return [(p.x * .5 + .5) * innerWidth, (.5 - p.y * .5) * innerHeight] });
+  await pg.mouse.move(p[0], p[1]); await pg.waitForTimeout(150); await pg.evaluate(() => __go()); await pg.mouse.down(); await pg.mouse.up(); await pg.waitForTimeout(8000); console.log('LIVE falling', JSON.stringify(await pg.evaluate(() => __rest()))); await pg.waitForTimeout(3000);
+  await live('after the fall', 3000); await pg.waitForTimeout(2000);
+  /* the firelight's own cost, on whatever burns now; all ten patches shown at full size if the fires have gone out */
+  const F = await pg.evaluate(async () => { window.__paused = true; const { R, comp } = __cd, g = R.getContext(), px = new Uint8Array(4), P = __cd.patches().map(p => p.mesh), was = P.map(m => m.visible), lit = was.filter(Boolean).length, T = { on: [], off: [], ten: [] };
+    if (!P.some(m => m.position.y > -40)) return 'no patches'; const spots = P.filter((m, i) => was[i]), src = spots[0] || P[0]; const sync = () => { g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); R.resetState() };
+    const set = k => P.forEach((m, i) => { m.visible = k === 'off' ? false : k === 'on' ? was[i] : true }), keep = P.map(m => [m.position.clone(), m.scale.clone(), m.rotation.clone()]);
+    const place = ten => P.forEach((m, i) => { m.position.copy(keep[i][0]); m.scale.copy(keep[i][1]); m.rotation.copy(keep[i][2]); if (ten && !was[i]) { m.position.set(-27 + i * 6, 6, 1); m.scale.set(11, 1, 11); m.rotation.set(Math.PI / 2, 0, 0) } });
+    const draw = n => { const t = performance.now(); for (let i = 0; i < n; i++) comp.render(0); sync(); return (performance.now() - t) / n }; const names = ['on', 'off', 'ten'];
+    for (let r = 0; r < 24; r++) { set('on'); place(false); for (let i = 0; i < 4; i++) draw(3); for (const k of r % 2 ? names.slice().reverse() : names) { place(k === 'ten'); set(k); draw(1); T[k].push(draw(4)) } await new Promise(d => setTimeout(d, 450)) }
+    place(false); set('on'); const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1]; return { lit, on: +med(T.on).toFixed(2), off: +med(T.off).toFixed(2), ten: +med(T.ten).toFixed(2), costOfThese: +med(T.on.map((v, i) => v - T.off[i])).toFixed(2), costOfTen: +med(T.ten.map((v, i) => v - T.off[i])).toFixed(2) } });
+  console.log('FROZEN ms', JSON.stringify(F)); console.log('slow frames', JSON.stringify(await pg.evaluate(() => (window.__slow || []).slice(-6))), 'errors', JSON.stringify([...new Set(errs)].slice(0, 5)));
+} finally { await br.close(); srv.close() } process.exit(0);

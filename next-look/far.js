@@ -10,8 +10,8 @@ import { city } from './night.js';
 import { LANES, WIDE } from './jam.js';
 /* REST: the rest of the city. NEAR: this side of the street, behind the robot, on the way down only. LAND: what belongs to the landing street alone. MID: what belongs to the bonus street it leaves from: the houses behind its row and the end of its traffic jam. HAZE: a wall of haze round the eye up to the horizon */
 export let REST = null, NEAR = null, HAZE = null; let LAND = null, MID = null, PLAIN = null; const HALF = [];
-/* which of it is in the picture. way: 1 on the way down, 2 on the way up, 0 in play */
-export function farShow(on, way) { REST.visible = !!on; NEAR.visible = LAND.visible = !!on && way !== 2; MID.visible = !!on && way !== 1 }
+/* which of it is in the picture. way: 1 on the way down, 2 on the way up, 3 in play from high up (the giant tower) */
+export function farShow(on, way) { if (!REST) return; REST.visible = !!on; NEAR.visible = LAND.visible = !!on && way !== 2 && way !== 3; MID.visible = !!on && way !== 1 && way !== 3 }
 export function farEnds(x0, x1) { HALF[0].position.x = x0; HALF[1].position.x = x1 }
 /* the lane behind the houses gets as wet as the road in front of them, but it mirrors nothing */
 export const farWet = on => { PLAIN?.material.color.setScalar(on ? 0.3 : 0.62) };

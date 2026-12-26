@@ -89,7 +89,7 @@ const TINT = { r: GREY, t: OLIVE, f: WARM, b: COOL };
 export const rowOf = text => text.split(' ').map(w => { const [, g, k, n, keep] = /^(?:([\d.]+):)?([A-Za-z])(\d*)(!?)$/.exec(w), gap = +(g ?? 2), c = k.toLowerCase(), b = k === 'H' ? chimney(12, gap) : k === 'Y' ? B('w', 3, 9, W, { gap }) : k === c ? thin(c, +n, TINT[c] ?? W, gap) : B(c, 4, +n, TINT[c] ?? W, { gap }); return keep ? stay(b) : b });
 for (const s of [...three, ...four, ...DRAFTS]) s.straight = 1; for (const s of four) s.fuse = 1; CHAINS.push(...three, ...four);
 /* Rampage: five districts of three streets, the last one of each with a landmark. New fronts: g brick piers and blue glass, i tall gold ribs, j grey bands with the lights on */
-const ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [{ view: 2, wide: 46, row, ...o }] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
+const stretch = (row, o) => ({ view: 2, wide: 46, row, ...o }), ramp = (light, row, o) => ({ chain: 1, ramp: 1, name: '', light, bill: [1, 1], s: [stretch(row, o)] }), G = (skin, nx, fl, tint = W, gap = 1.6) => B(skin, nx, fl, tint, { gap });
 /* the names of the districts. What the news says about them is in story.js */
 export const DISTRICTS = ['Suburbs', 'Old Town', 'Docks', 'Downtown', 'Army Base'].map(name => ({ name }));
 /* behind the traffic of the bonus street, one for each district. Seen from above, so nothing taller than six floors is needed */
@@ -111,10 +111,32 @@ export const RAMPS = [
   ramp('sunset', [G('r', 2, 5, GREY, 0), G('t', 2, 7, OLIVE, 1.2), G('f', 3, 3, COOL, 1.2), chimney(11, 2.2), B('f', 7, [4, 7, 4], W, { gap: 2.2 }), B('w', 3, 9, W, { gap: 3 }), G('p', 2, 3, W, 3), G('j', 2, 6, W, 1.4)]),
   ramp('noon', [G('b', 3, 7, W, 0), G('r', 2, 4, GREY, 1.4), G('i', 2, 9, W, 1.4), G('e', 2, 7, W, 1.3), G('d', 3, 10, W, 1.4), G('j', 2, 11, W, 1.6), G('p', 2, 3, W, 2), G('c', 5, 10, W, 1.8), G('a', 2, 8, W, 1.3)]),
   ramp('sunset', [G('j', 4, 8, W, 0), G('d', 2, 5, GREY, 1.4), B('g', 4, [8, 11], COOL, { gap: 1.6 }), G('r', 3, 4, GREY, 2.4), B('d', 4, [11, 8], W, { gap: 2.4 }), G('a', 2, 7, W, 1.6), G('j', 2, 9, COOL, 1.4), G('t', 2, 3, OLIVE, 1.4)]),
-  ramp('sunset', [G('d', 3, 8, W, 0), G('t', 2, 5, OLIVE, 1.4), G('c', 2, 10, COOL, 1.6), G('j', 3, 6, W, 1.4), G('g', 2, 11, COOL, 1.6), G('p', 2, 3, W, 1.6), B('i', 7, [7, 13, 7], W, { gap: 1.8 }), G('r', 2, 5, GREY, 1.8)]),
+  /* the giant tower: 28 floors in four sections (see sink() in building.js). eye: where the camera stands and what it looks at, because no roof has to be in the picture here */
+  ramp('sunset', [G('t', 2, 5, OLIVE, 0), G('d', 2, 7, GREY, 1.4), G('r', 2, 3, COOL, 1.4), B('i', 7, 28, W, { gap: 2.2, secs: 1, giant: 4 }), G('p', 2, 4, WARM, 2.2), G('j', 2, 6, W, 1.4), G('t', 2, 3, W, 1.4)], { eye: [7.5, 39, 10.5] }),
   ramp('night', [G('k', 5, 3, W, 0), G('d', 2, 10, GREY, 1.3), G('f', 2, 3, W, 1.2), G('c', 2, 9, W, 1.2), G('j', 2, 11, W, 1.2), G('e', 2, 9, W, 1.2), G('f', 2, 3, COOL, 1.2), G('d', 2, 10, W, 1.2), G('k', 5, 3, COOL, 1.3)]),
   ramp('stormnight', [G('j', 2, 7, W, 0), G('u', 5, 6, W, 3.5), G('f', 2, 4, COOL, 3), chimney(11, 2.2), G('c', 3, 7, W, 2.2), G('d', 2, 10, GREY, 1.4), G('f', 2, 3, W, 1.4), G('e', 2, 7, W, 1.4), G('j', 2, 9, GREY, 1.2)]),
   ramp('night', [G('d', 2, 6, GREY, 0), G('f', 2, 3, W, 1.2), G('c', 2, 9, W, 1.2), G('e', 2, 5, W, 1.2), B('j', 8, [6, 9, 12, 9], W, { gap: 1.3 }), G('f', 2, 4, COOL, 1.4), G('i', 2, 8, W, 1.2), G('d', 2, 10, W, 1.2), G('b', 2, 6, W, 1.2)])];
+/* a street is two or three stretches, one after the other: the robot flattens one, walks on, and the next one comes out of the dust. Written as skin and width : floors : gap before it. `after` comes behind the row above, `before` in front of it, so that a landmark always stands at the end. The first stretch of street 1 stays the row above: the block of the landing is built round it.
+   Rules: 8 to 10 buildings (the wet road mirrors ten), 75 to 85 m, at most 200 front bays, slim next to broad, tall next to low, never two of a kind side by side, only skins the district has */
+const PAINT = { r: [GREY, COOL], t: [OLIVE, W], p: [WARM, W], f: [W, WARM, COOL], d: [GREY, W], g: [W, COOL], c: [W, COOL], j: [W, GREY] };
+const line = text => { const n = {}; return text.split(' ').map(q => { const [a, fl, gap] = q.split(':'), k = a[0], L = PAINT[k] || [W]; return k === 'h' ? chimney(+fl, +gap) : /* the stepped tower that stood at the end of Downtown */ k === 'I' ? B('i', 7, [7, +fl, 7], W, { gap: +gap }) : G(k, +a.slice(1), +fl, L[(n[k] = (n[k] ?? -1) + 1) % L.length], +gap) }) };
+const MORE = [
+  { after: ['p2:5:0 t3:4:1.3 r2:7:1.3 g2:5:1.4 p3:3:1.5 j2:6:1.6 t2:4:1.3 r3:6:1.3 p2:3:1.3 t2:7:1.3'] },
+  { after: ['t2:6:0 r2:4:1.3 p3:6:1.3 g2:7:1.5 r3:3:1.4 t2:5:1.3 a2:8:1.5 p2:4:1.4 f3:3:1.6 r2:6:1.4'] },
+  { before: ['r3:5:0 p2:7:1.3 t3:3:1.4 j2:8:1.5 r2:4:1.4 g3:6:1.5 p2:3:1.3 t3:6:1.3 a2:7:1.4'] },
+  { after: ['t2:8:0 p2:4:1.2 r3:6:1.2 g2:9:1.4 p2:6:1.3 f3:3:1.5 r2:8:1.4 t3:5:1.2 j2:7:1.4 p2:9:1.2'] },
+  { after: ['p3:8:0 r2:5:1.2 t2:9:1.2 k5:3:1.8 g2:7:1.8 r2:3:1.2 p3:6:1.2 t2:8:1.2 j3:5:1.4', 'r4:5:0 p2:8:1.2 g2:6:1.4 t3:9:1.3 f3:3:1.6 j2:8:1.5 r2:4:1.2 p4:7:1.2'] },
+  { before: ['t3:6:0 r2:8:1.2 p2:4:1.2 g3:7:1.4 f4:3:1.6 t2:9:1.4 r3:5:1.2 j2:7:1.4 p2:5:1.2'] },
+  { after: ['f3:3:0 p2:7:1.3 t2:4:1.3 f3:6:1.4 h1:11:2.2 r2:5:2.2 f3:4:1.4 j2:8:1.4 t2:3:1.3 p3:6:1.3'] },
+  { after: ['k5:3:0 f3:6:1.4 r2:8:1.4 h1:11:2.2 f4:4:2.2 t2:7:1.4 p2:3:1.3 f3:5:1.4 j2:8:1.4', 'f4:5:0 p2:7:1.4 u5:5:3.5 f3:3:3 t2:8:1.4 r2:4:1.3 f3:6:1.4 j2:7:1.5'] },
+  { before: ['t2:6:0 f4:4:1.3 r2:3:1.3 j2:8:1.4 k5:3:1.6 p2:7:1.6 f3:5:1.3 t2:4:1.3 f2:7:1.4'] },
+  { after: ['a2:9:0 d3:6:1.4 r2:3:1.4 i2:10:1.5 b3:8:1.4 j2:5:1.4 c2:11:1.6 p2:4:1.6 e2:9:1.4 g2:7:1.4'] },
+  { after: ['e3:9:0 g2:11:1.5 t2:4:1.5 a3:7:1.4 i2:10:1.5 r3:3:1.5 c2:8:1.4 d2:11:1.5 b3:6:1.4', 'd3:8:0 t2:5:1.4 c2:10:1.6 j3:6:1.4 g2:11:1.6 p2:3:1.6 I7:13:1.8 r2:5:1.8'] },
+  { before: ['d3:7:0 j2:10:1.4 r2:3:1.4 c3:8:1.4 g2:11:1.5 t2:4:1.5 e3:6:1.4 i2:9:1.5 p2:3:1.4 b2:7:1.4'] },
+  { after: ['c2:8:0 f2:3:1.2 j2:10:1.2 k5:3:1.3 d2:9:1.3 e2:6:1.2 f2:4:1.2 b2:11:1.2 i2:7:1.2 d2:8:1.2'] },
+  { after: ['e3:6:0 d2:10:1.2 f3:3:1.4 j2:8:1.4 h1:11:2.2 c2:7:2.2 k5:3:1.4 d2:9:1.4 b2:6:1.2', 'd2:9:0 u5:6:3.5 f2:3:3 j3:7:1.4 b2:10:1.3 f3:4:1.3 e2:8:1.2 c2:6:1.2'] },
+  { before: ['f3:3:0 d2:8:1.2 j2:11:1.2 k5:3:1.3 c2:9:1.3 b2:6:1.2 e3:7:1.2 f2:4:1.2 d2:10:1.2'] }];
+MORE.forEach(({ before = [], after = [] }, i) => { RAMPS[i].s.unshift(...before.map(t => stretch(line(t)))); RAMPS[i].s.push(...after.map(t => stretch(line(t)))) });
 const pick = a => a[Math.random() * a.length | 0];
 /* a new street every time */
 export function surprise() { const row = []; let w = 0, high = 0; while (w < 56) { const skin = pick(['p', 'r', 't', 'f', 'f', 'a', 'b', 'c', 'd', 'e', 'g', 'i', 'j', 'k', 'u', 'h']), tall = 'abcdegij'.includes(skin), nx = pick(skin === 'h' ? [1] : skin === 'k' ? [6, 7] : skin === 'u' ? [5, 6, 7] : [3, 4, 5, 6]), gap = !row.length ? 0 : skin === 'u' ? 4 : skin === 'h' ? 2.6 : pick([0, 0, 1, 1.5, 3]), step = tall && nx === 6 && Math.random() < 0.5, fl = step ? pick([[6, 10], [11, 7]]) : skin === 'h' ? pick([9, 10, 11]) : tall ? pick([7, 8, 9, 10]) : pick(skin === 'k' ? [4, 5] : [4, 5, 6, 7]); if (step || skin === 'u' || skin === 'h') high = 1; row.push(B(skin, nx, fl, pick([W, W, GREY, COOL, WARM, OLIVE]), { gap, ...(skin === 'h' ? { nz: 1 } : {}) })); w += nx * 3 + gap } return { row, high } }
@@ -126,5 +148,5 @@ export function block(row, out = 104) { let n = 3; const rn = () => { const v = 
   return { x0: go(row[0].x - 1.6, -out, row[0].z ?? -5), x1: go(last.x + last.nx * 3 + 1.6, out, row[0].z ?? -5), back: go(-out, out, -24), houses } }
 /* where the camera stands when a whole street has to be in the picture: far enough back for both ends, closer for a short one. In Rampage it also tips down, so that the police and the army stand well inside the picture and not along its bottom edge: as far as the roofs allow, always far enough to show the road out to ROAD metres, and it steps back when a tall roof would not fit. The game and tools/qa/layout.mjs both use these sums */
 export const ROAD = 16;
-export function view(D, ramp, aspect = 16 / 9) { const w = D.row.reduce((n, b) => n + b.nx * 3 + (b.gap || 0), 0), far = 1.777 / aspect, half = 25 * Math.PI / 180, tall = Math.max(...D.row.map(b => b.skin === 'w' ? 27 : Math.max(...[b.fl].flat()) * 3)); let q = Math.min(1.18, Math.max(D.zoom || 0.74, (w + 6) / 94));
+export function view(D, ramp, aspect = 16 / 9) { if (D.eye) return { y: D.eye[0], z: D.eye[1] * Math.max(1, 16 / 9 / aspect), ty: D.eye[2] }; const w = D.row.reduce((n, b) => n + b.nx * 3 + (b.gap || 0), 0), far = 1.777 / aspect, half = 25 * Math.PI / 180, tall = Math.max(...D.row.map(b => b.skin === 'w' ? 27 : Math.max(...[b.fl].flat()) * 3)); let q = Math.min(1.18, Math.max(D.zoom || 0.74, (w + 6) / 94));
   for (;; q += 0.01) { const y = 13 - (1 - q) * 6, z = (58 * q - 6) * Math.max(1, far) + 5 * Math.max(0, far - 1), ty = 16.5 - (1 - q) * 9; if (!ramp) return { y, z, ty }; /* heights in the picture run from -1 to 1. lift: the tip that puts the tallest roof at v, or the near road at -v */ const at = v => Math.atan(v * Math.tan(half)), roof = v => Math.atan((tall - y) / (z + 5)) - at(v), road = v => at(v) - Math.atan(y / (z - ROAD)); const tip = Math.min(Math.atan((ty - y) / (z + 6)), Math.max(roof(0.5), road(0.62)), Math.max(roof(0.8), road(0.82)), road(0.96)); if (q >= 1.18 || tip > roof(0.92) && tip < at(0.77) - Math.atan(y / (z - 11))) return { y, z, ty: y + Math.tan(tip) * (z + 6) } } }

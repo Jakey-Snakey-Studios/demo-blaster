@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0 Sky High (in the works)
+- Downtown ends at a giant tower, 28 floors high. Shoot a section to pieces and the whole tower drops three floors with a slam; then the camera climbs to the next one, up into the open sky. After the fourth section it goes over along the street and takes every house still standing with it.
+- Up there nobody on the road can see the robot, but the helicopters come up too.
+- Streets are longer: two or three stretches one after the other, 15 to 27 buildings each. With one flat, the robot stomps on through the dust and the next one comes up in front of it. A little armour is mended on the way. The bill, the upgrade and the film come at the end of the street.
+- 18 new rows of buildings. A landmark always stands at the end of its street.
+- The robot walks into a street straight ahead now, not from the side. With Screen Shake or the Film Camera off there is only the dust.
+
 ## 0.20.0 Wall To Wall (in the works)
 - Every Rampage street is a packed block now: eight or nine buildings instead of three to five, 125 on the fifteen streets where there were 69. Slim towers stand next to low houses, so every row has its own skyline and something to fall on, and every district has a face of its own.
 - A slim building takes three shells, and four from the second time round the city. A low one with three floors takes two. A shell's hole stays in the house it hit, so what looks open is open.

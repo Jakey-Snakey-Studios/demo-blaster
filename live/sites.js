@@ -111,8 +111,7 @@ export const RAMPS = [
   ramp('sunset', [G('r', 2, 5, GREY, 0), G('t', 2, 7, OLIVE, 1.2), G('f', 3, 3, COOL, 1.2), chimney(11, 2.2), B('f', 7, [4, 7, 4], W, { gap: 2.2 }), B('w', 3, 9, W, { gap: 3 }), G('p', 2, 3, W, 3), G('j', 2, 6, W, 1.4)]),
   ramp('noon', [G('b', 3, 7, W, 0), G('r', 2, 4, GREY, 1.4), G('i', 2, 9, W, 1.4), G('e', 2, 7, W, 1.3), G('d', 3, 10, W, 1.4), G('j', 2, 11, W, 1.6), G('p', 2, 3, W, 2), G('c', 5, 10, W, 1.8), G('a', 2, 8, W, 1.3)]),
   ramp('sunset', [G('j', 4, 8, W, 0), G('d', 2, 5, GREY, 1.4), B('g', 4, [8, 11], COOL, { gap: 1.6 }), G('r', 3, 4, GREY, 2.4), B('d', 4, [11, 8], W, { gap: 2.4 }), G('a', 2, 7, W, 1.6), G('j', 2, 9, COOL, 1.4), G('t', 2, 3, OLIVE, 1.4)]),
-  /* the giant tower: 28 floors in four sections (see sink() in building.js). eye: where the camera stands and what it looks at, because no roof has to be in the picture here */
-  ramp('sunset', [G('t', 2, 5, OLIVE, 0), G('d', 2, 7, GREY, 1.4), G('r', 2, 3, COOL, 1.4), B('i', 7, 28, W, { gap: 2.2, secs: 1, giant: 4 }), G('p', 2, 4, WARM, 2.2), G('j', 2, 6, W, 1.4), G('t', 2, 3, W, 1.4)], { eye: [7.5, 39, 10.5] }),
+  ramp('sunset', [G('d', 3, 7, GREY, 0), G('j', 2, 10, W, 1.4), G('r', 2, 3, GREY, 1.4), G('c', 3, 8, W, 1.4), G('g', 2, 11, W, 1.5), G('t', 2, 4, OLIVE, 1.5), G('e', 3, 6, W, 1.4), G('i', 2, 9, W, 1.5), G('p', 2, 3, WARM, 1.4), G('b', 2, 7, W, 1.4)]),
   ramp('night', [G('k', 5, 3, W, 0), G('d', 2, 10, GREY, 1.3), G('f', 2, 3, W, 1.2), G('c', 2, 9, W, 1.2), G('j', 2, 11, W, 1.2), G('e', 2, 9, W, 1.2), G('f', 2, 3, COOL, 1.2), G('d', 2, 10, W, 1.2), G('k', 5, 3, COOL, 1.3)]),
   ramp('stormnight', [G('j', 2, 7, W, 0), G('u', 5, 6, W, 3.5), G('f', 2, 4, COOL, 3), chimney(11, 2.2), G('c', 3, 7, W, 2.2), G('d', 2, 10, GREY, 1.4), G('f', 2, 3, W, 1.4), G('e', 2, 7, W, 1.4), G('j', 2, 9, GREY, 1.2)]),
   ramp('night', [G('d', 2, 6, GREY, 0), G('f', 2, 3, W, 1.2), G('c', 2, 9, W, 1.2), G('e', 2, 5, W, 1.2), B('j', 8, [6, 9, 12, 9], W, { gap: 1.3 }), G('f', 2, 4, COOL, 1.4), G('i', 2, 8, W, 1.2), G('d', 2, 10, W, 1.2), G('b', 2, 6, W, 1.2)])];
@@ -120,23 +119,33 @@ export const RAMPS = [
    Rules: 8 to 10 buildings (the wet road mirrors ten), 75 to 85 m, at most 200 front bays, slim next to broad, tall next to low, never two of a kind side by side, only skins the district has */
 const PAINT = { r: [GREY, COOL], t: [OLIVE, W], p: [WARM, W], f: [W, WARM, COOL], d: [GREY, W], g: [W, COOL], c: [W, COOL], j: [W, GREY] };
 const line = text => { const n = {}; return text.split(' ').map(q => { const [a, fl, gap] = q.split(':'), k = a[0], L = PAINT[k] || [W]; return k === 'h' ? chimney(+fl, +gap) : /* the stepped tower that stood at the end of Downtown */ k === 'I' ? B('i', 7, [7, +fl, 7], W, { gap: +gap }) : G(k, +a.slice(1), +fl, L[(n[k] = (n[k] ?? -1) + 1) % L.length], +gap) }) };
+/* the giant towers: the last stretch of every district (Jacob, 26 Dec 2026: "work that giant tower in more frequently"). Seven floors to a section (see sink() in building.js), 'j2:6' notation for the houses on its left and right. EYE: where the camera stands and what it looks at, because no roof has to be in the picture here */
+const EYE = { eye: [7.5, 39, 10.5] }, giant = (skin, n, tint, left, right) => [...line(left), B(skin, 7, n * 7, tint, { gap: 2.2, secs: 1, giant: n }), ...line(right)];
+const TOWERS = [
+  giant('j', 3, W, 't2:5:0 r2:3:1.4 p2:6:1.4', 'g2:4:2.2 t2:6:1.4 r2:3:1.4'),
+  giant('g', 3, COOL, 'r2:6:0 p2:3:1.4 t2:7:1.4', 'f2:3:2.2 j2:7:1.4 r2:5:1.4'),
+  giant('j', 4, GREY, 'f2:4:0 t2:7:1.4 p2:3:1.4', 'r2:5:2.2 f2:3:1.4 t2:6:1.4'),
+  giant('i', 4, W, 't2:5:0 d2:7:1.4 r2:3:1.4', 'p2:4:2.2 j2:6:1.4 t2:3:1.4'),
+  giant('d', 4, GREY, 'f2:3:0 c2:7:1.4 e2:5:1.4', 'j2:6:2.2 f2:4:1.4 b2:7:1.4')];
+/* and one in the Sandbox, to knock over at any time */
+SITES.forEach((q, i) => { q.pic ??= i }); SITES.splice(1, 0, { name: 'Giant Tower', row: giant('i', 4, W, 't2:5:0 d2:7:1.4 r2:3:1.4', 'p2:4:2.2 j2:6:1.4 t2:3:1.4'), view: 2, ...EYE, pic: 10 });
 const MORE = [
   { after: ['p2:5:0 t3:4:1.3 r2:7:1.3 g2:5:1.4 p3:3:1.5 j2:6:1.6 t2:4:1.3 r3:6:1.3 p2:3:1.3 t2:7:1.3'] },
   { after: ['t2:6:0 r2:4:1.3 p3:6:1.3 g2:7:1.5 r3:3:1.4 t2:5:1.3 a2:8:1.5 p2:4:1.4 f3:3:1.6 r2:6:1.4'] },
-  { before: ['r3:5:0 p2:7:1.3 t3:3:1.4 j2:8:1.5 r2:4:1.4 g3:6:1.5 p2:3:1.3 t3:6:1.3 a2:7:1.4'] },
+  {},
   { after: ['t2:8:0 p2:4:1.2 r3:6:1.2 g2:9:1.4 p2:6:1.3 f3:3:1.5 r2:8:1.4 t3:5:1.2 j2:7:1.4 p2:9:1.2'] },
   { after: ['p3:8:0 r2:5:1.2 t2:9:1.2 k5:3:1.8 g2:7:1.8 r2:3:1.2 p3:6:1.2 t2:8:1.2 j3:5:1.4', 'r4:5:0 p2:8:1.2 g2:6:1.4 t3:9:1.3 f3:3:1.6 j2:8:1.5 r2:4:1.2 p4:7:1.2'] },
-  { before: ['t3:6:0 r2:8:1.2 p2:4:1.2 g3:7:1.4 f4:3:1.6 t2:9:1.4 r3:5:1.2 j2:7:1.4 p2:5:1.2'] },
+  {},
   { after: ['f3:3:0 p2:7:1.3 t2:4:1.3 f3:6:1.4 h1:11:2.2 r2:5:2.2 f3:4:1.4 j2:8:1.4 t2:3:1.3 p3:6:1.3'] },
   { after: ['k5:3:0 f3:6:1.4 r2:8:1.4 h1:11:2.2 f4:4:2.2 t2:7:1.4 p2:3:1.3 f3:5:1.4 j2:8:1.4', 'f4:5:0 p2:7:1.4 u5:5:3.5 f3:3:3 t2:8:1.4 r2:4:1.3 f3:6:1.4 j2:7:1.5'] },
-  { before: ['t2:6:0 f4:4:1.3 r2:3:1.3 j2:8:1.4 k5:3:1.6 p2:7:1.6 f3:5:1.3 t2:4:1.3 f2:7:1.4'] },
+  {},
   { after: ['a2:9:0 d3:6:1.4 r2:3:1.4 i2:10:1.5 b3:8:1.4 j2:5:1.4 c2:11:1.6 p2:4:1.6 e2:9:1.4 g2:7:1.4'] },
   { after: ['e3:9:0 g2:11:1.5 t2:4:1.5 a3:7:1.4 i2:10:1.5 r3:3:1.5 c2:8:1.4 d2:11:1.5 b3:6:1.4', 'd3:8:0 t2:5:1.4 c2:10:1.6 j3:6:1.4 g2:11:1.6 p2:3:1.6 I7:13:1.8 r2:5:1.8'] },
-  { before: ['d3:7:0 j2:10:1.4 r2:3:1.4 c3:8:1.4 g2:11:1.5 t2:4:1.5 e3:6:1.4 i2:9:1.5 p2:3:1.4 b2:7:1.4'] },
+  {},
   { after: ['c2:8:0 f2:3:1.2 j2:10:1.2 k5:3:1.3 d2:9:1.3 e2:6:1.2 f2:4:1.2 b2:11:1.2 i2:7:1.2 d2:8:1.2'] },
   { after: ['e3:6:0 d2:10:1.2 f3:3:1.4 j2:8:1.4 h1:11:2.2 c2:7:2.2 k5:3:1.4 d2:9:1.4 b2:6:1.2', 'd2:9:0 u5:6:3.5 f2:3:3 j3:7:1.4 b2:10:1.3 f3:4:1.3 e2:8:1.2 c2:6:1.2'] },
-  { before: ['f3:3:0 d2:8:1.2 j2:11:1.2 k5:3:1.3 c2:9:1.3 b2:6:1.2 e3:7:1.2 f2:4:1.2 d2:10:1.2'] }];
-MORE.forEach(({ before = [], after = [] }, i) => { RAMPS[i].s.unshift(...before.map(t => stretch(line(t)))); RAMPS[i].s.push(...after.map(t => stretch(line(t)))) });
+  {}];
+MORE.forEach(({ after = [] }, i) => { RAMPS[i].s.push(...after.map(t => stretch(line(t)))) }); TOWERS.forEach((row, i) => RAMPS[i * 3 + 2].s.push(stretch(row, EYE)));
 const pick = a => a[Math.random() * a.length | 0];
 /* a new street every time */
 export function surprise() { const row = []; let w = 0, high = 0; while (w < 56) { const skin = pick(['p', 'r', 't', 'f', 'f', 'a', 'b', 'c', 'd', 'e', 'g', 'i', 'j', 'k', 'u', 'h']), tall = 'abcdegij'.includes(skin), nx = pick(skin === 'h' ? [1] : skin === 'k' ? [6, 7] : skin === 'u' ? [5, 6, 7] : [3, 4, 5, 6]), gap = !row.length ? 0 : skin === 'u' ? 4 : skin === 'h' ? 2.6 : pick([0, 0, 1, 1.5, 3]), step = tall && nx === 6 && Math.random() < 0.5, fl = step ? pick([[6, 10], [11, 7]]) : skin === 'h' ? pick([9, 10, 11]) : tall ? pick([7, 8, 9, 10]) : pick(skin === 'k' ? [4, 5] : [4, 5, 6, 7]); if (step || skin === 'u' || skin === 'h') high = 1; row.push(B(skin, nx, fl, pick([W, W, GREY, COOL, WARM, OLIVE]), { gap, ...(skin === 'h' ? { nz: 1 } : {}) })); w += nx * 3 + gap } return { row, high } }

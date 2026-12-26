@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 Tower Blocks (public 26 Dec 2026, Jacob: "go live")
+- Every district of a Rampage Run now ends at a giant tower: 21 floors in the Suburbs and Old Town, 28 in the Docks, Downtown and at the Army Base. The first one stands on the third street.
+- The landmarks (the water tower, the stepped buildings) come one block earlier.
+- The Sandbox has a tower too, to knock over at any time.
+
 ## 0.21.0 Sky High (public 26 Dec 2026, Jacob: "go live")
 - Downtown ends at a giant tower, 28 floors high. Shoot a section to pieces and the whole tower drops three floors with a slam; then the camera climbs to the next one, up into the open sky. After the fourth section it goes over along the street and takes every house still standing with it.
 - Up there nobody on the road can see the robot, but the helicopters come up too.

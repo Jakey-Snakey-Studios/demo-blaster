@@ -2,7 +2,7 @@
 <html lang="en"><head><base href="../"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Demo Blaster</title>
 <link rel="preload" as="image" href="assets/title.webp">
 <style>
-@font-face{font-family:Slab;src:url(assets/fonts/gasoek-one-latin-400-normal.woff2)}
+@font-face{font-family:Slab;src:url(assets/fonts/bungee-latin-400-normal.woff2)}
 @font-face{font-family:Asap;font-weight:600;src:url(assets/fonts/asap-condensed-latin-600-normal.woff2)}
 @font-face{font-family:Asap;font-weight:800;src:url(assets/fonts/asap-condensed-latin-800-normal.woff2)}
 /* 1rem follows the screen: 21 px at 1080p, 43 px at 4K */
@@ -37,23 +37,44 @@ body:not(.play) .h{opacity:0}
 /* the sight: violet with the Gravity Beam, closed up while it holds something */
 body.grav #x path[stroke="#ff5a1f"]{stroke:#b39bff}#x circle{transform-origin:37px 37px;transition:transform .16s ease-out}body.hold #x circle{transform:scale(.62)}body.hold #x circle[stroke="#fff"]{stroke:#b39bff}
 /* Chain Reaction */
-.tag.fallmark{opacity:0!important;background:var(--bone);color:var(--soot);font-size:1.45rem}body.play .tag.fallmark.on{opacity:1!important}.tag.fallmark.go{background:var(--fire)}
+/* the collapse camera: black bars, no sight, no labels */#bars{position:fixed;inset:0;pointer-events:none}#bars::before,#bars::after{content:'';position:absolute;left:0;right:0;height:8.5vh;background:#000;transform:scaleY(0);transition:transform .22s ease-out}#bars::before{top:0;transform-origin:top}#bars::after{bottom:0;transform-origin:bottom}body.cine #bars::before,body.cine #bars::after{transform:none}body.cine.play #x,body.cine #menu,body.cine .tag,body.cine.play .tag.fallmark.on{opacity:0!important}
+.tag.fallmark{opacity:0!important;background:var(--bone);color:var(--soot);font-size:1.45rem}body.play .tag.fallmark.on{opacity:1!important}body.play .tag.fallmark.on.under{opacity:0!important}.tag.fallmark.go{background:var(--fire)}.tag.find.vault{background:#ffd257}.tag.find.power{background:#8cc8ff}.tag.find.gas{background:#ff9d6e}
 #shots .sh{display:inline-flex;gap:.35rem;margin-left:.5rem;vertical-align:-.15em}#shots .sh u{width:.7rem;height:1.5rem;border-radius:.35rem .35rem 0 0;background:#f2ece138}#shots .sh u.on{background:var(--fire)}#shots b{color:var(--fire);font-size:1.6rem}
-#gain{position:fixed;right:max(3rem,env(safe-area-inset-right));top:calc(max(2rem,env(safe-area-inset-top)) + 6.4rem);font-weight:800;font-size:2.4rem;line-height:1;color:var(--fire);opacity:0;pointer-events:none;text-shadow:0 .1rem .4rem #000c}#gain.on{animation:m 1.6s both}body:not(.play) #gain{display:none}
+#gain{position:fixed;right:max(3rem,env(safe-area-inset-right));top:calc(max(2rem,env(safe-area-inset-top)) + 6.4rem);font-weight:800;font-size:2.4rem;line-height:1;color:var(--fire);background:#171310d9;padding:.4rem .8rem .5rem;margin-right:-.8rem;opacity:0;pointer-events:none}#gain.on{animation:m 1.6s both}body:not(.play) #gain{visibility:hidden}body:not(.play) #msg{visibility:hidden}
 #brief.chain .tool,#brief.chain .how{display:none}
 body.sand #m{visibility:hidden}
 /* sandbox buttons: shoot them */
-#tools{position:fixed;left:max(3rem,env(safe-area-inset-left));top:calc(max(2rem,env(safe-area-inset-top)) + 2.7rem);display:none;gap:.6rem}body.play.sand #tools{display:flex}#tools .b{cursor:none;background:#171310c8;font-size:1.4rem;min-height:max(3.2rem,44px);padding:0 1.3rem}#tools .b:hover{background:var(--bone);color:var(--soot)}#tools.hot #rebuild,#tools.hot #another{background:var(--fire);color:var(--soot)}
+#tools{position:fixed;left:max(3rem,env(safe-area-inset-left));top:calc(max(2rem,env(safe-area-inset-top)) + 2.7rem);display:none;gap:.6rem}body.play #tools{display:flex}/* jobs and streets: only Menu, low on the left, so a light gun can pause too */body:not(.sand) #tools{top:auto;bottom:max(2rem,env(safe-area-inset-bottom))}body:not(.sand) #rebuild,body:not(.sand) #another{display:none}#tools .b{cursor:none;background:#171310c8;font-size:1.4rem;min-height:max(3.2rem,44px);padding:0 1.3rem}#tools .b:hover{background:var(--bone);color:var(--soot)}#tools.hot #rebuild,#tools.hot #another{background:var(--fire);color:var(--soot)}
 .tag{left:0;top:0;font-weight:800;font-size:1.6rem;line-height:1;color:#10240f;background:#7fe08a;padding:.5rem .9rem .55rem;text-shadow:none}.tag.bad{background:#ffb37f}
-#x{position:fixed;left:0;top:0;pointer-events:none;opacity:0}body.play #x{opacity:1}#x svg{width:4rem;height:4rem;margin:-2rem 0 0 -2rem;display:block;filter:drop-shadow(0 0 .15rem #000c)}
-#msg{position:fixed;left:0;right:0;top:15vh;text-align:center;font:400 4.6rem/1 Slab;opacity:0;pointer-events:none;text-shadow:0 .22rem 0 #7a2a0e,0 .5rem 1.6rem #000c}
-#msg.on{animation:m 2.2s both}@keyframes m{0%{opacity:0;transform:scale(1.35)}8%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
-#wash{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(90% 80% at 60% 45%,#c2a78c,#9a8069 60%,#75604f)}
+#x{position:fixed;left:0;top:0;pointer-events:none;opacity:0}body.play #x,body.pad #x{opacity:1}body.pad{cursor:none}body.pad #x{z-index:2147483003}body.pad .aimed{background:var(--bone);color:var(--soot);outline:.28rem solid var(--bone)}#x svg{width:4rem;height:4rem;margin:-2rem 0 0 -2rem;display:block;filter:drop-shadow(0 0 .15rem #000c)}
+#msg{position:fixed;left:0;right:0;top:15vh;text-align:center;font:400 4.2rem/1 Slab;opacity:0;pointer-events:none;text-shadow:0 .22rem 0 #7a2a0e,0 .5rem 1.6rem #000c}
+#msg.on{animation:m 2.2s both}
+/* the bonus street: the count, and what each wreck paid */
+#msg.cnt.on{animation:cn 1.7s both}@keyframes cn{0%{opacity:1;transform:scale(1.22)}14%{transform:none}80%{opacity:1}100%{opacity:0}}
+.pay{position:fixed;pointer-events:none;font-weight:800;font-size:1.7rem;line-height:1;color:#ffd257;text-shadow:0 .1rem 0 #3a1405,0 .15rem .6rem #000;opacity:0;transform:translate(-50%,-50%)}.pay.on{animation:py 1s both}@keyframes py{0%{opacity:0;transform:translate(-50%,0) scale(.6)}14%{opacity:1;transform:translate(-50%,-60%) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%)}}/* hidden, not gone: an animation starts again when its element comes back */body:not(.play) .pay{visibility:hidden}
+/* warnings: hazard tape above and below, a hard blink, then gone */
+#msg.warn{text-shadow:none;font-size:3.2rem}#msg.warn span,#done.bad h2{display:inline-block;color:#ffc21a;background:repeating-linear-gradient(-45deg,#ffc21a 0 1.1rem,#171310 1.1rem 2.2rem) 0 0/100% .6rem no-repeat,repeating-linear-gradient(-45deg,#ffc21a 0 1.1rem,#171310 1.1rem 2.2rem) 0 100%/100% .6rem no-repeat,#171310f0;padding:1.5rem 2.2rem 1.6rem;text-shadow:none}#msg.warn.on span,#done.bad h2{animation:blink .5s steps(1) 1}@keyframes blink{0%,50%{opacity:1}25%,75%{opacity:.25}}@keyframes m{0%{opacity:0;transform:scale(1.35)}8%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+#wash{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(90% 80% at 60% 45%,#c2a78c,#9a8069 60%,#75604f)}body.storm #wash{background:radial-gradient(90% 80% at 60% 45%,#a3a8ac,#7c8287 60%,#5c6165)}body.night #wash{background:radial-gradient(90% 80% at 60% 45%,#5d5c67,#474751 60%,#31313a)}
+/* out of the sky, and up again: white clouds in place of dust, none of the game's own display, and the robot's card on the left (story.js) */
+body.sky #wash{background:radial-gradient(120% 100% at 50% 35%,#fff,#e6edf3 52%,#bccad6)}body.night.sky #wash{background:radial-gradient(120% 100% at 50% 35%,#8894a8,#59647a 55%,#333c4e)}
+body.drop .h,body.drop .tag.fallmark.on{opacity:0!important}body.drop #tools{visibility:hidden}
+/* the glow of the engines on the way up (aloft.js sets how strong) */
+#heat{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(95% 46% at 50% 114%,#fff0c4f0,#ffab42c0 36%,#ff5a1f00 80%)}
+#skip{position:fixed;right:max(3rem,env(safe-area-inset-right));bottom:1.4rem;font-weight:700;font-size:1.6rem;color:var(--dust);opacity:0;pointer-events:none}body.play.skip #skip{opacity:1;transition:opacity .5s 1.4s}
+#order{position:fixed;left:max(4.5rem,env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;pointer-events:none}body:not(.play) #order{visibility:hidden}
+#order div{font-weight:800;font-size:2.2rem;line-height:1.1;background:#171310e6;padding:.6rem 1.3rem .7rem;opacity:0;transform:translateX(-2rem);transition:opacity .14s ease-out,transform .22s cubic-bezier(.2,.8,.3,1)}#order div.on{opacity:1;transform:none}
+#order div span{display:inline-block;min-width:11rem;font-weight:600;font-size:1.6rem;color:var(--dust)}#order div:first-child{font:400 2.4rem/1.1 Slab;background:var(--fire);color:var(--soot)}#order div:last-child{color:#ffc21a}
+/* the news strip: beside the menu button, over the game */
+#tick{position:fixed;left:max(12rem,env(safe-area-inset-left));bottom:max(2rem,env(safe-area-inset-bottom));display:flex;align-items:center;gap:1.4rem;background:#171310ed;padding:.8rem 1.6rem .9rem .9rem;pointer-events:none;opacity:0}#tick:empty{display:none}body:not(.play) #tick{visibility:hidden;animation-play-state:paused}
+#tick.on{animation:tk 6.6s cubic-bezier(.2,.8,.3,1) both}@keyframes tk{0%{opacity:0;transform:translateY(3rem)}4%,95%{opacity:1;transform:none}100%{opacity:0;transform:translateY(3rem)}}
+#tick b{font:400 1.5rem/1 Slab;color:#171310;background:#ffc21a;padding:.75rem .9rem .7rem;white-space:nowrap}#tick strong{display:block;font-weight:800;font-size:2.1rem;line-height:1.1}#tick span{font-size:1.6rem;color:var(--dust)}
 #flash{position:fixed;inset:0;background:#ffb27a;opacity:0;pointer-events:none;mix-blend-mode:screen}
 
+body.run #stars,body.long #stars{display:none}#shots .sh u.bag{background:#7fe08a38}#shots .sh u.bag.on{background:#7fe08a}#shots .arm{display:inline-block;width:min(calc(var(--n)*13rem),34rem);height:1.5rem;margin-left:.8rem;vertical-align:-.25em;background:#171310c8;box-shadow:inset 0 0 0 .13rem var(--bone);padding:.26rem}#shots .arm i{display:block;height:100%;background:#7fe08a;transition:width .15s linear}#shots .arm.low i{background:var(--fire)}#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;--x:50%;background:radial-gradient(ellipse 75% 80% at 50% 50%,#0000 55%,#d8230d8c 100%),radial-gradient(ellipse 34% 70% at var(--x) 50%,#ff3a1a40,#0000 80%)}body:not(.play) #hurt{display:none}
 /* ---- menus ---- */
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.5rem;padding:var(--my) var(--mx);background:linear-gradient(90deg,#120e0bf2,#120e0bd0 34%,#120e0b40 68%,#120e0b00 88%)}
-.panel h2{font:400 5.4rem/1 Slab;margin-bottom:.6rem;text-shadow:0 .2rem 0 #0008}
+.panel{animation:pin .18s ease-out}.panel>*{animation:slide .24s cubic-bezier(.2,.8,.3,1)}@keyframes pin{from{opacity:0}}@keyframes slide{from{transform:translateX(-1.6rem)}}
+.panel h2{font:400 4.8rem/1 Slab;margin-bottom:.6rem;text-shadow:0 .2rem 0 #0008}
 .b{display:inline-flex;align-items:center;justify-content:center;min-height:max(3.6rem,46px);padding:0 1.7rem;border:0;background:#3a322bf0;color:var(--bone);font-weight:800;font-size:1.6rem;white-space:nowrap;cursor:pointer;transition:background-color .1s linear,color .1s linear,transform .12s ease-out}
 .b:hover,.b:focus-visible{background:var(--bone);color:var(--soot);outline:0}
 .b:active{transform:scale(.97)}
@@ -63,37 +84,41 @@ body.sand #m{visibility:hidden}
 .b.on{background:var(--bone);color:var(--soot)}
 .col{display:flex;flex-direction:column;align-items:stretch;gap:.8rem;min-width:19rem}.col .b{justify-content:flex-start}
 .row{display:flex;align-items:center;gap:.8rem}
-.seg{display:flex}.seg .b{min-width:8rem}
+.seg{display:flex}.seg .b{min-width:8rem}#sites .seg .b{min-width:0;padding:0 1.25rem}
 .say{max-width:38rem;text-wrap:balance;font-size:1.5rem;color:var(--bone)}
 
 #title{justify-content:flex-end;background:linear-gradient(0deg,#120e0bf5,#120e0bc4 34%,#120e0b30 62%,#120e0b00 74%),linear-gradient(90deg,#120e0bb0,#120e0b00 66%)}
 #logo{display:block;width:44rem;height:auto;margin:auto 0 auto -.4rem;filter:drop-shadow(0 .5rem 1.4rem #000a)}
-#modes{display:flex;gap:1.3rem;margin-top:.2rem}#modes .st{width:25rem}#modes .st div{font:400 2rem/1.2 Slab;padding:.8rem 1.1rem .9rem}#modes .st img{aspect-ratio:16/7.4}#modes em{font:800 1.35rem/1 Asap,sans-serif;letter-spacing:0;color:var(--dust)}#modes em b{color:var(--fire)!important}#modes .st:hover em,#modes .st:focus-visible em{color:#5d4f43}
+#modes{display:flex;gap:1.1rem;margin-top:.2rem}#modes .st{width:19.4rem}#modes em{flex:1 0 100%;margin-top:.35rem}#modes .st div{font:400 1.5rem/1.2 Slab;padding:.8rem 1.1rem .9rem}#modes .st img{aspect-ratio:16/7.4}#modes em{font:800 1.35rem/1 Asap,sans-serif;letter-spacing:0;color:var(--dust)}#modes em b{color:var(--fire)!important}#modes .st:hover em,#modes .st:focus-visible em,body.pad #modes .aimed em{color:#5d4f43}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;width:100%;max-width:81rem}
 .st{position:relative;padding:0;border:0;background:#241d18;color:var(--bone);text-align:left;cursor:pointer;transition:transform .16s ease-out}
-.st img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover}
+img{pointer-events:none;-webkit-user-drag:none}.st img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover}
 .st div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 .6rem;padding:.6rem .8rem .7rem;font-weight:800;font-size:1.35rem;line-height:1.2;white-space:nowrap}
 #jobs .st div{gap:0 .3rem;padding-left:.65rem;padding-right:.65rem}#jobs .st span{letter-spacing:0}#jobs .st em{letter-spacing:0;font-size:1.15rem}
 .st em{font-style:normal;font-size:1.35rem;letter-spacing:.06em}.st em b{color:#f2ece138}.st em b.on{color:var(--fire)}
-.st:hover,.st:focus-visible{background:var(--bone);color:var(--soot);outline:.28rem solid var(--bone)}.st:hover em b,.st:focus-visible em b{color:#17131030}.st:hover em b.on,.st:focus-visible em b.on{color:#d63f08}
+.st:hover,.st:focus-visible{background:var(--bone);color:var(--soot);outline:.28rem solid var(--bone)}.st:hover em b,.st:focus-visible em b,body.pad .aimed em b{color:#17131030}.st:hover em b.on,.st:focus-visible em b.on,body.pad .aimed em b.on{color:#d63f08}
 .st:active{transform:scale(.98)}
-#clist{grid-template-columns:repeat(3,1fr);max-width:66rem}#clist .nm{flex:1 0 100%}#clist small{font-weight:800;font-size:1.25rem;color:var(--fire)}#clist .st:hover small,#clist .st:focus-visible small{color:#b33305}#ctot b{color:var(--fire)}
+#clist{grid-template-columns:repeat(3,1fr);max-width:66rem}#clist .nm{flex:1 0 100%}#clist small{font-weight:800;font-size:1.25rem;color:var(--fire)}#clist .st:hover small,#clist .st:focus-visible small,body.pad #clist .aimed small{color:#b33305}#ctot b{color:var(--fire)}
 #sites,#jobs,#streets{gap:1.1rem;background:linear-gradient(0deg,#120e0bf5,#120e0bd9 60%,#120e0bb8)}#sites h2,#jobs h2,#streets h2{font-size:4.4rem;margin:0}.opts{display:flex;align-items:center;gap:1.6rem;margin-top:.2rem}
 #bb{font-size:1.9rem;max-width:32rem}#bs{display:grid;grid-template-columns:auto auto;gap:.25rem 1.2rem;font-size:1.5rem;justify-content:start}#bs span{color:var(--fire);letter-spacing:.06em}
-#title .foot{width:100%;justify-content:flex-start}#title .foot .gap{flex:1}
+#title .foot{width:100%;justify-content:flex-start}#title .foot .gap{flex:1}.lab{font-weight:800;color:var(--dust);margin-right:.3rem}
 #ver{white-space:nowrap;font-size:1.2rem;color:var(--dust)}
 
 #rs{font-size:5.6rem;line-height:.95;letter-spacing:.05em}
 #rs b{display:inline-block}#rs b.on{animation:slam .34s cubic-bezier(.3,1.5,.5,1) backwards}#rs b.on:nth-child(2){animation-delay:.22s}#rs b.on:nth-child(3){animation-delay:.44s}
 @keyframes slam{from{opacity:0;transform:scale(2.4) rotate(-14deg)}}
-#rn{display:flex;gap:3.4rem}#rn div{font-weight:800;font-size:3.1rem;line-height:1.1;font-variant-numeric:tabular-nums}#rn span{display:block;font-weight:600;font-size:1.35rem;color:var(--dust)}
-#rb{font-size:1.5rem}#rb.new{color:#ffb37f;font-weight:800}
+#rg,#lg{font-size:1.9rem;max-width:36rem}#rg2{max-width:36rem}#runbest b{color:var(--fire)}#pick{gap:1.2rem;background:linear-gradient(0deg,#120e0bf5,#120e0bd9 60%,#120e0b90)}#pick h2{margin:0}#stamp{position:absolute;right:var(--mx);top:calc(var(--my) + .5rem);font:400 5.4rem/1 Slab;color:var(--fire);border:.6rem solid;border-radius:.7rem;padding:1rem 1.7rem .7rem;transform:rotate(-8deg);filter:url(#ink);pointer-events:none}#pick:not([hidden])>#stamp{animation:stamp .2s .42s cubic-bezier(.3,0,.6,1) both}@keyframes stamp{from{opacity:0;transform:rotate(-15deg) scale(2.8)}50%{opacity:1}to{opacity:1;transform:rotate(-8deg)}}#pick .lab{font-size:1.6rem;color:var(--bone)}/* not ready yet: a trigger still being pulled presses nothing */#plist,#done .row{transition:opacity .15s linear}body.wait #plist,body.wait #pick .lab,body.wait #done .row{opacity:.4}#plist{grid-template-columns:repeat(3,1fr);max-width:78rem}#plist .st{display:flex;flex-direction:column}#plist .st div{display:block;white-space:normal;padding:.9rem 1.1rem 1.1rem;min-height:7.4rem}#plist .un{display:block;font:400 1.75rem/1.15 Slab;margin-bottom:.45rem}#plist small{font-weight:600;font-size:1.45rem;line-height:1.25;color:var(--dust)}#plist .st:hover small,#plist .st:focus-visible small,body.pad #plist .aimed small{color:#4a3d33}#pw{font:400 1.6rem/1 Slab;color:#ffc21a;background:repeating-linear-gradient(-45deg,#ffc21a 0 .8rem,#171310 .8rem 1.6rem) 0 0/100% .4rem no-repeat,repeating-linear-gradient(-45deg,#ffc21a 0 .8rem,#171310 .8rem 1.6rem) 0 100%/100% .4rem no-repeat,#171310f0;padding:1rem 1.3rem 1.05rem}
+/* the news between districts: the picture fills the screen, the words sit along the bottom */
+#news{justify-content:flex-end;gap:1rem;cursor:pointer}#news::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#120e0bf5 6%,#120e0bc8 30%,#120e0b00 64%)}#nimg,#nshot{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}#news>#nimg,#news>#nshot{animation:drift 8s ease-out both}#nimg[hidden],#nshot[hidden]{display:none}@keyframes drift{from{transform:scale(1.07)}to{transform:none}}#nt{font:400 1.7rem/1 Slab;color:#171310;background:#ffc21a;padding:.75rem 1.1rem .7rem}#news h2{font-size:5.6rem;margin:.4rem 0 0;max-width:80rem;text-wrap:balance}#ns{font-size:2.1rem;color:var(--bone);margin-bottom:.8rem}body.wait #news .go{opacity:.4}
+#rn,.stats{display:flex;gap:3.4rem}#rn div,.stats div{font-weight:800;font-size:3.1rem;line-height:1.1;font-variant-numeric:tabular-nums}#rn span,.stats span{display:block;font-weight:600;font-size:1.35rem;color:var(--dust)}
+#rq{font-size:1.9rem;color:var(--bone);margin:0}#rq:empty{display:none}#rq b{display:block;font:400 2.6rem/1.15 Slab;color:var(--bone);margin-bottom:.3rem}#rb{font-size:1.5rem}#rb.new{color:#ffb37f;font-weight:800}
 
 .opt{display:grid;grid-template-columns:13rem auto;align-items:center;gap:1rem 1.6rem}.opt>span{font-weight:800;font-size:1.6rem}
 .vol{display:flex;align-items:center;gap:.7rem}.vol .b{width:max(3.6rem,46px);padding:0;font-size:2.2rem}.vol u{display:flex;gap:.3rem;text-decoration:none}.vol u i{width:1.15rem;height:2rem;background:#f2ece12e}.vol u i.on{background:var(--fire)}
 #creds .scroll{max-width:52rem;max-height:30rem;overflow:auto;font-size:1.3rem;line-height:1.5;color:var(--bone);touch-action:pan-y;padding-right:1rem}#creds .scroll p{margin-bottom:.9rem}#creds a{color:#ffb37f}
 #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3rem;background:var(--soot)}#load img{width:44rem;max-width:80vw;height:auto}
-#lb{width:26rem;height:.7rem;background:#f2ece124}#lb i{display:block;height:100%;background:var(--fire);transform:scaleX(.04);transform-origin:0 0;transition:transform .4s ease-out}
+#lb{width:26rem;height:.7rem;background:#f2ece124}#lb i{display:block;height:100%;background:var(--fire);transform:scaleX(0);transform-origin:0 0;transition:transform .25s ease-out}
+#load{gap:1.4rem;transition:opacity .4s}#load.off{opacity:0;pointer-events:none}#load img{margin-bottom:1.6rem}.lr{display:flex;justify-content:space-between;width:26rem;font-weight:800;font-size:1.5rem;line-height:1}.lr #lp{color:var(--fire);font-variant-numeric:tabular-nums}#lt{min-height:1.4em;color:var(--dust);text-align:center}#load.bad #ls{color:#ffc21a}#load.bad #lp{visibility:hidden}
 #turn{display:none}
 @media (max-height:560px) and (orientation:landscape){
 :root{--mx:max(2.4rem,env(safe-area-inset-left));--my:max(1.1rem,env(safe-area-inset-bottom))}
@@ -102,49 +127,144 @@ body.sand #m{visibility:hidden}
 #score{font-size:2.6rem}#msg{font-size:4rem}.h{top:1rem}
 }
 @media (orientation:portrait) and (max-width:900px){#turn{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:var(--soot);font-size:1.7rem;padding:2rem}}
-@media (prefers-reduced-motion:reduce){#rs b.on,#msg.on{animation-duration:.01s}#msg.on{animation:mm 2.2s both}@keyframes mm{0%,80%{opacity:1}100%{opacity:0}}}
+@media (prefers-reduced-motion:reduce){#news>#nimg,#news>#nshot{animation:none}#pick:not([hidden])>#stamp{animation:stamp .01s .59s both}#rs b.on,#msg.on,.panel,.panel>*,#msg.warn.on span,#done.bad h2{animation-duration:.01s}#msg.on{animation:mm 2.2s both}#msg.cnt.on{animation:mm 1.7s both}.pay.on{animation:mm 1s both}#tick.on{animation-timing-function:steps(1)}@keyframes mm{0%,80%{opacity:1}100%{opacity:0}}}
 </style></head><body>
-<canvas id="c"></canvas><div id="wash"></div><div id="flash"></div>
+<canvas id="c"></canvas><div id="hurt"></div><div id="wash"></div><div id="flash"></div>
 <div class="h" id="l"><div id="where"></div><div id="pips"></div></div>
 <div class="h" id="m"><div id="stars"><b>★</b><b>★</b><b>★</b></div><div id="shots"></div></div>
 <div class="h" id="r"><div class="k">Rubble</div><div id="score">0 t</div></div>
 <div id="tools"><button class="b" id="rebuild">Rebuild</button><button class="b" id="another">Next Site</button><button class="b" id="menu">Menu</button></div>
 <div id="msg"></div><div id="gain"></div>
-<div id="x"><svg viewBox="0 0 74 74" fill="none"><g stroke="#000" stroke-opacity=".55" stroke-width="7"><circle cx="37" cy="37" r="23"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15"/></g><circle cx="37" cy="37" r="23" stroke="#fff" stroke-width="3.4"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15" stroke="#ff5a1f" stroke-width="4.4"/><circle cx="37" cy="37" r="3" fill="#fff" stroke="#000" stroke-opacity=".5"/></svg></div>
+<div id="heat"></div><div id="bars"></div><div id="skip">Shoot To Skip</div><div id="order"></div><div id="tick"></div><div id="x"><svg viewBox="0 0 74 74" fill="none"><g stroke="#000" stroke-opacity=".55" stroke-width="7"><circle cx="37" cy="37" r="23"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15"/></g><circle cx="37" cy="37" r="23" stroke="#fff" stroke-width="3.4"/><path d="M37 3v15M37 56v15M3 37h15M56 37h15" stroke="#ff5a1f" stroke-width="4.4"/><circle cx="37" cy="37" r="3" fill="#fff" stroke="#000" stroke-opacity=".5"/></svg></div>
 
 <div class="panel" id="title" hidden>
   <img id="logo" src="assets/title.webp" width="1500" height="585" alt="Demo Blaster">
-  <p class="say">You are the giant alien robot. The city is yours to take apart, one column at a time.</p>
-  <div id="modes"><button class="st" id="gochain" data-first><img src="assets/ui/chain0.webp" alt="" width="640" height="360"><div>Chain Reaction<em id="ct"></em></div></button><button class="st" id="gosand"><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox</div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
-  <div class="row foot"><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.10.1, Test Build</span></div>
+  <p class="say">You are the giant alien robot. The city is yours to take apart.</p>
+  <div id="modes"><button class="st" id="gorun" data-first><img src="assets/ui/run.webp" alt="" width="640" height="360"><div>Rampage Run<em id="rnt"></em></div></button><button class="st" id="gochain"><img src="assets/ui/chain0.webp" alt="" width="640" height="360"><div>Chain Reaction<em id="ct"></em></div></button><button class="st" id="gosand"><img src="assets/ui/site0.webp" alt="" width="640" height="360"><div>Sandbox<em>No Limits</em></div></button><button class="st" id="gojobs"><img src="assets/ui/job6.webp" alt="" width="640" height="360"><div>Demolition Jobs<em id="jt"></em></div></button></div>
+  <div class="row foot"><span class="lab">Difficulty</span><div class="seg"><button class="b" data-g="diff" data-v="easy">Easy</button><button class="b" data-g="diff" data-v="normal">Normal</button></div><button class="b" data-open="set">Settings</button><button class="b" data-open="creds">Credits</button><span class="gap"></span><span id="ver">Version 0.21.0, Test Build</span></div>
 </div>
 
-<div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a tool and a site, then break it however you like. <span class="how beam">Gravity Beam: shoot to grab, shoot again to throw.</span></p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
+<div class="panel" id="sites" hidden><h2>Sandbox</h2><p class="say">Pick a tool and a site, then break it however you like. <span class="how beam">Gravity Beam: shoot to grab, shoot again to throw.</span></p><div class="grid" id="slist"></div><div class="opts"><button class="b back">Back</button><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><div class="seg"><button class="b" data-g="light" data-v="morning">Morning</button><button class="b" data-g="light" data-v="noon">Midday</button><button class="b" data-g="light" data-v="sunset">Sunset</button><button class="b" data-g="light" data-v="night">Night</button><button class="b" data-g="light" data-v="storm">Storm</button></div><div class="seg"><button class="b" data-g="speed" data-v="normal">Full Speed</button><button class="b" data-g="speed" data-v="slow">Slow Motion</button></div></div></div>
 
-<div class="panel" id="streets" hidden><h2>Chain Reaction</h2><p class="say" id="ctot"></p><div class="grid" id="clist"></div><div class="opts"><button class="b back">Back</button></div></div>
+<div class="panel" id="streets" hidden><h2>Chain Reaction</h2><p class="say" id="ctot"></p><div class="grid" id="clist"></div><div class="opts"><button class="b back">Back</button><div class="seg" id="areas"><button class="b" data-a="0">Area One</button><button class="b" data-a="1">Area Two</button><button class="b" data-a="2">Area Three</button><button class="b" data-a="3">Area Four</button><button class="b" id="golong">Endless</button></div></div></div>
+<div class="panel" id="longgo" hidden><h2>Endless</h2><p id="lg">One street after another, each a little harder. A street hands you exactly the shells it takes. What you save goes in the bag, and the bag pays for mistakes. When the shells are gone, the run is over.</p><p class="say" id="longbest"></p><div class="row"><button class="b go" id="longbegin" data-first>Start</button><button class="b back">Back</button></div></div>
+<div class="panel" id="rungo" hidden><h2>Rampage Run</h2><p id="rg">Flatten the city, one district at a time. Shells never run out, but the police and the army shoot back. Blow a building open high and low to bring it down. When your armour is gone, the run is over.</p><p id="rg2">A light in a window marks something inside. Open the room, then shoot what is in it: a vault pays, a power unit patches up your armour, gas tanks tear the building open. After every district comes a bonus street: a traffic jam, only a few shells, and nobody shoots back.</p><p class="say" id="runbest"></p><div class="row"><button class="b go" id="runbegin" data-first>Start</button><button class="b back">Back</button></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence baseFrequency=".035" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.45"/><feComposite in="SourceGraphic" operator="in"/></filter></svg>
+<div class="panel" id="pick" hidden><h2 id="pt">Street Flattened</h2><span id="stamp" aria-hidden="true">Done</span><div class="stats" id="pn"></div><p id="pw" hidden></p><p class="lab">Shoot One Upgrade</p><div class="grid" id="plist"></div><div class="opts"><button class="b quit">Quit To Title</button></div></div>
+<div class="panel" id="news" hidden><img id="nimg" src="assets/ui/news0.webp" alt="" width="1280" height="720"><canvas id="nshot" width="1280" height="720" hidden></canvas><span id="nt">News Flash</span><h2 id="nh"></h2><p id="ns"></p><button class="b go" data-first>Continue</button></div>
 <div class="panel" id="jobs" hidden><h2>Demolition Jobs</h2><div class="grid" id="jlist"></div><div class="opts"><button class="b back">Back</button></div></div>
 
 <div class="panel" id="brief" hidden><h2 id="bt"></h2><p id="bb"></p><div class="seg tool"><button class="b" data-g="gun" data-v="cannon">Cannon</button><button class="b" data-g="gun" data-v="beam">Gravity Beam</button></div><p class="how laser">One heavy shell a shot. Aim for the columns.</p><p class="how beam">Shoot to grab a room, a car or rubble. Shoot again to throw it.</p><div id="bs"></div><p id="ff">Shells are free while anything is falling, so keep it going.</p><div class="row"><button class="b go" id="begin" data-first>Start</button><button class="b back">Back</button></div></div>
 
 <div class="panel" id="pause" hidden><h2>Paused</h2><div class="col"><button class="b go" id="resume" data-first>Resume</button><button class="b" id="restart">Start Over</button><button class="b" data-open="set">Settings</button><button class="b quit">Quit To Title</button></div></div>
 
-<div class="panel" id="done" hidden><h2 id="rt"></h2><div id="rs"></div><div id="rn"></div><p id="rb"></p><div class="row"><button class="b go" id="next" data-first>Next Job</button><button class="b" id="again">Play Again</button><button class="b" id="all">All Jobs</button><button class="b quit">Quit To Title</button></div></div>
+<div class="panel" id="done" hidden><h2 id="rt"></h2><p id="rq"></p><div id="rs"></div><div id="rn"></div><p id="rb"></p><div class="row"><button class="b go" id="next" data-first>Next Job</button><button class="b" id="again">Play Again</button><button class="b" id="all">All Jobs</button><button class="b quit">Quit To Title</button></div></div>
 
 <div class="panel" id="set" hidden><h2>Settings</h2><div class="opt">
   <span>Sound</span><div class="vol" data-k="snd"><button class="b" aria-label="Sound Down">−</button><u></u><button class="b" aria-label="Sound Up">+</button></div>
   <span>Music</span><div class="vol" data-k="mus"><button class="b" aria-label="Music Down">−</button><u></u><button class="b" aria-label="Music Up">+</button></div>
   <span>Screen Shake</span><div class="seg" data-k="shake"><button class="b" data-v="1">On</button><button class="b" data-v="0">Off</button></div>
+  <span>Film Camera</span><div class="seg" data-k="cine"><button class="b" data-v="1">On</button><button class="b" data-v="0">Off</button></div>
   <span>Aiming Sight</span><div class="seg" data-k="sight"><button class="b" data-v="1">On</button><button class="b" data-v="0">Off</button></div>
 </div><button class="b go back" data-first>Done</button></div>
 
 <div class="panel" id="creds" hidden><h2>Credits</h2><div class="scroll">
-  <p>Models (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted): <a href="https://sketchfab.com/3d-models/8299454098ed416db02db2bbca148da0" target="_blank" rel="noopener">Heavy Evil Mech Concept II</a> by 3DWorkbench. <a href="https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd" target="_blank" rel="noopener">Generic Town Bus</a> by own.guest. <a href="https://sketchfab.com/3d-models/2a3963db4c1a41b2be7efccccdb0e597" target="_blank" rel="noopener">Generic Water Tower</a> by LunarEclips3. <a href="https://sketchfab.com/3d-models/49851dc7a51b43bda6aea06856c26a85" target="_blank" rel="noopener">Tower Crane</a> by Chamodp. <a href="https://sketchfab.com/3d-models/87a687084ec146d682fe8ec6998fe4ff" target="_blank" rel="noopener">Kraz 250 Mixer</a> by Randonavt. <a href="https://sketchfab.com/3d-models/29664542e384422ebcdb84250476d55f" target="_blank" rel="noopener">Excavator</a> by doty_aecom. <a href="https://sketchfab.com/3d-models/8a072763269f4fdc95eb283a9bc7a88f" target="_blank" rel="noopener">Modular Scaffolding Pack</a> by fdgasd7. <a href="https://sketchfab.com/3d-models/a6cccf5af6514f2f9289beeead38fe1b" target="_blank" rel="noopener">Construction Site Asset Pack</a> by vmatthew.</p>
-  <p>Buildings, street props, furniture and sky from Poly Haven. Surfaces from ambientCG. Particles from Kenney. All CC0.</p>
-  <p>Music: High Energy Rock by 331music (Pixabay). Sounds: Sonniss.</p>
-  <p>Lettering: Gasoek One and Asap Condensed, SIL Open Font License. Built with three.js.</p>
+  <p>Models (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted): <a href="https://sketchfab.com/3d-models/8299454098ed416db02db2bbca148da0" target="_blank" rel="noopener">Heavy Evil Mech Concept II</a> by 3DWorkbench. <a href="https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd" target="_blank" rel="noopener">Generic Town Bus</a> by own.guest. <a href="https://sketchfab.com/3d-models/2a3963db4c1a41b2be7efccccdb0e597" target="_blank" rel="noopener">Generic Water Tower</a> by LunarEclips3. <a href="https://sketchfab.com/3d-models/49851dc7a51b43bda6aea06856c26a85" target="_blank" rel="noopener">Tower Crane</a> by Chamodp. <a href="https://sketchfab.com/3d-models/87a687084ec146d682fe8ec6998fe4ff" target="_blank" rel="noopener">Kraz 250 Mixer</a> by Randonavt. <a href="https://sketchfab.com/3d-models/29664542e384422ebcdb84250476d55f" target="_blank" rel="noopener">Excavator</a> by doty_aecom. <a href="https://sketchfab.com/3d-models/8a072763269f4fdc95eb283a9bc7a88f" target="_blank" rel="noopener">Modular Scaffolding Pack</a> by fdgasd7. <a href="https://sketchfab.com/3d-models/a6cccf5af6514f2f9289beeead38fe1b" target="_blank" rel="noopener">Construction Site Asset Pack</a> by vmatthew. <a href="https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465" target="_blank" rel="noopener">Generic Civil Service Vehicles Pack</a> by Comrade1280. <a href="https://sketchfab.com/3d-models/a1cc6526ab3e4d159000f2962af30386" target="_blank" rel="noopener">AH-1W Supercobra Attack Helicopter</a> by MirzaArrafiERV_45. <a href="https://sketchfab.com/3d-models/ed25a5b622b14375b02040af7ab2ed41" target="_blank" rel="noopener">NextG Tank</a> by PusztaiAndras. <a href="https://sketchfab.com/models/71a3526b3403419f97717865afb27a41" target="_blank" rel="noopener">Fantasy Coins</a> by Kigha.</p>
+  <p>Officers and all moves from Adobe Mixamo. Soldiers by britdawgmasterfunk (CC0). Pistol and rifle by Quaternius (CC0).</p>
+  <p>Buildings, street props, furniture and sky from Poly Haven. Surfaces from ambientCG. Particles from Kenney. Fire, smoke and dust from Unity Labs. Blue noise by Christoph Peters. All CC0.</p>
+  <p>Music: High Energy Rock by 331music (Pixabay). Sounds: Sonniss. Siren, rain and thunder by Joseph Sardin, BigSoundBank (CC0).</p>
+  <p>Lettering: Bungee by David Jonathan Ross, Gasoek One (logo) and Asap Condensed, SIL Open Font License. Built with three.js.</p>
 </div><button class="b go back" data-first>Done</button></div>
 
-<div id="load"><img src="assets/title.webp" width="1500" height="585" alt="Demo Blaster"><div id="lb"><i></i></div></div>
+<div id="load"><img src="assets/title.webp" width="1500" height="585" alt="Demo Blaster"><div class="lr"><span id="ls">Loading The City</span><span id="lp">0%</span></div><div id="lb"><i></i></div><p id="lt"></p><button class="b go" id="retry" hidden>Try Again</button></div>
+<script>{const t=["In Demolition Jobs, aim for the columns. When they go, the building goes.","In Chain Reaction, shells are free while anything is falling.","In Rampage, blow a building open high and low. Hitting only the ground floor takes far more shells.","In Rampage, a glowing window has something behind it. Gold pays, blue repairs, red blows up.","A building falls towards the side you shoot out."];document.getElementById("lt").textContent=t[Math.random()*t.length|0]}</script>
 <div id="turn">Turn your phone sideways to play.</div>
 <script>window.JSS_MENU={playing:()=>document.body.classList.contains('play'),back:()=>!!(window.__cd&&__cd.back&&__cd.back())}</script><script src="lib/jss-menu.js"></script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script><script type="module" src="src/main.js"></script></body></html>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script><script type="module" src="src/main.js"></script><script>window.JSS_CFG={slug:'demo-blaster',title:'#title:not([hidden])',orient:'landscape',hideOwnTurn:'#turn'}</script>
+<!-- JSS-SHELL v2 (Jakey Snakey Studios, Dec 9 2026). The same block in every studio game; only JSS_CFG changes.
+     1) Showcase chip: always top-right, title screen only, studio site only.
+     2) Turn card: shows the instant the phone is the wrong way round, stays up until the screen has finished
+        resizing (Safari's toolbars settle a moment after the turn), then fades. The game resizes under the card,
+        so the flicker from the bottom of the screen and the jumpy hand-off to the first menu are hidden.
+     3) Menu sounds (uiSfx games): a real recorded click on buttons inside menu screens. -->
+<script>
+(function () {
+  var C = window.JSS_CFG || {}, SC = /showcase/.test(location.hash), onSite = /github\.io$|^localhost$|^127\./.test(location.hostname);
+  var col = getComputedStyle(document.documentElement).getPropertyValue('--jss-c').trim() || '#3fd0ff';
+  var st = document.createElement('style');
+  st.textContent =
+    '#jssBack{position:fixed;z-index:2147483001;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:none;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 13px 0 10px;font:700 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(5,6,10,.78);border:1px solid rgba(63,208,255,.65);border-radius:4px;box-shadow:0 0 14px rgba(63,208,255,.35);text-decoration:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}' +
+    '#jssBack:active{background:rgba(63,208,255,.25)}' +
+    '#jssRot{position:fixed;inset:0;z-index:2147483002;display:none;place-items:center;background:radial-gradient(80% 60% at 50% 40%,#0c1830,#05060a 75%);text-align:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;opacity:1;transition:opacity .4s ease}' +
+    '#jssRot.on{display:grid}#jssRot.fade{opacity:0;pointer-events:none}' +
+    '#jssRot .ph{width:70px;height:116px;border:4px solid #fff;border-radius:14px;margin:0 auto 26px;position:relative;box-shadow:0 0 24px ' + col + ';animation:jssTurnL 1.8s ease-in-out infinite}' +
+    '#jssRot.p .ph{animation-name:jssTurnP}' +
+    '#jssRot .ph::after{content:"";position:absolute;left:50%;bottom:7px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:#fff}' +
+    '@keyframes jssTurnL{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}' +
+    '@keyframes jssTurnP{0%,25%{transform:rotate(-90deg)}55%,85%{transform:rotate(0)}100%{transform:rotate(-90deg)}}' +
+    '#jssRot h3{margin:0;font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px ' + col + '}' +
+    '#jssRot p{margin:8px 0 0;color:#aab6c8;font-size:14px}' +
+    '#jssRot .rb{display:inline-flex;align-items:center;gap:8px;margin-top:28px;height:44px;padding:0 20px 0 16px;box-sizing:border-box;font:700 13px/1 system-ui,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(5,6,10,.7);border:1px solid rgba(63,208,255,.65);border-radius:4px;box-shadow:0 0 14px rgba(63,208,255,.3);text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+    '#jssRot .rb:active{background:rgba(63,208,255,.25)}' +
+    '@media (prefers-reduced-motion:reduce){#jssRot .ph{animation:none;transform:rotate(-90deg)}#jssRot.p .ph{transform:none}#jssRot{transition:none}}' +
+    (C.hideOwnTurn ? C.hideOwnTurn + '{display:none!important}' : '');
+  document.head.appendChild(st);
+  function boot() {
+    // ---- 1) Showcase chip ----
+    if (onSite && !SC && C.slug) {
+      var a = document.createElement('a'); a.id = 'jssBack'; a.href = '../showcase/#' + C.slug; a.setAttribute('aria-label', 'Back to the showcase');
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Showcase</span>';
+      a.addEventListener('click', function () { ui() });
+      document.body.appendChild(a);
+      setInterval(function () { var e = C.title && document.querySelector(C.title); var on = !!(e && e.getClientRects().length && !e.closest('.hide') && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0'); a.style.display = on && !rot.classList.contains('on') ? 'flex' : 'none' }, 300);
+    }
+    // ---- 2) Turn card ----
+    var DEV = Math.min(screen.width, screen.height) >= 600 ? 'iPad' : 'Phone';
+    var want = C.orient || 'landscape', rot = document.createElement('div'); rot.id = 'jssRot'; if (want === 'portrait') rot.className = 'p';
+    rot.innerHTML = want === 'portrait' ? '<div><div class="ph"></div><h3>Turn Your ' + DEV + ' Upright</h3><p>The game plays in portrait</p></div>' : '<div><div class="ph"></div><h3>Turn Your ' + DEV + ' Sideways</h3><p>The game plays in landscape</p></div>';
+    // a way out from the turn card: straight back to the showcase (studio site only)
+    if (onSite && C.slug) { var rb = document.createElement('a'); rb.className = 'rb'; rb.href = '../showcase/#' + C.slug; rb.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back To Showcase</span>'; rb.addEventListener('click', function () { ui() }); rot.firstChild.appendChild(rb) }
+    if (SC || C.noTurn) { rot = document.createElement('div'); rot.id = 'jssRotOff' } else document.body.appendChild(rot);
+    var coarse = window.matchMedia && matchMedia('(pointer:coarse)'), lastW = 0, lastH = 0, stableT = 0, settleRaf = 0, fadeT = 0, settling = false;
+    function size() { var v = window.visualViewport; return [Math.round(v ? v.width : innerWidth), Math.round(v ? v.height : innerHeight)] }
+    function wrong() { if (!(coarse && coarse.matches)) return false; var s = size(); return want === 'portrait' ? s[0] > s[1] * .9 : s[1] > s[0] }
+    function settle() { // wait for the size to stop changing for 350 ms, then fade the card off
+      if (settling) return; settling = true; cancelAnimationFrame(settleRaf); stableT = performance.now(); // already waiting: don't restart the wait
+      (function tick() {
+        if (wrong()) { settling = false; return chk() }
+        var s = size(); if (s[0] !== lastW || s[1] !== lastH) { lastW = s[0]; lastH = s[1]; stableT = performance.now() }
+        if (performance.now() - stableT < 350) { settleRaf = requestAnimationFrame(tick); return }
+        try { dispatchEvent(new Event('resize')) } catch (e) {} // one last resize at the final size, under the card
+        requestAnimationFrame(function () { rot.classList.add('fade'); settling = false; clearTimeout(fadeT); fadeT = setTimeout(function () { if (!wrong()) { rot.classList.remove('on', 'fade'); document.documentElement.classList.remove('jss-turning') } }, 420) });
+      })();
+    }
+    function chk() {
+      if (!rot.parentNode) return;
+      if (wrong()) { cancelAnimationFrame(settleRaf); settling = false; clearTimeout(fadeT); rot.classList.remove('fade'); rot.classList.add('on'); document.documentElement.classList.add('jss-turning') }
+      else if (rot.classList.contains('on') && !rot.classList.contains('fade')) settle();
+    }
+    chk();
+    addEventListener('resize', chk);
+    if (window.visualViewport) visualViewport.addEventListener('resize', chk);
+    try { screen.orientation.addEventListener('change', chk) } catch (e) {}
+    addEventListener('orientationchange', function () { chk(); setTimeout(chk, 300); setTimeout(chk, 900) }); // iOS can report the old size at the turn: look again once it settles
+    addEventListener('pointerdown', function () { try { screen.orientation.lock(want).catch(function () {}) } catch (e) {} }, { once: true });
+    // ---- 3) Menu sounds ----
+    if (C.uiSfx) document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button,.btn,[role=button],a[href]'); if (!b || b.id === 'jssBack' || b.disabled) return;
+      var scr = b.closest(C.uiIn || '.scr'); if (!scr) return; ui();
+    }, true);
+  }
+  // a real recorded UI click (from the studio sound library), played through a small pool so quick taps overlap
+  var CLICK = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//tgwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAHAAAIKgA/Pz8/Pz8/Pz8/Pz8/P2BgYGBgYGBgYGBgYGBggICAgICAgICAgICAgICfn5+fn5+fn5+fn5+fn5+/v7+/v7+/v7+/v7+/v+Dg4ODg4ODg4ODg4ODg//////////////////8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJAQZAAAAAAAACCo8LTz2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//tgxAAACMx/OPQTAAJgMy23MNACoMAAOWfMY3AoATGMbvf/8RF72iIjtERERBAmTu7u2IAMBk7uyadwQDEo7v5cP/BA5+cy4Pg+f+DgY//8uD4Pg+HwQ5cHw/qmlGYAwUQACDgcAAACqdDN/AVeSjt4fmF2KrGoTJ2Weoa0pb7KBhx7CDAAIDGAZxKDCD0CEIxTAoQxjzOTCgUCYOMFvj2GGHubqQeUwuY52KY9iOMLHqgmnNJTHoQB7kEpl4vF4Yxz+ugVvx7D6UB6yseqSRitq0Y9y1cnlMnuqdO///UnLUGdBv////9l37c9PHT878vTyoBkBJJECzKTZmQ7890dKhOZ//tixAiAD3FBTLmmgAHoJGx3GNAC2scguTXa70/+wUsCWDtMHgAyEKFwNzE143IgroAs6SXooj4RASZSSS/wpjw+BPjgc7S/4mqx2jMXS6XEtv/QGGEuEtLhsO00H1VX//SY2ScaUi6ik9Vf//5kWKiMCsWEv/+DKA0eArRcaVtFgjMgtFgrEYEAYDAAxwHx+weIFJYE80PdktuLim0SkSsngJig4VQAtBiAGIUSlvKBYE/C/ok8pFBn4BuAG4HAePjCDlDni8nr5cLxKRllwpsSZwljT+ymTL5fN0EzqaakP+XzpfLmXMwRTNEUzNTf/PH5fL589rPAOsQCAABqauwYkMiMAP/7YMQGAQ5stUqdh4AJw6BkYYSWiJj1V3RR/mwtNcF6nGn3BWsl9MmpfQjpE2wOYdWUN1muENJyTkV0NSZKysr1V4NULFeqGoa0f/JOTJrXWF0hy1utVyX1a9fa1rWqs1191XKyFeFBR3hQUFGwgp////0FcFHBQ3oKNxFEAhJyHo+5KVaE4CAEip9QhSTFQYCcXaopDEOwh+VHAIISBk7aPafcZmpNiCYr8itlQ2Nmz56YrBGU7kBipcuiIV2IwIEmDEO57sZSK/UlT5ulXOjnuztZKUS9bFoPYFpUokJitb4Gj6C1qdfc9NdmuqohAQAY/JXoOJKbgSofHaaIEgUl6Vgknv/7YMQLgA94zyENMNSB7Y8hxZeZkC04OIx4MJBAWRoCVesQRzNA7ImhgE4GavtJFpNXlJofQpVNSSVFZgFT7KgxkOSJdbFOrnb0SEovWlWCoaRyY2c3KzDt6PZ++bP3lXWwcBlBxgdHGg0vF+2p7s6bR/1hAd81dIeyAKtxeUjElTV4H1zqxByC3WbLBI/I9ILQyZKO798nl2qBNl2EKBh8tVjajZVWyNqEizDrzH+mlOoiOBQLkwWPAsDAOjXNC4da8GgMeQEhwiBUGQTcIWgqxy0mlhsVve0FUHQk9p4RKe13HP252rzteZ3aw1pWSuN1uWIk1UAAClQ3Qvf/DzYLG7ZBW//7YMQHgAqwUROgsGBKIDrcAaeJ+PkMtHKszfz24bEwoPAsl64SU75v/+5TfrwliIbpMaCq+KTBQSjG3GgoMGwiv1kpFzck0v/WadzjZs3/R//kd//z/67/8V/aZ4kkgS0NXeO+wURZ0Y0YCBqYqnr6uXypr96YARTyTH2dp4nYeMj3vv30j14dwsU/8hOv3z6SX/zPp5ycnj5ZpZnr18eXl80r3/vfNgIKCBxgQFBAWBAoMBBD/g/ggHgUGAgPwIeBQQIcH5oVvMZplZHWmFanQylYzo6pR6F7122lpRPwf//4NcZ/fqmW4oSYmWAhoRLOhoseLHQ7DTCwUBo9kSTTxY85Cv/7YsQQgAhgFv8ghEJxNJ1YSJCIuSruIu0q6IruWrdYezDTsJZ7rGFgMdLPrcy/EqrINaeihJYBLn5U4CR/h/J+T699W/0y/bgUEBRgX3v/SmAjcGC8eCHwKAgh4MBBDxgUYGD/6Qb/4FPxQud4o7X8Ku64CaG/81n9cb/Omm5DNghXHioUScmv+GQbz+YYjRfmhIXhJkI+FQo0LMPzs+N1ZVCiQwE4mGFbZj/YMalSDCgYNPEQ8hg0oFZV3vEpV0QiIkyIniKVGB3xEDQUPQ6WcaWVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+2DEQIPJlOqyIIRv4AcAQAGAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=', pool = [], pi = 0;
+  function ui() {
+    if (C.uiVol === 0) return;
+    try { if (!pool.length) for (var i = 0; i < 4; i++) { var au = new Audio(CLICK); au.preload = 'auto'; au.volume = C.uiVol || .55; pool.push(au) }
+      var s = pool[pi = (pi + 1) % pool.length]; s.currentTime = 0; var p = s.play(); if (p && p.catch) p.catch(function () {}) } catch (e) {}
+  }
+  window.jssUiClick = ui;
+  if (document.body) boot(); else addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+<script>document.getElementById('jssBack')?.classList.add('btn')</script>
+</body></html>

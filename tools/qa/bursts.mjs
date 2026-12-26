@@ -1,11 +1,11 @@
 // Visual Editor capture: the bot plays with the clock stepped 1/60 s at a time, so every burst is a steady 60 fps. Timing says nothing about real smoothness.
 // SMALL is not needed. node tools/qa/bursts.mjs <out folder> <plan json> ; plan: [{site or job, name, frames, warm, js}]
-import { chromium } from '../../../bunker-zero/tools/node_modules/playwright-core/index.mjs'; import { takeGpu } from './gpu.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+import { chromium } from './card.mjs'; import { takeGpu } from './gpu.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '../..'), [OUT, planFile] = process.argv.slice(2), plan = JSON.parse(fs.readFileSync(planFile)), W = 960, HH = 540; fs.mkdirSync(OUT, { recursive: true });
 const M = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' }, srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURIComponent(q.url.split('?')[0])), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': M[path.extname(q.url)] || 'application/octet-stream' }); r.end(d) })).listen(0);
 await takeGpu(); const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] }), errs = [], bursts = [];
 try { const pg = await br.newPage({ viewport: { width: W, height: HH } }); pg.on('pageerror', e => errs.push(e.message));
-  await pg.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); let q = [], now = 0, hold = false; window.requestAnimationFrame = f => { if (!hold) return raf(f); q.push(f); return 1 };
+  await pg.addInitScript(() => { window.__nofilm = true; const raf = window.requestAnimationFrame.bind(window); let q = [], now = 0, hold = false; window.requestAnimationFrame = f => { if (!hold) return raf(f); q.push(f); return 1 };
     window.__hold = () => { hold = true; now = performance.now() }; window.__step = () => { now += 1000 / 60; const c = q; q = []; c.forEach(f => f(now)); for (const a of document.getAnimations()) { if (a.playState === 'running') a.pause(); a.currentTime = (a.currentTime || 0) + 1000 / 60; const e = a.effect.getComputedTiming(); if (a.currentTime >= e.endTime) a.finish() } } });
   await pg.goto(`http://localhost:${srv.address().port}/next/index.html`, { timeout: 60000 }); await pg.waitForFunction(() => window.__ready, null, { timeout: 60000 });  await pg.evaluate(() => __hold()); await pg.waitForTimeout(100);
   const cdp = await pg.context().newCDPSession(pg);

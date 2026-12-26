@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.21.0 Sky High (in the works)
+## 0.21.0 Sky High (public 26 Dec 2026, Jacob: "go live")
 - Downtown ends at a giant tower, 28 floors high. Shoot a section to pieces and the whole tower drops three floors with a slam; then the camera climbs to the next one, up into the open sky. After the fourth section it goes over along the street and takes every house still standing with it.
 - Up there nobody on the road can see the robot, but the helicopters come up too.
 - Streets are longer: two or three stretches one after the other, 15 to 27 buildings each. With one flat, the robot stomps on through the dust and the next one comes up in front of it. A little armour is mended on the way. The bill, the upgrade and the film come at the end of the street.
 - 18 new rows of buildings. A landmark always stands at the end of its street.
 - The robot walks into a street straight ahead now, not from the side. With Screen Shake or the Film Camera off there is only the dust.
 
-## 0.20.0 Wall To Wall (in the works)
+## 0.20.0 Wall To Wall (went public with 0.21.0)
 - Every Rampage street is a packed block now: eight or nine buildings instead of three to five, 125 on the fifteen streets where there were 69. Slim towers stand next to low houses, so every row has its own skyline and something to fall on, and every district has a face of its own.
 - A slim building takes three shells, and four from the second time round the city. A low one with three floors takes two. A shell's hole stays in the house it hit, so what looks open is open.
 - A run starts milder: fewer police, and they hit less hard. A street takes longer now, and somebody slow would not have got past the first one.
@@ -20,7 +20,7 @@
 - The story is Wrong Address.
 - The title screen has the way back to the Showcase, like the public page.
 
-## 0.19.0 Touchdown (in the works)
+## 0.19.0 Touchdown (went public with 0.21.0)
 - Rampage Run starts in the sky. The robot comes in glowing over a sea of clouds, drops through it towards the city and lands in the street so hard that the road breaks under its feet. The first time it is the long way, with something to read; after that a short one. Shoot to skip it.
 - With the last district flat it takes off again, up through the clouds, and then comes the news.
 - The first headline of a run is now a strip along the bottom after the landing, so there is no screen to click away before the first shot.
@@ -29,7 +29,7 @@
 - The slow view of the last building coming down no longer starts while a vault or a power unit lies open and can still be taken.
 - Settings: Collapse Camera is now called Film Camera. It switches the landing and the take-off too.
 
-## 0.18.0 Bumper To Bumper (in the works)
+## 0.18.0 Bumper To Bumper (went public with 0.21.0)
 - Rampage Run: a bonus street after every district, with no army and nothing to lose. Three shells and a street full of traffic. Every wreck sets off what stands bumper to bumper with it, big vehicles reach over a gap and into the next lane, and the red pickup with the gas tanks reaches furthest.
 - Every vehicle pays its number in the count: the first one little, the twentieth a lot. The count keeps going while things still blow up. Wreck the whole street for a Clean Sweep: a big bonus and the armour back in full.
 - The traffic is dealt new every time and checked by its own rules first: there is always a first shell worth finding, and never one that takes everything.
@@ -37,7 +37,7 @@
 - After dark only real windows are lit. The light no longer follows the wear on the walls, so the homes that have to stay stand out again.
 - The slow view of the last building coming down ends on a shot only after a second without one, so nobody who is still firing shoots it away.
 
-## 0.17.0 What's Inside (in the works)
+## 0.17.0 What's Inside (went public with 0.21.0)
 - Rampage Run: some rooms have something in them, and a light in the window gives it away. The first shell opens the room, the next one gets what is in it. A shell that does also opens the next part of the building over, so it is never wasted.
 - A vault pays. Its door is blown out into the street and flattens the police car, tank or parked car it lands on.
 - A power unit patches up the robot's armour, or pays when there is nothing to patch.
@@ -45,17 +45,17 @@
 - They come in one at a time on the first three streets. After that one in four has no light, for a surprise. What is still shut in when its building goes is lost, but a vault in an open room rides down with it and can be taken in the street.
 - Whoever comes out of a street hardly scratched meets more units in the next one, and whoever comes out badly meets fewer. A good player's run gets hot too, and a beginner is left alone.
 
-## 0.16.0 One More Street (in the works)
+## 0.16.0 One More Street (went public with 0.21.0)
 - Endless Chain Reaction: one street after another, each a little harder, until the shells run out. Every street hands out exactly the shells it takes. What you save goes in the bag, and the bag pays for mistakes; dropping a building that has to stay costs two.
 - 213 streets in five steps, put in a different order every run. They were made by a program, solved by the rules, and each best opening was played with the real physics until it worked every time.
 - The best run is kept, however it ends. Working title: the name is still open.
 
-## 0.15.0 Slow Burn (in the works)
+## 0.15.0 Slow Burn (went public with 0.21.0)
 - Night: the last Rampage district and two of the new streets play after dark. Windows are lit and go out as their walls break, street lamps light the pavement until they are knocked over, police lights sweep the road and helicopters search it with a beam. Also a choice in the sandbox.
 - Chain Reaction, area four: six streets where fire is a tool. A shell above the ground floors sets a building alight. Any push takes it along from then on, and seven seconds later it drops straight down and touches nobody.
 - The label over a building says what a shell up there would do, and Burning while the clock runs. Shells are free while it comes down, but only a paid one starts a fire.
 
-## 0.14.0 Leave That One (in the works)
+## 0.14.0 Leave That One (went public with 0.21.0)
 - Chain Reaction, area three: six streets where a building has to stay standing. Each one asks for something else: push away from it, let a big building stop the chain, let it take one hit, use what is short and what is tall.
 - New there: crack a big building as often on its left as on its right and it drops straight down. It touches nobody and pays three times. The finale is The Tall One, thirteen floors between two homes.
 - A building that has to stay has lit windows. They go dark as its walls break, half of them when another building hits it, and all of them if it falls.
@@ -63,7 +63,7 @@
 - When one building hits the next, the view turns a little that way, so a long chain is one slow look along the street.
 - No luck in it: rubble sliding along the road no longer pushes the next building over, and the open lots on Two Towers and Smoke Signals are wide enough that the right opening works every time.
 
-## 0.13.0 They Shoot Back (in the works)
+## 0.13.0 They Shoot Back (went public with 0.21.0)
 - Rampage Run is now a trip through the city: five districts of three streets each, the last with a landmark. Fifteen new streets and three new building fronts.
 - A building is a grid of parts, and most of them have to be blown open before it goes. Shooting only the ground floor takes more than twice as many shells. The columns at street level show how much they have left, and the building stands on them until the last one goes. The label over it says how many hits are left.
 - How it goes depends on where you hit it: evenly and it drops straight down, on one side and it topples, through the middle and the top comes down on the rest.
@@ -83,14 +83,14 @@
 - Controller: left stick aims, right trigger or A fires, Start pauses.
 - Loads about a quarter less: street props and furniture use pictures that fit their size on screen.
 
-## 0.12.0 Rampage Run (in the works)
+## 0.12.0 Rampage Run (went public with 0.21.0)
 - A new way to play, first on the title screen: the six streets back to back. Shells you save come with you, and every flat street brings a few more.
 - After each street, shoot one of three upgrades: Bigger Blast, Hotter Fires, Heavier Falls, Extra Shells or Bigger Bill.
 - Every time round the six streets the buildings are reinforced and take one more crack. The run is over when the shells are gone and something still stands.
 - With Hotter Fires, a fire can bring a building down after your last shell.
 - The sound of a chain climbs a whole tone with every building, in every mode.
 
-## 0.11.1 Menus And Messages (in the works)
+## 0.11.1 Menus And Messages (went public with 0.21.0)
 - Warnings look and sound like warnings: hazard tape, a blink and an alert. New ones for the last shell and for a building that has to stay.
 - The loading bar follows the files that have really arrived and the setup after them, says what it is doing, and offers Try Again if a file never comes.
 - Titles and messages are set in Bungee.
@@ -108,7 +108,7 @@
 - Smokestacks topple whole, land across the roofs, knock every building they reach and snap where they hang.
 - A stage ends about a second after the last big piece is down.
 
-## 0.10.2 New Look, New Dust (in the works, not on the test page)
+## 0.10.2 New Look, New Dust (went public with 0.21.0)
 - The studio's shared look: contact shadows where things meet, light wear on walls and metal, clean window glass.
 - New fire, smoke and dust pictures. Blasts are as big as before; dust boils up in uneven heaps.
 - Shadows rest a few seconds after the rubble settles.

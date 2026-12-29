@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.1 Pocket Size (test page, 29 Dec 2026)
+- **Phones and iPads.** The game closed while loading on Jacob's phone (29 Dec). It sent full-size pictures to the graphics chip: about 1,600 MB on a simulated iPhone, where iOS closes a page far below that. Phones and tablets now get smaller pictures, skies and shadows (`src/lowmem.js`): 227 MB at the most, title and one Sandbox street.
+- Pictures are unpacked three at a time there, so loading has no spike (770 MB before, 60 MB now).
+- Computers are unchanged. `?tier=phone` or `?tier=touch` tests it on a PC.
+- **Not checked:** on a real iPhone or iPad.
+
 ## 0.22.0 Tower Blocks (public 26 Dec 2026, Jacob: "go live")
 - Every district of a Rampage Run now ends at a giant tower: 21 floors in the Suburbs and Old Town, 28 in the Docks, Downtown and at the Army Base. The first one stands on the third street.
 - The landmarks (the water tower, the stepped buildings) come one block earlier.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.22.1 Pocket Size (test page, 29 Dec 2026)
+## 0.22.1 Pocket Size (public 29 Dec 2026, Jacob: "Go live on all")
 - **Phones and iPads.** The game closed while loading on Jacob's phone (29 Dec). It sent full-size pictures to the graphics chip: about 1,600 MB on a simulated iPhone, where iOS closes a page far below that. Phones and tablets now get smaller pictures, skies and shadows (`src/lowmem.js`): 227 MB at the most, title and one Sandbox street.
 - Pictures are unpacked three at a time there, so loading has no spike (770 MB before, 60 MB now).
 - Computers are unchanged. `?tier=phone` or `?tier=touch` tests it on a PC.

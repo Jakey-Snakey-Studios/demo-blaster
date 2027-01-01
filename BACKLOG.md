@@ -1,5 +1,9 @@
 # Backlog
 PC first: 1920x1080, mouse and light gun, 100+ fps.
+## Light Gun Standard (0.23.0, 1 Jan 2027)
+- [x] Shared Light Gun Mode, calibration, impact, pace and near misses (Jacob, card 0101-1725)
+- [ ] Try it with the real X-Gunner: calibration, kick, and how the pace feels
+
 ## Needs Jacob
 - [x] Name: Demo Blaster (23 Dec)
 - [x] Repo and Pages (23 Dec); ruling: sandbox, not combat, no enemies, no power-ups (23 Dec)

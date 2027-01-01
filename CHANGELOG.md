@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.23.0 Light Gun Standard (live 1 Jan 2027, Jacob: Claude Desk card 0101-1725)
+- **One Light Gun Mode**, the same in all seven shooters (`lib/jss-lightgun.js`, rules in the Showcase repo's `studio/LIGHTGUN.md`): no pointer, one crosshair from the title screen on, full screen with Esc kept for the game, a thin white border, no gun in hand, big buttons that forgive a near miss.
+- **Calibration:** five marks in Settings, Light Gun Set-Up. One correction for every shooter on the site.
+- **The blaster is a rapid laser:** ten light pulses a second while the trigger is held. Pulses heat what they hit, and the sixth blows it open with the strength one cannon shell had (one shell took 0.62 s, six pulses take 0.6). So every street, limit and star still adds up.
+- **Only a blast counts** as a shot; a miss costs nothing. What is left alone for a second cools down. Without a limit, people, cars and helicopters go after two or three pulses.
+- The blast shakes the picture about half as much. The laser sound is a recording from the Bunker Zero set (Sonniss).
+- **Quick Loader** makes each pulse stronger instead of firing faster. Shells are called blasts now.
+- **Impact:** Dead Man's Hand's star, small on a pulse and full size on a blast.
+- **X-Gunner kick** (`lib/gunlink.js`, from Gun Range 0.11.0): connect once in Light Gun Set-Up.
+- **Not checked:** on a real light gun, and no sound was listened to.
+
 ## 0.22.1 Pocket Size (public 29 Dec 2026, Jacob: "Go live on all")
 - **Phones and iPads.** The game closed while loading on Jacob's phone (29 Dec). It sent full-size pictures to the graphics chip: about 1,600 MB on a simulated iPhone, where iOS closes a page far below that. Phones and tablets now get smaller pictures, skies and shadows (`src/lowmem.js`): 227 MB at the most, title and one Sandbox street.
 - Pictures are unpacked three at a time there, so loading has no spike (770 MB before, 60 MB now).

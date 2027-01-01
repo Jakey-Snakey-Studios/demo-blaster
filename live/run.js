@@ -3,11 +3,11 @@
 export const ARMOUR = 100, REPAIR = 30, PER = 3;
 /* what an upgrade says on its card, for each time it can be taken. max 0: as often as you like */
 export const UPS = [
-  { id: 'blast', name: 'Bigger Blast', max: 2, text: ['Every shell blows open two parts of a building.', 'Shells also shake the buildings next door.'] },
+  { id: 'blast', name: 'Bigger Blast', max: 2, text: ['Every blast blows open two parts of a building.', 'Blasts also shake the buildings next door.'] },
   { id: 'fire', name: 'Hotter Fires', max: 2, text: ['When a fire sets something off, the building cracks.', 'Fires set things off twice as fast.'] },
   { id: 'fall', name: 'Heavier Falls', max: 2, text: ['Falling buildings hit half again as hard.', 'Falling buildings hit twice as hard.'] },
   { id: 'scrap', name: 'Flying Scrap', max: 2, text: ['A wrecked car or tank cracks the building behind it.', 'It cracks the building in two places.'] },
-  { id: 'quick', name: 'Quick Loader', max: 2, text: ['The cannon loads a quarter faster.', 'And a quarter faster again.'] },
+  { id: 'quick', name: 'Quick Loader', max: 2, text: ['The laser burns through a quarter faster.', 'And a quarter faster again.'] },
   { id: 'plate', name: 'Armour Plate', max: 0, text: ['25 more armour, and repaired in full.'] },
   { id: 'patch', name: 'Field Repairs', max: 0, text: ['15 more armour patched up after every street.'] },
   { id: 'pay', name: 'Bigger Bill', max: 0, text: ['Every street from now on pays a quarter more.'] }];

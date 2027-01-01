@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.2 Right Button (live 1 Jan 2027, small fix; Jacob: "push all live for testing")
+- **The lit button is the one the shot presses.** With a saved calibration the browser's own hover lit a neighbour of the button under the crosshair.
+- Nothing else changed. Checked at 1280x600: the page loads, Settings opens, and the aimed button lights with a simulated, calibrated gun. **Not tested yet:** every button and window size, plain mouse hover against the old build, and a real light gun.
+
 ## 0.23.1 Gun Connection (live 1 Jan 2027, small fix)
 - **Connecting an X-Gunner works** (`lib/jss-lightgun.js` 1.0.1 and `lib/gunlink.js` 1.1, from the Showcase repo's `studio/`). A press on Gun Kick also asked for full screen, which used up the browser's permission, so its list of ports was refused and nothing was said. Now it connects, and the set-up panel says what is wrong when it can't.
 - Nothing else changed. **Not checked:** on the real gun.

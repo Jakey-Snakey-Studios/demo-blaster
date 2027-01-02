@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.23.3 Bottom Buttons (live 1 Jan 2027, small fix; Jacob: "the bottom buttons on all the games are unselectable by the gun")
+- **The bottom buttons can be shot in Light Gun Mode.** A gun that reads a little low, or whose reading stops at the screen's edge, lands below the last row, and that shot was thrown away. In menus it now presses the nearest button above it (`lib/jss-lightgun.js`).
+- While playing, a shot off the screen counts as before.
+- **Phones:** the Demolition Jobs card no longer runs off the right edge, and Settings shows its heading and the whole Done button.
+- 0.23.2, tested after its release with a simulated gun: no neighbour lit up (18 in 170 pulls before).
+- **Checked** with a simulated gun that reads 8% low. **Not checked:** on a real light gun. An uncalibrated gun can still press a button one row down, so calibrate in Light Gun Set-Up.
+
 ## 0.23.2 Right Button (live 1 Jan 2027, small fix; Jacob: "push all live for testing")
 - **The lit button is the one the shot presses.** With a saved calibration the browser's own hover lit a neighbour of the button under the crosshair.
 - Nothing else changed. Checked at 1280x600: the page loads, Settings opens, and the aimed button lights with a simulated, calibrated gun. **Not tested yet:** every button and window size, plain mouse hover against the old build, and a real light gun.

@@ -2,6 +2,7 @@
 PC first: 1920x1080, mouse and light gun, 100+ fps.
 ## Light Gun Standard (0.23.0, 1 Jan 2027)
 - [x] Shared Light Gun Mode, calibration, impact, pace and near misses (Jacob, card 0101-1725)
+- [x] P1 (Jacob, 2 Jan 2027): the gun misses, feels wrong, too weak: cannon again, near misses, bigger blasts (0.24.0)
 - [ ] Try it with the real X-Gunner: calibration, kick, and how the pace feels
 
 ## Needs Jacob

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.24.0 Cannon (live 2 Jan 2027; Jacob: "the demo blaster gun is messed up, it misses, doesn't feel right, too weak")
+- **Every pull is a full blast**, the moment it is pulled. The rapid laser of 0.23.0 needed six pulses on one thing before anything broke, so a single pull did nothing, and a sight that wandered started again from zero.
+- **The heavy cannon is back, and faster:** a blast every 0.39 s while the trigger is held (0.62 s in 0.22, 0.6 s of steady aim with the laser). Its flash, shell, recoil, slam and sounds are back too; with Light Gun Mode on the picture shakes a third less.
+- **Blasts are a quarter bigger** in the Sandbox and in Rampage Run. Demolition Jobs and Chain Reaction keep the old size, so their stars still add up.
+- **Near misses hit.** A shot past the edge of something, or through a gap behind the houses, takes the nearest target within 4.5% of the screen height (6% in Light Gun Mode), never a building that has to stay. A shot into the open sky costs nothing.
+- **A pull goes where it was pulled.** One that came while the cannon was loading used to go wherever the sight was a moment later.
+- **Checked** with simulated play (`tools/qa/gunfeel.mjs`: single pulls, held trigger, near misses; Rampage, Chain Reaction). `tools/qa/real.mjs` works again: it had not run since 0.23.0. **Not checked:** on the real light gun, and no sound was listened to.
+- Quick Loader loads faster again. The X-Gunner kicks with its strong kick, once a blast.
+
 ## 0.23.5 Every Edge (live 1 Jan 2027, small fix)
 Jacob, 1 Jan 2027: yes to the Gun Range 0.12.4 edge fix in every light gun game.
 - **The Menu button at the bottom left can be shot during a job.** It never lit up in Light Gun Mode, and with a gun that reads low the press counted as a shot off the screen.

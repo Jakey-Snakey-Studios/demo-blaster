@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.5 Every Edge (live 1 Jan 2027, small fix)
+Jacob, 1 Jan 2027: yes to the Gun Range 0.12.4 edge fix in every light gun game.
+- **The Menu button at the bottom left can be shot during a job.** It never lit up in Light Gun Mode, and with a gun that reads low the press counted as a shot off the screen.
+- **The crosshair reaches every edge of the screen** with a calibrated gun, for the gun and the mouse. The saved calibration used to keep both off the strip at the edge (`lib/jss-lightgun.js`, from the Showcase repo's `studio/`).
+- Nothing else changed. **Checked** with a simulated gun on every menu button. **Not checked:** on the real light gun.
+
 ## 0.23.4 Several Games Open (live 1 Jan 2027, small fix)
 - **With several games open, the gun's kick works in the one you are playing** (`lib/gunlink.js` 1.2, from the Showcase repo's `studio/`). Only one page can hold the gun's port, and the first one opened kept it until its tab was closed. Now the page in front asks for it, a page not in use lets it go, and it comes back when you return.
 - On Jacob's word, 1 Jan 2027: "Publish it". A tab that still runs an older version keeps the gun until it is reloaded.
